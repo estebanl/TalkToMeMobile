@@ -122,15 +122,36 @@ fun RegisterScreen(
                 placeholder = { Text("1995-12-12T13:19:39.292Z") }
             )
 
-            OutlinedTextField(
-                value = uiState.genderId,
-                onValueChange = viewModel::onGenderIdChanged,
-                label = { Text("Gender ID (UUID)") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !uiState.isLoading,
-                placeholder = { Text("89d270be-a357-4ea5-baec-9bb6539106b6") }
-            )
+            ExposedDropdownMenuBox(
+                expanded = uiState.isGenderDropdownExpanded,
+                onExpandedChange = { viewModel.onGenderDropdownExpandedChanged(it) }
+            ) {
+                OutlinedTextField(
+                    value = uiState.selectedGender?.description ?: "",
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Gender") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = uiState.isGenderDropdownExpanded)
+                    },
+                    enabled = !uiState.isLoading,
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                )
+                ExposedDropdownMenu(
+                    expanded = uiState.isGenderDropdownExpanded,
+                    onDismissRequest = { viewModel.onGenderDropdownExpandedChanged(false) }
+                ) {
+                    uiState.genders.forEach { gender ->
+                        DropdownMenuItem(
+                            text = { Text(gender.description) },
+                            onClick = { viewModel.onGenderSelected(gender) }
+                        )
+                    }
+                }
+            }
 
             OutlinedTextField(
                 value = uiState.fcmToken,

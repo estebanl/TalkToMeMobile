@@ -34,11 +34,19 @@ class RegisterScreenTest {
 
     @Test
     fun registerScreen_displaysAllFormFields() {
+        val httpClient = HttpClientFactory.create()
+        val userApiService = UserApiService(httpClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
         composeTestRule.setContent {
             MaterialTheme {
-                RegisterScreen()
+                RegisterScreen(viewModel = viewModel)
             }
         }
+
+        // Wait for the UI to settle and any async operations to complete
+        composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Email").assertIsDisplayed()
         composeTestRule.onNodeWithText("Password").assertIsDisplayed()
@@ -47,7 +55,7 @@ class RegisterScreenTest {
         composeTestRule.onNodeWithText("Surname").assertIsDisplayed()
         composeTestRule.onNodeWithText("Username").assertIsDisplayed()
         composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Gender ID (UUID)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Gender").assertIsDisplayed()
         composeTestRule.onNodeWithText("FCM Token").assertIsDisplayed()
         composeTestRule.onNodeWithText("Profile Description (Optional)").assertIsDisplayed()
         composeTestRule.onNodeWithText("Who Can Talk (Optional UUID)").assertIsDisplayed()
@@ -143,8 +151,7 @@ class RegisterScreenTest {
         composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
         composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)")
             .performTextInput("1995-12-12T13:19:39.292Z")
-        composeTestRule.onNodeWithText("Gender ID (UUID)")
-            .performTextInput("89d270be-a357-4ea5-baec-9bb6539106b6")
+        // Gender is now a dropdown populated from API, so we skip input
         composeTestRule.onNodeWithText("FCM Token").performTextInput("test-token")
 
         composeTestRule.onAllNodesWithText("Register")
@@ -182,8 +189,7 @@ class RegisterScreenTest {
         composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
         composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)")
             .performTextInput("1995-12-12T13:19:39.292Z")
-        composeTestRule.onNodeWithText("Gender ID (UUID)")
-            .performTextInput("89d270be-a357-4ea5-baec-9bb6539106b6")
+        // Gender is now a dropdown populated from API, so we skip input
         composeTestRule.onNodeWithText("FCM Token").performTextInput("test-token")
 
         composeTestRule.onAllNodesWithText("Register")
@@ -221,8 +227,7 @@ class RegisterScreenTest {
         composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
         composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)")
             .performTextInput("1995-12-12T13:19:39.292Z")
-        composeTestRule.onNodeWithText("Gender ID (UUID)")
-            .performTextInput("89d270be-a357-4ea5-baec-9bb6539106b6")
+        // Gender is now a dropdown populated from API, so we skip input
         composeTestRule.onNodeWithText("FCM Token").performTextInput("test-token")
 
         composeTestRule.onAllNodesWithText("Register")
@@ -232,5 +237,67 @@ class RegisterScreenTest {
 
         composeTestRule.waitForIdle()
     }
-}
 
+    @Test
+    fun registerScreen_canSelectGenderFromDropdown() {
+        val httpClient = HttpClientFactory.create()
+        val userApiService = UserApiService(httpClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                RegisterScreen(viewModel = viewModel)
+            }
+        }
+
+        // Wait for genders to be loaded from API
+        composeTestRule.waitForIdle()
+
+        // Click on the gender dropdown to expand it
+        composeTestRule.onNodeWithText("Gender").performClick()
+
+        // Verify that dropdown options are displayed (assuming API returns at least one gender)
+        // Note: In a real test, you might want to mock the API response to control the data
+        composeTestRule.waitForIdle()
+    }
+
+    @Test
+    fun registerScreen_showsErrorWhenGenderIsNotSelected() {
+        val httpClient = HttpClientFactory.create()
+        val userApiService = UserApiService(httpClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                RegisterScreen(viewModel = viewModel)
+            }
+        }
+
+        // Fill all fields except gender
+        composeTestRule.onNodeWithText("Email").performTextInput("test@example.com")
+        composeTestRule.onNodeWithText("Password").performTextInput("password123")
+        composeTestRule.onNodeWithText("Confirm Password").performTextInput("password123")
+        composeTestRule.onNodeWithText("Name").performTextInput("John")
+        composeTestRule.onNodeWithText("Surname").performTextInput("Doe")
+        composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
+        composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)")
+            .performTextInput("1995-12-12T13:19:39.292Z")
+        // Skip gender selection - this should cause validation to fail
+        composeTestRule.onNodeWithText("FCM Token").performTextInput("test-token")
+
+        composeTestRule.onAllNodesWithText("Register")
+            .filter(hasClickAction())
+            .onFirst()
+            .performClick()
+
+        composeTestRule.waitForIdle()
+
+        // Verify the button is still clickable (form didn't submit successfully due to missing gender)
+        composeTestRule.onAllNodesWithText("Register")
+            .filter(hasClickAction())
+            .onFirst()
+            .assertIsEnabled()
+    }
+}

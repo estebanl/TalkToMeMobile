@@ -72,5 +72,19 @@ class UserRepository(private val userApiService: UserApiService) {
             Result.failure(e)
         }
     }
+
+    suspend fun getGenders(): Result<List<com.estebanl.talktomeappmobile.data.network.models.GenderModel>> {
+        return try {
+            val response = userApiService.getGenders()
+
+            if (response.isSuccess && response.data != null) {
+                Result.success(response.data)
+            } else {
+                Result.failure(Exception(response.message ?: "Failed to fetch genders"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }
 

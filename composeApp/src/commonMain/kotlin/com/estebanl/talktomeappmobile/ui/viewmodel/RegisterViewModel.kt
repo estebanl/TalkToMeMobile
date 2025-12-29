@@ -2,6 +2,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,10 @@ data class RegisterUiState(
     val whoCanTalk: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val successMessage: String? = null
+    val successMessage: String? = null,
+    val genders: List<GenderModel> = emptyList(),
+    val selectedGender: GenderModel? = null,
+    val isGenderDropdownExpanded: Boolean = false
 )
 
 class RegisterViewModel(
@@ -31,6 +35,39 @@ class RegisterViewModel(
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
+
+    init {
+        fetchGenders()
+    }
+
+    private fun fetchGenders() {
+        viewModelScope.launch {
+            val result = userRepository.getGenders()
+            result.fold(
+                onSuccess = { genders ->
+                    _uiState.value = _uiState.value.copy(genders = genders)
+                },
+                onFailure = { error ->
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = error.message ?: "Failed to load genders"
+                    )
+                }
+            )
+        }
+    }
+
+    fun onGenderSelected(gender: GenderModel) {
+        _uiState.value = _uiState.value.copy(
+            selectedGender = gender,
+            genderId = gender.id,
+            isGenderDropdownExpanded = false,
+            errorMessage = null
+        )
+    }
+
+    fun onGenderDropdownExpandedChanged(expanded: Boolean) {
+        _uiState.value = _uiState.value.copy(isGenderDropdownExpanded = expanded)
+    }
 
     fun onEmailChanged(email: String) {
         _uiState.value = _uiState.value.copy(email = email, errorMessage = null)
@@ -60,9 +97,6 @@ class RegisterViewModel(
         _uiState.value = _uiState.value.copy(birthday = birthday, errorMessage = null)
     }
 
-    fun onGenderIdChanged(genderId: String) {
-        _uiState.value = _uiState.value.copy(genderId = genderId, errorMessage = null)
-    }
 
     fun onFcmTokenChanged(fcmToken: String) {
         _uiState.value = _uiState.value.copy(fcmToken = fcmToken, errorMessage = null)

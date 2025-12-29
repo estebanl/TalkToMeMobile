@@ -145,14 +145,44 @@ fun RegisterScreen(
                 enabled = !uiState.isLoading
             )
 
-            OutlinedTextField(
-                value = uiState.whoCanTalk,
-                onValueChange = viewModel::onWhoCanTalkChanged,
-                label = { Text("Who Can Talk (Optional UUID)") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !uiState.isLoading
-            )
+            ExposedDropdownMenuBox(
+                expanded = uiState.isWhoCanTalkDropdownExpanded,
+                onExpandedChange = { viewModel.onWhoCanTalkDropdownExpandedChanged(it) }
+            ) {
+                OutlinedTextField(
+                    value = uiState.selectedWhoCanTalk.joinToString(", ") { it.description },
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Who Can Talk") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = uiState.isWhoCanTalkDropdownExpanded)
+                    },
+                    enabled = !uiState.isLoading,
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                )
+                ExposedDropdownMenu(
+                    expanded = uiState.isWhoCanTalkDropdownExpanded,
+                    onDismissRequest = { viewModel.onWhoCanTalkDropdownExpandedChanged(false) }
+                ) {
+                    uiState.genders.forEach { gender ->
+                        DropdownMenuItem(
+                            text = {
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    Checkbox(
+                                        checked = uiState.selectedWhoCanTalk.any { it.id == gender.id },
+                                        onCheckedChange = { viewModel.onWhoCanTalkSelected(gender) }
+                                    )
+                                    Text(gender.description, modifier = Modifier.padding(start = 8.dp))
+                                }
+                            },
+                            onClick = { viewModel.onWhoCanTalkSelected(gender) }
+                        )
+                    }
+                }
+            }
 
             Button(
                 onClick = viewModel::register,

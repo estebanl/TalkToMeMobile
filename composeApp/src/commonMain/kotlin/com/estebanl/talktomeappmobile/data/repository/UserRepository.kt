@@ -16,10 +16,10 @@ class UserRepository(private val userApiService: UserApiService) {
         genderId: String,
         fcmToken: String,
         profileDescription: String? = null,
-        whoCanTalk: String? = null
+        whoCanTalk: List<String>? = null
     ): Result<String> {
         return try {
-            val whoCanTalkList = whoCanTalk?.takeIf { it.isNotBlank() }?.let { listOf(it) }
+            val whoCanTalkList = whoCanTalk?.takeIf { it.isNotEmpty() }
 
             val request = UserCredentialsModel(
                 email = email,

@@ -17,13 +17,14 @@ data class RegisterUiState(
     val birthday: String = "",
     val genderId: String = "",
     val profileDescription: String = "",
-    val whoCanTalk: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null,
     val genders: List<GenderModel> = emptyList(),
     val selectedGender: GenderModel? = null,
-    val isGenderDropdownExpanded: Boolean = false
+    val isGenderDropdownExpanded: Boolean = false,
+    val selectedWhoCanTalk: List<GenderModel> = emptyList(),
+    val isWhoCanTalkDropdownExpanded: Boolean = false
 )
 
 class RegisterViewModel(
@@ -93,8 +94,21 @@ class RegisterViewModel(
         _uiState.value = _uiState.value.copy(profileDescription = profileDescription, errorMessage = null)
     }
 
-    fun onWhoCanTalkChanged(whoCanTalk: String) {
-        _uiState.value = _uiState.value.copy(whoCanTalk = whoCanTalk, errorMessage = null)
+    fun onWhoCanTalkSelected(gender: GenderModel) {
+        val currentSelected = _uiState.value.selectedWhoCanTalk.toMutableList()
+        if (currentSelected.any { it.id == gender.id }) {
+            currentSelected.removeAll { it.id == gender.id }
+        } else {
+            currentSelected.add(gender)
+        }
+        _uiState.value = _uiState.value.copy(
+            selectedWhoCanTalk = currentSelected,
+            errorMessage = null
+        )
+    }
+
+    fun onWhoCanTalkDropdownExpandedChanged(expanded: Boolean) {
+        _uiState.value = _uiState.value.copy(isWhoCanTalkDropdownExpanded = expanded)
     }
 
     fun clearMessages() {
@@ -111,6 +125,7 @@ class RegisterViewModel(
         _uiState.value = state.copy(isLoading = true, errorMessage = null, successMessage = null)
 
         viewModelScope.launch {
+            val whoCanTalkIds = state.selectedWhoCanTalk.map { it.id }.takeIf { it.isNotEmpty() }
             val result = userRepository.register(
                 email = state.email,
                 password = state.password,
@@ -121,7 +136,7 @@ class RegisterViewModel(
                 genderId = state.genderId,
                 fcmToken = generateRandomFcmToken(),
                 profileDescription = state.profileDescription.ifEmpty { null },
-                whoCanTalk = state.whoCanTalk.ifEmpty { null }
+                whoCanTalk = whoCanTalkIds
             )
 
             result.fold(
@@ -173,6 +188,10 @@ class RegisterViewModel(
             }
             state.genderId.isBlank() -> {
                 _uiState.value = state.copy(errorMessage = "Gender is required")
+                return false
+            }
+            state.selectedWhoCanTalk.isEmpty() -> {
+                _uiState.value = state.copy(errorMessage = "Who Can Talk is required")
                 return false
             }
         }

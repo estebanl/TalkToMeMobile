@@ -1,0 +1,3951 @@
+{
+	"info": {
+		"_postman_id": "5d78f015-0cac-4a76-8321-0dd6c493cc6d",
+		"name": "ApiTalkToMe",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "467971",
+		"_collection_link": "https://dev999-7671.postman.co/workspace/ff928962-9502-4b0e-84a5-66e4c73cf544/collection/467971-5d78f015-0cac-4a76-8321-0dd6c493cc6d?action=share&source=collection_link&creator=467971"
+	},
+	"item": [
+		{
+			"name": "api",
+			"item": [
+				{
+					"name": "firebase",
+					"item": [
+						{
+							"name": "sendNotificationPushToUser",
+							"item": [
+								{
+									"name": "/api/firebase/sendNotificationPushToUser",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"userNameWhoTalk\": \"string\",\n  \"usernameTalked\": \"string\",\n  \"title\": \"string\",\n  \"body\": \"string\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/firebase/sendNotificationPushToUser",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"firebase",
+												"sendNotificationPushToUser"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userNameWhoTalk\": \"string\",\n  \"usernameTalked\": \"string\",\n  \"title\": \"string\",\n  \"body\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/sendNotificationPushToUser",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"sendNotificationPushToUser"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4931,\n  \"message\": \"string\",\n  \"data\": {\n    \"messageId\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Not Found",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userNameWhoTalk\": \"string\",\n  \"usernameTalked\": \"string\",\n  \"title\": \"string\",\n  \"body\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/sendNotificationPushToUser",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"sendNotificationPushToUser"
+													]
+												}
+											},
+											"status": "Not Found",
+											"code": 404,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "updateUserToken",
+							"item": [
+								{
+									"name": "/api/firebase/updateUserToken",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"fcmToken\": \"string\",\n  \"userName\": \"string\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/firebase/updateUserToken",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"firebase",
+												"updateUserToken"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"fcmToken\": \"string\",\n  \"userName\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/updateUserToken",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"updateUserToken"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										},
+										{
+											"name": "Server Error",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"fcmToken\": \"string\",\n  \"userName\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/updateUserToken",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"updateUserToken"
+													]
+												}
+											},
+											"status": "Internal Server Error",
+											"code": 500,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "sendMessage",
+							"item": [
+								{
+									"name": "/api/firebase/sendMessage",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"latitude\": 4228.690517321951,\n  \"longitude\": 3569.359918854722,\n  \"userNameWhoTalk\": \"string\",\n  \"userNameTalked\": \"string\",\n  \"message\": \"string\",\n  \"timestamp\": 3614\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/firebase/sendMessage",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"firebase",
+												"sendMessage"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"latitude\": 4228.690517321951,\n  \"longitude\": 3569.359918854722,\n  \"userNameWhoTalk\": \"string\",\n  \"userNameTalked\": \"string\",\n  \"message\": \"string\",\n  \"timestamp\": 3614\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/sendMessage",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"sendMessage"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										},
+										{
+											"name": "Bad Request",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"latitude\": 4228.690517321951,\n  \"longitude\": 3569.359918854722,\n  \"userNameWhoTalk\": \"string\",\n  \"userNameTalked\": \"string\",\n  \"message\": \"string\",\n  \"timestamp\": 3614\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/sendMessage",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"sendMessage"
+													]
+												}
+											},
+											"status": "Bad Request",
+											"code": 400,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Server Error",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"latitude\": 4228.690517321951,\n  \"longitude\": 3569.359918854722,\n  \"userNameWhoTalk\": \"string\",\n  \"userNameTalked\": \"string\",\n  \"message\": \"string\",\n  \"timestamp\": 3614\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/sendMessage",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"sendMessage"
+													]
+												}
+											},
+											"status": "Internal Server Error",
+											"code": 500,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "connect",
+							"item": [
+								{
+									"name": "{userName}",
+									"item": [
+										{
+											"name": "/api/firebase/connect/:userName",
+											"request": {
+												"method": "PATCH",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/connect/:userName",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"connect",
+														":userName"
+													],
+													"variable": [
+														{
+															"key": "userName",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "PATCH",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/firebase/connect/:userName",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"firebase",
+																"connect",
+																":userName"
+															],
+															"variable": [
+																{
+																	"key": "userName",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+												},
+												{
+													"name": "Server Error",
+													"originalRequest": {
+														"method": "PATCH",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/firebase/connect/:userName",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"firebase",
+																"connect",
+																":userName"
+															],
+															"variable": [
+																{
+																	"key": "userName",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "Internal Server Error",
+													"code": 500,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "disconnect",
+							"item": [
+								{
+									"name": "{userName}",
+									"item": [
+										{
+											"name": "/api/firebase/disconnect/:userName",
+											"request": {
+												"method": "PATCH",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/disconnect/:userName",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"disconnect",
+														":userName"
+													],
+													"variable": [
+														{
+															"key": "userName",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "PATCH",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/firebase/disconnect/:userName",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"firebase",
+																"disconnect",
+																":userName"
+															],
+															"variable": [
+																{
+																	"key": "userName",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+												},
+												{
+													"name": "Server Error",
+													"originalRequest": {
+														"method": "PATCH",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/firebase/disconnect/:userName",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"firebase",
+																"disconnect",
+																":userName"
+															],
+															"variable": [
+																{
+																	"key": "userName",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "Internal Server Error",
+													"code": 500,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "{userName}",
+							"item": [
+								{
+									"name": "/api/firebase/:userName",
+									"request": {
+										"method": "PATCH",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"fcmToken\": \"string\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/firebase/:userName",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"firebase",
+												":userName"
+											],
+											"variable": [
+												{
+													"key": "userName",
+													"value": "string"
+												}
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "PATCH",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"fcmToken\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/:userName",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														":userName"
+													],
+													"variable": [
+														{
+															"key": "userName",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										},
+										{
+											"name": "Server Error",
+											"originalRequest": {
+												"method": "PATCH",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"fcmToken\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/:userName",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														":userName"
+													],
+													"variable": [
+														{
+															"key": "userName",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"status": "Internal Server Error",
+											"code": 500,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "delete-message",
+							"item": [
+								{
+									"name": "/api/firebase/delete-message",
+									"request": {
+										"method": "DELETE",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"chatId\": \"string\",\n  \"messageId\": \"string\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/firebase/delete-message",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"firebase",
+												"delete-message"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "DELETE",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"chatId\": \"string\",\n  \"messageId\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/delete-message",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"delete-message"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										},
+										{
+											"name": "Server Error",
+											"originalRequest": {
+												"method": "DELETE",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"chatId\": \"string\",\n  \"messageId\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/firebase/delete-message",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"firebase",
+														"delete-message"
+													]
+												}
+											},
+											"status": "Internal Server Error",
+											"code": 500,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "gender",
+					"item": [
+						{
+							"name": "/api/gender/",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/api/gender/",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"gender",
+										""
+									]
+								}
+							},
+							"response": [
+								{
+									"name": "Success",
+									"originalRequest": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											},
+											{
+												"key": "Authorization",
+												"value": "<API Key>",
+												"description": "Added as a part of security scheme: apikey"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/api/gender/",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"gender",
+												""
+											]
+										}
+									},
+									"status": "OK",
+									"code": 200,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"success\": false,\n  \"errorCode\": 9477,\n  \"message\": \"string\",\n  \"data\": [\n    {\n      \"id\": \"string\",\n      \"description\": \"string\"\n    },\n    {\n      \"id\": \"string\",\n      \"description\": \"string\"\n    }\n  ]\n}"
+								},
+								{
+									"name": "Server Error",
+									"originalRequest": {
+										"method": "GET",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											},
+											{
+												"key": "Authorization",
+												"value": "<API Key>",
+												"description": "Added as a part of security scheme: apikey"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/api/gender/",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"gender",
+												""
+											]
+										}
+									},
+									"status": "Internal Server Error",
+									"code": 500,
+									"_postman_previewlanguage": "json",
+									"header": [
+										{
+											"key": "Content-Type",
+											"value": "application/json"
+										}
+									],
+									"cookie": [],
+									"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "profile",
+					"item": [
+						{
+							"name": "addOrUpdatePhotoProfile",
+							"item": [
+								{
+									"name": "/api/profile/addOrUpdatePhotoProfile",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "multipart/form-data"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "formdata",
+											"formdata": [
+												{
+													"key": "model",
+													"value": "[object Object]",
+													"type": "text"
+												}
+											]
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/profile/addOrUpdatePhotoProfile",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"profile",
+												"addOrUpdatePhotoProfile"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addOrUpdatePhotoProfile",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addOrUpdatePhotoProfile"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 1372,\n  \"message\": \"string\",\n  \"data\": {\n    \"id\": \"799becd1-9468-0e18-768a-d38a3f96e0b8\",\n    \"creationDate\": \"2022-03-04T01:16:53.445Z\",\n    \"profilePhoto\": \"string\",\n    \"photoOfTheDay\": \"string\",\n    \"photos\": [\n      {\n        \"id\": \"a543ef48-ef08-084c-452e-065761cd0fbf\",\n        \"photoUrl\": \"string\",\n        \"description\": \"string\",\n        \"profileId\": \"4037304d-f13f-32bd-7513-500d25f814c3\",\n        \"profile\": {\n          \"id\": \"e95e515e-c6dc-20ad-c86a-f1463c578bb7\",\n          \"creationDate\": \"1969-10-26T12:26:24.012Z\",\n          \"profilePhoto\": \"string\",\n          \"photoOfTheDay\": \"string\",\n          \"photos\": [\n            {\n              \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n            }\n          ],\n          \"whoCanTalk\": \"string\",\n          \"photosCounter\": 9820,\n          \"isPremium\": false,\n          \"description\": \"string\",\n          \"userUserName\": \"string\",\n          \"user\": {\n            \"userName\": \"string\",\n            \"email\": \"string\",\n            \"name\": \"string\",\n            \"surName\": \"string\",\n            \"birthday\": \"1971-06-17T12:20:22.204Z\",\n            \"countTalked\": 8614,\n            \"genderId\": \"47243adc-f5d7-9e78-10e1-ac47848423d9\",\n            \"gender\": {\n              \"id\": \"9d718d82-eb00-41d6-2be3-c40c7fb897c6\",\n              \"description\": \"string\",\n              \"userUserName\": \"string\",\n              \"user\": {\n                \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n              }\n            },\n            \"creationDate\": \"1963-08-03T17:17:04.019Z\",\n            \"profiles\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              },\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            ],\n            \"age\": 7855,\n            \"fcmToken\": \"string\"\n          },\n          \"nickName\": {\n            \"userName\": \"string\",\n            \"userEmail\": \"string\",\n            \"creationDate\": \"1948-05-20T04:16:28.740Z\",\n            \"nicksUsers\": [\n              {\n                \"id\": \"990abe0e-db61-71a4-74fb-e3bd6410af66\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1959-12-11T10:14:54.818Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              },\n              {\n                \"id\": \"e5774c13-2a3e-cee1-3d8e-c055be3a7236\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1960-07-23T19:47:22.601Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              }\n            ],\n            \"profile\": {\n              \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n            }\n          }\n        }\n      },\n      {\n        \"id\": \"ab8ce6dd-5017-c946-5ceb-d50ed0ac3e8c\",\n        \"photoUrl\": \"string\",\n        \"description\": \"strin\",\n        \"profileId\": \"5c62562c-194f-339d-b271-95223734ff07\",\n        \"profile\": {\n          \"id\": \"d64db699-e46b-ff14-d417-472aa1d31f44\",\n          \"creationDate\": \"2024-08-25T07:46:07.607Z\",\n          \"profilePhoto\": \"string\",\n          \"photoOfTheDay\": \"string\",\n          \"photos\": [\n            {\n              \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n            }\n          ],\n          \"whoCanTalk\": \"string\",\n          \"photosCounter\": 7052,\n          \"isPremium\": false,\n          \"description\": \"string\",\n          \"userUserName\": \"string\",\n          \"user\": {\n            \"userName\": \"string\",\n            \"email\": \"string\",\n            \"name\": \"string\",\n            \"surName\": \"string\",\n            \"birthday\": \"1968-05-14T22:45:15.996Z\",\n            \"countTalked\": 5272,\n            \"genderId\": \"2d883bcc-293c-3f60-e54b-fb9414f3159d\",\n            \"gender\": {\n              \"id\": \"8b1050e3-1f66-14ee-7532-9058275a1d16\",\n              \"description\": \"str\",\n              \"userUserName\": \"string\",\n              \"user\": {\n                \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n              }\n            },\n            \"creationDate\": \"2018-09-03T08:56:50.950Z\",\n            \"profiles\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              },\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            ],\n            \"age\": 7721,\n            \"fcmToken\": \"string\"\n          },\n          \"nickName\": {\n            \"userName\": \"string\",\n            \"userEmail\": \"string\",\n            \"creationDate\": \"2019-04-14T08:55:13.587Z\",\n            \"nicksUsers\": [\n              {\n                \"id\": \"fd10ddcf-fb31-6d27-ef36-f46d67c5bb8d\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1980-12-27T14:22:06.545Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              },\n              {\n                \"id\": \"3b4f0784-ce7b-d88e-fd4b-7d3e9a8e9b3d\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"2020-03-13T18:06:24.461Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              }\n            ],\n            \"profile\": {\n              \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n            }\n          }\n        }\n      }\n    ],\n    \"photosCounter\": 1638,\n    \"description\": \"string\",\n    \"userUserName\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Bad Request",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addOrUpdatePhotoProfile",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addOrUpdatePhotoProfile"
+													]
+												}
+											},
+											"status": "Bad Request",
+											"code": 400,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Not Found",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addOrUpdatePhotoProfile",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addOrUpdatePhotoProfile"
+													]
+												}
+											},
+											"status": "Not Found",
+											"code": 404,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "addOrUpdatePhotoOfTheDay",
+							"item": [
+								{
+									"name": "/api/profile/addOrUpdatePhotoOfTheDay",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "multipart/form-data"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "formdata",
+											"formdata": [
+												{
+													"key": "model",
+													"value": "[object Object]",
+													"type": "text"
+												}
+											]
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/profile/addOrUpdatePhotoOfTheDay",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"profile",
+												"addOrUpdatePhotoOfTheDay"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addOrUpdatePhotoOfTheDay",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addOrUpdatePhotoOfTheDay"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 1372,\n  \"message\": \"string\",\n  \"data\": {\n    \"id\": \"799becd1-9468-0e18-768a-d38a3f96e0b8\",\n    \"creationDate\": \"2022-03-04T01:16:53.445Z\",\n    \"profilePhoto\": \"string\",\n    \"photoOfTheDay\": \"string\",\n    \"photos\": [\n      {\n        \"id\": \"a543ef48-ef08-084c-452e-065761cd0fbf\",\n        \"photoUrl\": \"string\",\n        \"description\": \"string\",\n        \"profileId\": \"4037304d-f13f-32bd-7513-500d25f814c3\",\n        \"profile\": {\n          \"id\": \"e95e515e-c6dc-20ad-c86a-f1463c578bb7\",\n          \"creationDate\": \"1969-10-26T12:26:24.012Z\",\n          \"profilePhoto\": \"string\",\n          \"photoOfTheDay\": \"string\",\n          \"photos\": [\n            {\n              \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n            }\n          ],\n          \"whoCanTalk\": \"string\",\n          \"photosCounter\": 9820,\n          \"isPremium\": false,\n          \"description\": \"string\",\n          \"userUserName\": \"string\",\n          \"user\": {\n            \"userName\": \"string\",\n            \"email\": \"string\",\n            \"name\": \"string\",\n            \"surName\": \"string\",\n            \"birthday\": \"1971-06-17T12:20:22.204Z\",\n            \"countTalked\": 8614,\n            \"genderId\": \"47243adc-f5d7-9e78-10e1-ac47848423d9\",\n            \"gender\": {\n              \"id\": \"9d718d82-eb00-41d6-2be3-c40c7fb897c6\",\n              \"description\": \"string\",\n              \"userUserName\": \"string\",\n              \"user\": {\n                \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n              }\n            },\n            \"creationDate\": \"1963-08-03T17:17:04.019Z\",\n            \"profiles\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              },\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            ],\n            \"age\": 7855,\n            \"fcmToken\": \"string\"\n          },\n          \"nickName\": {\n            \"userName\": \"string\",\n            \"userEmail\": \"string\",\n            \"creationDate\": \"1948-05-20T04:16:28.740Z\",\n            \"nicksUsers\": [\n              {\n                \"id\": \"990abe0e-db61-71a4-74fb-e3bd6410af66\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1959-12-11T10:14:54.818Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              },\n              {\n                \"id\": \"e5774c13-2a3e-cee1-3d8e-c055be3a7236\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1960-07-23T19:47:22.601Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              }\n            ],\n            \"profile\": {\n              \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n            }\n          }\n        }\n      },\n      {\n        \"id\": \"ab8ce6dd-5017-c946-5ceb-d50ed0ac3e8c\",\n        \"photoUrl\": \"string\",\n        \"description\": \"strin\",\n        \"profileId\": \"5c62562c-194f-339d-b271-95223734ff07\",\n        \"profile\": {\n          \"id\": \"d64db699-e46b-ff14-d417-472aa1d31f44\",\n          \"creationDate\": \"2024-08-25T07:46:07.607Z\",\n          \"profilePhoto\": \"string\",\n          \"photoOfTheDay\": \"string\",\n          \"photos\": [\n            {\n              \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n            }\n          ],\n          \"whoCanTalk\": \"string\",\n          \"photosCounter\": 7052,\n          \"isPremium\": false,\n          \"description\": \"string\",\n          \"userUserName\": \"string\",\n          \"user\": {\n            \"userName\": \"string\",\n            \"email\": \"string\",\n            \"name\": \"string\",\n            \"surName\": \"string\",\n            \"birthday\": \"1968-05-14T22:45:15.996Z\",\n            \"countTalked\": 5272,\n            \"genderId\": \"2d883bcc-293c-3f60-e54b-fb9414f3159d\",\n            \"gender\": {\n              \"id\": \"8b1050e3-1f66-14ee-7532-9058275a1d16\",\n              \"description\": \"str\",\n              \"userUserName\": \"string\",\n              \"user\": {\n                \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n              }\n            },\n            \"creationDate\": \"2018-09-03T08:56:50.950Z\",\n            \"profiles\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              },\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            ],\n            \"age\": 7721,\n            \"fcmToken\": \"string\"\n          },\n          \"nickName\": {\n            \"userName\": \"string\",\n            \"userEmail\": \"string\",\n            \"creationDate\": \"2019-04-14T08:55:13.587Z\",\n            \"nicksUsers\": [\n              {\n                \"id\": \"fd10ddcf-fb31-6d27-ef36-f46d67c5bb8d\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1980-12-27T14:22:06.545Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              },\n              {\n                \"id\": \"3b4f0784-ce7b-d88e-fd4b-7d3e9a8e9b3d\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"2020-03-13T18:06:24.461Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              }\n            ],\n            \"profile\": {\n              \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n            }\n          }\n        }\n      }\n    ],\n    \"photosCounter\": 1638,\n    \"description\": \"string\",\n    \"userUserName\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Bad Request",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addOrUpdatePhotoOfTheDay",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addOrUpdatePhotoOfTheDay"
+													]
+												}
+											},
+											"status": "Bad Request",
+											"code": 400,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Not Found",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addOrUpdatePhotoOfTheDay",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addOrUpdatePhotoOfTheDay"
+													]
+												}
+											},
+											"status": "Not Found",
+											"code": 404,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "getProfilesByUserNames",
+							"item": [
+								{
+									"name": "/api/profile/getProfilesByUserNames",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"userNames\": [\n    \"string\",\n    \"string\"\n  ],\n  \"userGenderId\": \"string\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/profile/getProfilesByUserNames",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"profile",
+												"getProfilesByUserNames"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userNames\": [\n    \"string\",\n    \"string\"\n  ],\n  \"userGenderId\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/getProfilesByUserNames",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"getProfilesByUserNames"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2727,\n  \"message\": \"string\",\n  \"data\": [\n    {\n      \"id\": \"863425f9-4b01-68eb-fae0-9d1533627c43\",\n      \"creationDate\": \"2025-11-30T19:37:30.088Z\",\n      \"profilePhoto\": \"string\",\n      \"photoOfTheDay\": \"string\",\n      \"photos\": [\n        {\n          \"id\": \"4ca15501-b711-6175-caef-b1ad4e672980\",\n          \"photoUrl\": \"string\",\n          \"description\": \"string\",\n          \"profileId\": \"c2d49066-efb5-8cac-a75e-7e7fb38a2969\",\n          \"profile\": {\n            \"id\": \"13e3d190-cf42-986d-fa2a-b7f294e4a839\",\n            \"creationDate\": \"2016-04-25T06:03:41.792Z\",\n            \"profilePhoto\": \"string\",\n            \"photoOfTheDay\": \"string\",\n            \"photos\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n              }\n            ],\n            \"whoCanTalk\": \"string\",\n            \"photosCounter\": 8663,\n            \"isPremium\": false,\n            \"description\": \"string\",\n            \"userUserName\": \"string\",\n            \"user\": {\n              \"userName\": \"string\",\n              \"email\": \"string\",\n              \"name\": \"string\",\n              \"surName\": \"string\",\n              \"birthday\": \"2025-09-01T17:15:14.834Z\",\n              \"countTalked\": 888,\n              \"genderId\": \"aa613963-a4d4-ff19-2db4-5e36a714436c\",\n              \"gender\": {\n                \"id\": \"9671f320-1a79-5dbb-11b2-23943bc79853\",\n                \"description\": \"str\",\n                \"userUserName\": \"string\",\n                \"user\": {\n                  \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n                }\n              },\n              \"creationDate\": \"1991-07-17T06:13:49.089Z\",\n              \"profiles\": [\n                {\n                  \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n                },\n                {\n                  \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n                }\n              ],\n              \"age\": 1394,\n              \"fcmToken\": \"string\"\n            },\n            \"nickName\": {\n              \"userName\": \"string\",\n              \"userEmail\": \"str\",\n              \"creationDate\": \"1948-05-04T14:45:50.355Z\",\n              \"nicksUsers\": [\n                {\n                  \"id\": \"9b65c477-965f-4a6b-17c9-e52f341d76fa\",\n                  \"userName\": \"string\",\n                  \"nickName\": {\n                    \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                  },\n                  \"userNameUserWhoTalk\": \"stri\",\n                  \"creationDate\": \"1967-02-15T19:56:11.703Z\",\n                  \"neighborhood\": \"string\",\n                  \"locality\": \"string\",\n                  \"city\": \"string\",\n                  \"country\": \"string\",\n                  \"postcode\": \"stri\"\n                },\n                {\n                  \"id\": \"ad004492-4fb7-8e53-ec9f-479caa2a1f2f\",\n                  \"userName\": \"string\",\n                  \"nickName\": {\n                    \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                  },\n                  \"userNameUserWhoTalk\": \"stri\",\n                  \"creationDate\": \"1982-06-22T23:07:46.734Z\",\n                  \"neighborhood\": \"string\",\n                  \"locality\": \"string\",\n                  \"city\": \"string\",\n                  \"country\": \"string\",\n                  \"postcode\": \"string\"\n                }\n              ],\n              \"profile\": {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            }\n          }\n        },\n        {\n          \"id\": \"f2154692-d443-8578-8370-1de7c1f36ed6\",\n          \"photoUrl\": \"string\",\n          \"description\": \"string\",\n          \"profileId\": \"e15d72ff-1e18-c798-7fc5-a3a9a3ee447a\",\n          \"profile\": {\n            \"id\": \"20887333-6798-38a6-347b-891e02ee2689\",\n            \"creationDate\": \"1996-08-26T18:36:28.123Z\",\n            \"profilePhoto\": \"string\",\n            \"photoOfTheDay\": \"string\",\n            \"photos\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n              }\n            ],\n            \"whoCanTalk\": \"string\",\n            \"photosCounter\": 7956,\n            \"isPremium\": true,\n            \"description\": \"string\",\n            \"userUserName\": \"s\",\n            \"user\": {\n              \"userName\": \"string\",\n              \"email\": \"string\",\n              \"name\": \"string\",\n              \"surName\": \"string\",\n              \"birthday\": \"1991-08-15T10:05:06.690Z\",\n              \"countTalked\": 5911,\n              \"genderId\": \"4d28bfa9-9021-a75c-f9d5-8343a6177377\",\n              \"gender\": {\n                \"id\": \"3f035bcc-22ec-7db3-8570-457474550919\",\n                \"description\": \"s\",\n                \"userUserName\": \"string\",\n                \"user\": {\n                  \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n                }\n              },\n              \"creationDate\": \"1994-12-16T00:08:31.410Z\",\n              \"profiles\": [\n                {\n                  \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n                },\n                {\n                  \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n                }\n              ],\n              \"age\": 5721,\n              \"fcmToken\": \"string\"\n            },\n            \"nickName\": {\n              \"userName\": \"string\",\n              \"userEmail\": \"string\",\n              \"creationDate\": \"1983-04-20T18:45:01.768Z\",\n              \"nicksUsers\": [\n                {\n                  \"id\": \"6d5c4aeb-73ce-6ea7-a6be-76432dd50dfd\",\n                  \"userName\": \"str\",\n                  \"nickName\": {\n                    \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                  },\n                  \"userNameUserWhoTalk\": \"string\",\n                  \"creationDate\": \"1971-08-01T01:53:21.936Z\",\n                  \"neighborhood\": \"string\",\n                  \"locality\": \"string\",\n                  \"city\": \"string\",\n                  \"country\": \"string\",\n                  \"postcode\": \"string\"\n                },\n                {\n                  \"id\": \"ac03451a-fbfd-398f-e7e5-4cc6a9255e93\",\n                  \"userName\": \"string\",\n                  \"nickName\": {\n                    \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                  },\n                  \"userNameUserWhoTalk\": \"string\",\n                  \"creationDate\": \"1974-08-30T02:36:26.778Z\",\n                  \"neighborhood\": \"string\",\n                  \"locality\": \"string\",\n                  \"city\": \"string\",\n                  \"country\": \"string\",\n                  \"postcode\": \"\"\n                }\n              ],\n              \"profile\": {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            }\n          }\n        }\n      ],\n      \"photosCounter\": 4401,\n      \"description\": \"string\",\n      \"userUserName\": \"string\"\n    },\n    {\n      \"id\": \"99996e91-593c-6c13-1420-56fe11b23c92\",\n      \"creationDate\": \"1962-06-25T15:03:36.403Z\",\n      \"profilePhoto\": \"string\",\n      \"photoOfTheDay\": \"string\",\n      \"photos\": [\n        {\n          \"id\": \"bb538509-78a3-6cfc-ed6e-bee8fcfcab33\",\n          \"photoUrl\": \"string\",\n          \"description\": \"string\",\n          \"profileId\": \"474d7b19-219f-0621-2ce5-bfd8cb64965f\",\n          \"profile\": {\n            \"id\": \"631a323c-4ed9-a142-27f4-7f2b105ef6d4\",\n            \"creationDate\": \"1951-01-16T00:57:37.960Z\",\n            \"profilePhoto\": \"string\",\n            \"photoOfTheDay\": \"string\",\n            \"photos\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n              }\n            ],\n            \"whoCanTalk\": \"string\",\n            \"photosCounter\": 8919,\n            \"isPremium\": false,\n            \"description\": \"string\",\n            \"userUserName\": \"string\",\n            \"user\": {\n              \"userName\": \"stri\",\n              \"email\": \"string\",\n              \"name\": \"string\",\n              \"surName\": \"string\",\n              \"birthday\": \"1998-08-24T22:03:23.319Z\",\n              \"countTalked\": 1795,\n              \"genderId\": \"55474b76-08e2-8563-5ffb-7f65f525fd7f\",\n              \"gender\": {\n                \"id\": \"d8336a89-a97c-78a3-312f-1d9db3db3fe4\",\n                \"description\": \"string\",\n                \"userUserName\": \"string\",\n                \"user\": {\n                  \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n                }\n              },\n              \"creationDate\": \"2021-07-23T16:07:54.824Z\",\n              \"profiles\": [\n                {\n                  \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n                },\n                {\n                  \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n                }\n              ],\n              \"age\": 9827,\n              \"fcmToken\": \"string\"\n            },\n            \"nickName\": {\n              \"userName\": \"string\",\n              \"userEmail\": \"strin\",\n              \"creationDate\": \"1951-04-27T17:55:21.420Z\",\n              \"nicksUsers\": [\n                {\n                  \"id\": \"ebfe68dd-a8e8-6322-7d3f-fb21db5e0fdf\",\n                  \"userName\": \"string\",\n                  \"nickName\": {\n                    \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                  },\n                  \"userNameUserWhoTalk\": \"string\",\n                  \"creationDate\": \"1984-07-16T19:24:42.085Z\",\n                  \"neighborhood\": \"string\",\n                  \"locality\": \"string\",\n                  \"city\": \"string\",\n                  \"country\": \"string\",\n                  \"postcode\": \"string\"\n                },\n                {\n                  \"id\": \"51a1388a-946f-2dd0-af5d-990767d1335c\",\n                  \"userName\": \"string\",\n                  \"nickName\": {\n                    \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                  },\n                  \"userNameUserWhoTalk\": \"string\",\n                  \"creationDate\": \"1975-12-13T17:13:58.982Z\",\n                  \"neighborhood\": \"string\",\n                  \"locality\": \"string\",\n                  \"city\": \"string\",\n                  \"country\": \"string\",\n                  \"postcode\": \"string\"\n                }\n              ],\n              \"profile\": {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            }\n          }\n        },\n        {\n          \"id\": \"c73d4e6a-b279-cb1f-d47f-8d331e5925ea\",\n          \"photoUrl\": \"string\",\n          \"description\": \"string\",\n          \"profileId\": \"69a560c1-d3bd-d78e-1447-bd1b1abf2800\",\n          \"profile\": {\n            \"id\": \"27f008da-6942-53c7-db86-cf6b58a93eec\",\n            \"creationDate\": \"2020-08-21T04:17:00.477Z\",\n            \"profilePhoto\": \"string\",\n            \"photoOfTheDay\": \"string\",\n            \"photos\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n              }\n            ],\n            \"whoCanTalk\": \"string\",\n            \"photosCounter\": 9678,\n            \"isPremium\": true,\n            \"description\": \"string\",\n            \"userUserName\": \"string\",\n            \"user\": {\n              \"userName\": \"string\",\n              \"email\": \"string\",\n              \"name\": \"string\",\n              \"surName\": \"string\",\n              \"birthday\": \"2008-11-10T00:23:23.558Z\",\n              \"countTalked\": 1517,\n              \"genderId\": \"ce728a89-3ebc-818c-2d7b-c03246a8c6e3\",\n              \"gender\": {\n                \"id\": \"61a09b72-3b0c-37ba-ca7c-d07851d68df6\",\n                \"description\": \"string\",\n                \"userUserName\": \"string\",\n                \"user\": {\n                  \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n                }\n              },\n              \"creationDate\": \"1957-05-31T17:23:16.651Z\",\n              \"profiles\": [\n                {\n                  \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n                },\n                {\n                  \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n                }\n              ],\n              \"age\": 8196,\n              \"fcmToken\": \"string\"\n            },\n            \"nickName\": {\n              \"userName\": \"string\",\n              \"userEmail\": \"string\",\n              \"creationDate\": \"1996-01-18T03:36:54.787Z\",\n              \"nicksUsers\": [\n                {\n                  \"id\": \"04d6c8c7-67f4-f5e0-67ea-9cc2b06781a6\",\n                  \"userName\": \"string\",\n                  \"nickName\": {\n                    \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                  },\n                  \"userNameUserWhoTalk\": \"string\",\n                  \"creationDate\": \"1999-04-09T14:28:12.392Z\",\n                  \"neighborhood\": \"string\",\n                  \"locality\": \"string\",\n                  \"city\": \"string\",\n                  \"country\": \"string\",\n                  \"postcode\": \"str\"\n                },\n                {\n                  \"id\": \"4a68fa05-f7b1-a1d4-aeb0-23707e5b0431\",\n                  \"userName\": \"string\",\n                  \"nickName\": {\n                    \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                  },\n                  \"userNameUserWhoTalk\": \"string\",\n                  \"creationDate\": \"1994-10-25T04:51:12.797Z\",\n                  \"neighborhood\": \"string\",\n                  \"locality\": \"string\",\n                  \"city\": \"string\",\n                  \"country\": \"string\",\n                  \"postcode\": \"string\"\n                }\n              ],\n              \"profile\": {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            }\n          }\n        }\n      ],\n      \"photosCounter\": 3007,\n      \"description\": \"string\",\n      \"userUserName\": \"string\"\n    }\n  ]\n}"
+										},
+										{
+											"name": "Not Found",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userNames\": [\n    \"string\",\n    \"string\"\n  ],\n  \"userGenderId\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/getProfilesByUserNames",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"getProfilesByUserNames"
+													]
+												}
+											},
+											"status": "Not Found",
+											"code": 404,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "addPhotoToProfile",
+							"item": [
+								{
+									"name": "/api/profile/addPhotoToProfile",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "multipart/form-data"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "formdata",
+											"formdata": [
+												{
+													"key": "model",
+													"value": "[object Object]",
+													"type": "text"
+												}
+											]
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/profile/addPhotoToProfile",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"profile",
+												"addPhotoToProfile"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addPhotoToProfile",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addPhotoToProfile"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 3055,\n  \"message\": \"string\",\n  \"data\": \"string\"\n}"
+										},
+										{
+											"name": "Not Found",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addPhotoToProfile",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addPhotoToProfile"
+													]
+												}
+											},
+											"status": "Not Found",
+											"code": 404,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Server Error",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "model",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/addPhotoToProfile",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"addPhotoToProfile"
+													]
+												}
+											},
+											"status": "Internal Server Error",
+											"code": 500,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "getProfileByUsername",
+							"item": [
+								{
+									"name": "{username}",
+									"item": [
+										{
+											"name": "/api/profile/getProfileByUsername/:username",
+											"request": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/getProfileByUsername/:username",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"getProfileByUsername",
+														":username"
+													],
+													"variable": [
+														{
+															"key": "username",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/profile/getProfileByUsername/:username",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"profile",
+																"getProfileByUsername",
+																":username"
+															],
+															"variable": [
+																{
+																	"key": "username",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": false,\n  \"errorCode\": 1372,\n  \"message\": \"string\",\n  \"data\": {\n    \"id\": \"799becd1-9468-0e18-768a-d38a3f96e0b8\",\n    \"creationDate\": \"2022-03-04T01:16:53.445Z\",\n    \"profilePhoto\": \"string\",\n    \"photoOfTheDay\": \"string\",\n    \"photos\": [\n      {\n        \"id\": \"a543ef48-ef08-084c-452e-065761cd0fbf\",\n        \"photoUrl\": \"string\",\n        \"description\": \"string\",\n        \"profileId\": \"4037304d-f13f-32bd-7513-500d25f814c3\",\n        \"profile\": {\n          \"id\": \"e95e515e-c6dc-20ad-c86a-f1463c578bb7\",\n          \"creationDate\": \"1969-10-26T12:26:24.012Z\",\n          \"profilePhoto\": \"string\",\n          \"photoOfTheDay\": \"string\",\n          \"photos\": [\n            {\n              \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n            }\n          ],\n          \"whoCanTalk\": \"string\",\n          \"photosCounter\": 9820,\n          \"isPremium\": false,\n          \"description\": \"string\",\n          \"userUserName\": \"string\",\n          \"user\": {\n            \"userName\": \"string\",\n            \"email\": \"string\",\n            \"name\": \"string\",\n            \"surName\": \"string\",\n            \"birthday\": \"1971-06-17T12:20:22.204Z\",\n            \"countTalked\": 8614,\n            \"genderId\": \"47243adc-f5d7-9e78-10e1-ac47848423d9\",\n            \"gender\": {\n              \"id\": \"9d718d82-eb00-41d6-2be3-c40c7fb897c6\",\n              \"description\": \"string\",\n              \"userUserName\": \"string\",\n              \"user\": {\n                \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n              }\n            },\n            \"creationDate\": \"1963-08-03T17:17:04.019Z\",\n            \"profiles\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              },\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            ],\n            \"age\": 7855,\n            \"fcmToken\": \"string\"\n          },\n          \"nickName\": {\n            \"userName\": \"string\",\n            \"userEmail\": \"string\",\n            \"creationDate\": \"1948-05-20T04:16:28.740Z\",\n            \"nicksUsers\": [\n              {\n                \"id\": \"990abe0e-db61-71a4-74fb-e3bd6410af66\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1959-12-11T10:14:54.818Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              },\n              {\n                \"id\": \"e5774c13-2a3e-cee1-3d8e-c055be3a7236\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1960-07-23T19:47:22.601Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              }\n            ],\n            \"profile\": {\n              \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n            }\n          }\n        }\n      },\n      {\n        \"id\": \"ab8ce6dd-5017-c946-5ceb-d50ed0ac3e8c\",\n        \"photoUrl\": \"string\",\n        \"description\": \"strin\",\n        \"profileId\": \"5c62562c-194f-339d-b271-95223734ff07\",\n        \"profile\": {\n          \"id\": \"d64db699-e46b-ff14-d417-472aa1d31f44\",\n          \"creationDate\": \"2024-08-25T07:46:07.607Z\",\n          \"profilePhoto\": \"string\",\n          \"photoOfTheDay\": \"string\",\n          \"photos\": [\n            {\n              \"value\": \"<Circular reference to #/components/schemas/Photo detected>\"\n            }\n          ],\n          \"whoCanTalk\": \"string\",\n          \"photosCounter\": 7052,\n          \"isPremium\": false,\n          \"description\": \"string\",\n          \"userUserName\": \"string\",\n          \"user\": {\n            \"userName\": \"string\",\n            \"email\": \"string\",\n            \"name\": \"string\",\n            \"surName\": \"string\",\n            \"birthday\": \"1968-05-14T22:45:15.996Z\",\n            \"countTalked\": 5272,\n            \"genderId\": \"2d883bcc-293c-3f60-e54b-fb9414f3159d\",\n            \"gender\": {\n              \"id\": \"8b1050e3-1f66-14ee-7532-9058275a1d16\",\n              \"description\": \"str\",\n              \"userUserName\": \"string\",\n              \"user\": {\n                \"value\": \"<Circular reference to #/components/schemas/User detected>\"\n              }\n            },\n            \"creationDate\": \"2018-09-03T08:56:50.950Z\",\n            \"profiles\": [\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              },\n              {\n                \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n              }\n            ],\n            \"age\": 7721,\n            \"fcmToken\": \"string\"\n          },\n          \"nickName\": {\n            \"userName\": \"string\",\n            \"userEmail\": \"string\",\n            \"creationDate\": \"2019-04-14T08:55:13.587Z\",\n            \"nicksUsers\": [\n              {\n                \"id\": \"fd10ddcf-fb31-6d27-ef36-f46d67c5bb8d\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"1980-12-27T14:22:06.545Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              },\n              {\n                \"id\": \"3b4f0784-ce7b-d88e-fd4b-7d3e9a8e9b3d\",\n                \"userName\": \"string\",\n                \"nickName\": {\n                  \"value\": \"<Circular reference to #/components/schemas/NickName detected>\"\n                },\n                \"userNameUserWhoTalk\": \"string\",\n                \"creationDate\": \"2020-03-13T18:06:24.461Z\",\n                \"neighborhood\": \"string\",\n                \"locality\": \"string\",\n                \"city\": \"string\",\n                \"country\": \"string\",\n                \"postcode\": \"string\"\n              }\n            ],\n            \"profile\": {\n              \"value\": \"<Circular reference to #/components/schemas/Profile detected>\"\n            }\n          }\n        }\n      }\n    ],\n    \"photosCounter\": 1638,\n    \"description\": \"string\",\n    \"userUserName\": \"string\"\n  }\n}"
+												},
+												{
+													"name": "Not Found",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/profile/getProfileByUsername/:username",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"profile",
+																"getProfileByUsername",
+																":username"
+															],
+															"variable": [
+																{
+																	"key": "username",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "Not Found",
+													"code": 404,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "UpdateWhoCanTalkProfile",
+							"item": [
+								{
+									"name": "/api/profile/UpdateWhoCanTalkProfile",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"userName\": \"string\",\n  \"genderIds\": [\n    \"string\",\n    \"string\"\n  ]\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/profile/UpdateWhoCanTalkProfile",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"profile",
+												"UpdateWhoCanTalkProfile"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userName\": \"string\",\n  \"genderIds\": [\n    \"string\",\n    \"string\"\n  ]\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/UpdateWhoCanTalkProfile",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"UpdateWhoCanTalkProfile"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										},
+										{
+											"name": "Not Found",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userName\": \"string\",\n  \"genderIds\": [\n    \"string\",\n    \"string\"\n  ]\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/profile/UpdateWhoCanTalkProfile",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"profile",
+														"UpdateWhoCanTalkProfile"
+													]
+												}
+											},
+											"status": "Not Found",
+											"code": 404,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "user",
+					"item": [
+						{
+							"name": "register",
+							"item": [
+								{
+									"name": "/api/user/register",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "multipart/form-data"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "formdata",
+											"formdata": [
+												{
+													"key": "email",
+													"value": "user333@example.com",
+													"type": "text"
+												},
+												{
+													"key": "password",
+													"value": "P@ssw0rd!",
+													"type": "text"
+												},
+												{
+													"key": "name",
+													"value": "user333",
+													"type": "text"
+												},
+												{
+													"key": "surName",
+													"value": "user333",
+													"type": "text"
+												},
+												{
+													"key": "userName",
+													"value": "user333",
+													"type": "text"
+												},
+												{
+													"key": "birthday",
+													"value": "1995-12-12T13:19:39.292Z",
+													"type": "text"
+												},
+												{
+													"key": "genderId",
+													"value": "89d270be-a357-4ea5-baec-9bb6539106b6",
+													"type": "text"
+												},
+												{
+													"key": "fcmToken",
+													"value": "89d270be-a357-4ea5-baec-9bb6539106b6",
+													"type": "text"
+												},
+												{
+													"key": "profileDescription",
+													"value": "string",
+													"type": "text"
+												},
+												{
+													"key": "whoCanTalk",
+													"value": "89d270be-a357-4ea5-baec-9bb6539106b6",
+													"type": "text"
+												}
+											]
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/user/register",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"user",
+												"register"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "userCredentials",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/register",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"register"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										},
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "userCredentials",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/register",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"register"
+													]
+												}
+											},
+											"status": "No Content",
+											"code": 204,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Bad Request",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "multipart/form-data"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "formdata",
+													"formdata": [
+														{
+															"key": "userCredentials",
+															"value": "[object Object]",
+															"type": "text"
+														}
+													]
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/register",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"register"
+													]
+												}
+											},
+											"status": "Bad Request",
+											"code": 400,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": false,\n  \"errorCode\": 4274,\n  \"message\": \"string\",\n  \"data\": {\n    \"code\": 4839,\n    \"message\": \"string\"\n  }\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "login",
+							"item": [
+								{
+									"name": "/api/user/login",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"email\": \"kGI7@ymgB.spb\",\n  \"password\": \"string\",\n  \"name\": \"string\",\n  \"surName\": \"string\",\n  \"userName\": \"string\",\n  \"birthday\": \"1969-06-12T11:11:44.948Z\",\n  \"genderId\": \"string\",\n  \"fcmToken\": \"string\",\n  \"profilePhoto\": \"string\",\n  \"profileDescription\": \"string\",\n  \"whoCanTalk\": [\n    \"string\",\n    \"string\"\n  ]\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/user/login",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"user",
+												"login"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"email\": \"kGI7@ymgB.spb\",\n  \"password\": \"string\",\n  \"name\": \"string\",\n  \"surName\": \"string\",\n  \"userName\": \"string\",\n  \"birthday\": \"1969-06-12T11:11:44.948Z\",\n  \"genderId\": \"string\",\n  \"fcmToken\": \"string\",\n  \"profilePhoto\": \"string\",\n  \"profileDescription\": \"string\",\n  \"whoCanTalk\": [\n    \"string\",\n    \"string\"\n  ]\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/login",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"login"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 9008,\n  \"message\": \"string\",\n  \"data\": {\n    \"token\": \"string\",\n    \"expiration\": \"2016-08-30T17:40:47.831Z\",\n    \"userName\": \"string\",\n    \"refreshToken\": \"string\",\n    \"emailUser\": \"string\",\n    \"connectionId\": \"string\",\n    \"genderId\": \"string\",\n    \"userKey\": \"string\"\n  }\n}"
+										},
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"email\": \"kGI7@ymgB.spb\",\n  \"password\": \"string\",\n  \"name\": \"string\",\n  \"surName\": \"string\",\n  \"userName\": \"string\",\n  \"birthday\": \"1969-06-12T11:11:44.948Z\",\n  \"genderId\": \"string\",\n  \"fcmToken\": \"string\",\n  \"profilePhoto\": \"string\",\n  \"profileDescription\": \"string\",\n  \"whoCanTalk\": [\n    \"string\",\n    \"string\"\n  ]\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/login",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"login"
+													]
+												}
+											},
+											"status": "No Content",
+											"code": 204,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "verify-email-code",
+							"item": [
+								{
+									"name": "/api/user/verify-email-code",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"url": {
+											"raw": "{{baseUrl}}/api/user/verify-email-code?email=string&code=string",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"user",
+												"verify-email-code"
+											],
+											"query": [
+												{
+													"key": "email",
+													"value": "string"
+												},
+												{
+													"key": "code",
+													"value": "string"
+												}
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/user/verify-email-code?email=string&code=string",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"verify-email-code"
+													],
+													"query": [
+														{
+															"key": "email",
+															"value": "string"
+														},
+														{
+															"key": "code",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 3055,\n  \"message\": \"string\",\n  \"data\": \"string\"\n}"
+										},
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/user/verify-email-code?email=string&code=string",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"verify-email-code"
+													],
+													"query": [
+														{
+															"key": "email",
+															"value": "string"
+														},
+														{
+															"key": "code",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"status": "No Content",
+											"code": 204,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "forgot-password",
+							"item": [
+								{
+									"name": "{email}",
+									"item": [
+										{
+											"name": "/api/user/forgot-password/:email",
+											"request": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/user/forgot-password/:email",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"forgot-password",
+														":email"
+													],
+													"variable": [
+														{
+															"key": "email",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/user/forgot-password/:email",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"user",
+																"forgot-password",
+																":email"
+															],
+															"variable": [
+																{
+																	"key": "email",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "string"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "confirm-manually",
+							"item": [
+								{
+									"name": "{email}",
+									"item": [
+										{
+											"name": "/api/user/confirm-manually/:email",
+											"request": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/user/confirm-manually/:email",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"confirm-manually",
+														":email"
+													],
+													"variable": [
+														{
+															"key": "email",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/user/confirm-manually/:email",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"user",
+																"confirm-manually",
+																":email"
+															],
+															"variable": [
+																{
+																	"key": "email",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+												},
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/user/confirm-manually/:email",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"user",
+																"confirm-manually",
+																":email"
+															],
+															"variable": [
+																{
+																	"key": "email",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "No Content",
+													"code": 204,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "reset-password",
+							"item": [
+								{
+									"name": "/api/user/reset-password",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"userId\": \"string\",\n  \"token\": \"string\",\n  \"newPassword\": \"string\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/user/reset-password",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"user",
+												"reset-password"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userId\": \"string\",\n  \"token\": \"string\",\n  \"newPassword\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/reset-password",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"reset-password"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										},
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userId\": \"string\",\n  \"token\": \"string\",\n  \"newPassword\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/reset-password",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"reset-password"
+													]
+												}
+											},
+											"status": "No Content",
+											"code": 204,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "GetTalkedLocations",
+							"item": [
+								{
+									"name": "{userName}",
+									"item": [
+										{
+											"name": "/api/user/GetTalkedLocations/:userName",
+											"request": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/user/GetTalkedLocations/:userName",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"GetTalkedLocations",
+														":userName"
+													],
+													"variable": [
+														{
+															"key": "userName",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/user/GetTalkedLocations/:userName",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"user",
+																"GetTalkedLocations",
+																":userName"
+															],
+															"variable": [
+																{
+																	"key": "userName",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+												},
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/user/GetTalkedLocations/:userName",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"user",
+																"GetTalkedLocations",
+																":userName"
+															],
+															"variable": [
+																{
+																	"key": "userName",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "No Content",
+													"code": 204,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "GetRankingByFilter",
+							"item": [
+								{
+									"name": "/api/user/GetRankingByFilter",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											},
+											{
+												"key": "Accept",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"userName\": \"string\",\n  \"neighborhood\": \"string\",\n  \"locality\": \"string\",\n  \"city\": \"string\",\n  \"country\": \"string\",\n  \"initDate\": \"2023-11-23T23:09:02.948Z\",\n  \"endDate\": \"2003-10-02T10:26:28.716Z\",\n  \"takeItemsList\": 24\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/user/GetRankingByFilter",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"user",
+												"GetRankingByFilter"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userName\": \"string\",\n  \"neighborhood\": \"string\",\n  \"locality\": \"string\",\n  \"city\": \"string\",\n  \"country\": \"string\",\n  \"initDate\": \"2023-11-23T23:09:02.948Z\",\n  \"endDate\": \"2003-10-02T10:26:28.716Z\",\n  \"takeItemsList\": 24\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/GetRankingByFilter",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"GetRankingByFilter"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										},
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Accept",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"userName\": \"string\",\n  \"neighborhood\": \"string\",\n  \"locality\": \"string\",\n  \"city\": \"string\",\n  \"country\": \"string\",\n  \"initDate\": \"2023-11-23T23:09:02.948Z\",\n  \"endDate\": \"2003-10-02T10:26:28.716Z\",\n  \"takeItemsList\": 24\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/user/GetRankingByFilter",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"GetRankingByFilter"
+													]
+												}
+											},
+											"status": "No Content",
+											"code": 204,
+											"_postman_previewlanguage": "json",
+											"header": [
+												{
+													"key": "Content-Type",
+													"value": "application/json"
+												}
+											],
+											"cookie": [],
+											"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "GetRankingByUserNameAll",
+							"item": [
+								{
+									"name": "{userName}",
+									"item": [
+										{
+											"name": "/api/user/GetRankingByUserNameAll/:userName",
+											"request": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/user/GetRankingByUserNameAll/:userName",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"GetRankingByUserNameAll",
+														":userName"
+													],
+													"variable": [
+														{
+															"key": "userName",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/user/GetRankingByUserNameAll/:userName",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"user",
+																"GetRankingByUserNameAll",
+																":userName"
+															],
+															"variable": [
+																{
+																	"key": "userName",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": false,\n  \"errorCode\": 2771,\n  \"message\": \"string\",\n  \"data\": {\n    \"position\": 4941,\n    \"users\": [\n      {\n        \"email\": \"string\",\n        \"name\": \"string\",\n        \"surName\": \"string\",\n        \"countTalked\": 8461,\n        \"gender\": \"string\",\n        \"userName\": \"string\",\n        \"position\": 924,\n        \"profileId\": \"f0512724-3da8-195d-a053-12e0819a4c67\",\n        \"profilePhoto\": \"string\",\n        \"photoOfTheDay\": \"string\"\n      },\n      {\n        \"email\": \"string\",\n        \"name\": \"string\",\n        \"surName\": \"string\",\n        \"countTalked\": 9907,\n        \"gender\": \"string\",\n        \"userName\": \"string\",\n        \"position\": 8125,\n        \"profileId\": \"6aa1efbc-d6ee-0d84-f829-35e786f6e6a7\",\n        \"profilePhoto\": \"string\",\n        \"photoOfTheDay\": \"string\"\n      }\n    ]\n  }\n}"
+												},
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/user/GetRankingByUserNameAll/:userName",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"user",
+																"GetRankingByUserNameAll",
+																":userName"
+															],
+															"variable": [
+																{
+																	"key": "userName",
+																	"value": "string"
+																}
+															]
+														}
+													},
+													"status": "No Content",
+													"code": 204,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": "{\n  \"success\": true,\n  \"errorCode\": 2149,\n  \"message\": \"string\",\n  \"data\": \"\"\n}"
+												}
+											]
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "getUsersFoundByBluetooth",
+							"item": [
+								{
+									"name": "{count}",
+									"item": [
+										{
+											"name": "/api/user/getUsersFoundByBluetooth/:count",
+											"request": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Accept",
+														"value": "application/json"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/user/getUsersFoundByBluetooth/:count",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"user",
+														"getUsersFoundByBluetooth",
+														":count"
+													],
+													"variable": [
+														{
+															"key": "count",
+															"value": "5173"
+														}
+													]
+												}
+											},
+											"response": [
+												{
+													"name": "Success",
+													"originalRequest": {
+														"method": "GET",
+														"header": [
+															{
+																"key": "Accept",
+																"value": "application/json"
+															},
+															{
+																"key": "Authorization",
+																"value": "<API Key>",
+																"description": "Added as a part of security scheme: apikey"
+															}
+														],
+														"url": {
+															"raw": "{{baseUrl}}/api/user/getUsersFoundByBluetooth/:count",
+															"host": [
+																"{{baseUrl}}"
+															],
+															"path": [
+																"api",
+																"user",
+																"getUsersFoundByBluetooth",
+																":count"
+															],
+															"variable": [
+																{
+																	"key": "count",
+																	"value": "5173"
+																}
+															]
+														}
+													},
+													"status": "OK",
+													"code": 200,
+													"_postman_previewlanguage": "json",
+													"header": [
+														{
+															"key": "Content-Type",
+															"value": "application/json"
+														}
+													],
+													"cookie": [],
+													"body": ""
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "walkingView",
+					"item": [
+						{
+							"name": "{username}",
+							"item": [
+								{
+									"name": "/api/walkingView/:username",
+									"request": {
+										"method": "GET",
+										"header": [],
+										"url": {
+											"raw": "{{baseUrl}}/api/walkingView/:username",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"walkingView",
+												":username"
+											],
+											"variable": [
+												{
+													"key": "username",
+													"value": "string"
+												}
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "GET",
+												"header": [
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"url": {
+													"raw": "{{baseUrl}}/api/walkingView/:username",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"walkingView",
+														":username"
+													],
+													"variable": [
+														{
+															"key": "username",
+															"value": "string"
+														}
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "text",
+											"header": [],
+											"cookie": [],
+											"body": null
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "createWalkingView",
+							"item": [
+								{
+									"name": "/api/walkingView/createWalkingView",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"myUserName\": \"string\",\n  \"myLongitude\": 3697.518206196335,\n  \"myLatitude\": 7302.8387992240605\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/walkingView/createWalkingView",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"walkingView",
+												"createWalkingView"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"myUserName\": \"string\",\n  \"myLongitude\": 3697.518206196335,\n  \"myLatitude\": 7302.8387992240605\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/walkingView/createWalkingView",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"walkingView",
+														"createWalkingView"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "text",
+											"header": [],
+											"cookie": [],
+											"body": null
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "delete",
+							"item": [
+								{
+									"name": "/api/walkingView/delete",
+									"request": {
+										"method": "POST",
+										"header": [
+											{
+												"key": "Content-Type",
+												"value": "application/json"
+											}
+										],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n  \"walkingId\": \"string\",\n  \"userName\": \"string\"\n}",
+											"options": {
+												"raw": {
+													"headerFamily": "json",
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "{{baseUrl}}/api/walkingView/delete",
+											"host": [
+												"{{baseUrl}}"
+											],
+											"path": [
+												"api",
+												"walkingView",
+												"delete"
+											]
+										}
+									},
+									"response": [
+										{
+											"name": "Success",
+											"originalRequest": {
+												"method": "POST",
+												"header": [
+													{
+														"key": "Content-Type",
+														"value": "application/json"
+													},
+													{
+														"key": "Authorization",
+														"value": "<API Key>",
+														"description": "Added as a part of security scheme: apikey"
+													}
+												],
+												"body": {
+													"mode": "raw",
+													"raw": "{\n  \"walkingId\": \"string\",\n  \"userName\": \"string\"\n}",
+													"options": {
+														"raw": {
+															"headerFamily": "json",
+															"language": "json"
+														}
+													}
+												},
+												"url": {
+													"raw": "{{baseUrl}}/api/walkingView/delete",
+													"host": [
+														"{{baseUrl}}"
+													],
+													"path": [
+														"api",
+														"walkingView",
+														"delete"
+													]
+												}
+											},
+											"status": "OK",
+											"code": 200,
+											"_postman_previewlanguage": "text",
+											"header": [],
+											"cookie": [],
+											"body": null
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "key",
+				"value": "Authorization",
+				"type": "string"
+			},
+			{
+				"key": "value",
+				"value": "{{apiKey}}",
+				"type": "string"
+			},
+			{
+				"key": "in",
+				"value": "header",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "/"
+		}
+	]
+}

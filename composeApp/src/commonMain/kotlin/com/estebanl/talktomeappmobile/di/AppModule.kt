@@ -1,0 +1,22 @@
+package com.estebanl.talktomeappmobile.di
+
+import com.estebanl.talktomeappmobile.Greeting
+import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
+import com.estebanl.talktomeappmobile.data.network.api.*
+import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.module
+
+fun appModule() = module {
+    singleOf(::Greeting)
+
+    single { HttpClientFactory.create() }
+
+    single { UserApiService(get()) }
+    single { ProfileApiService(get()) }
+    single { FirebaseApiService(get()) }
+    single { GenderApiService(get()) }
+    single { WalkingViewApiService(get()) }
+
+    single { UserRepository(get()) }
+}

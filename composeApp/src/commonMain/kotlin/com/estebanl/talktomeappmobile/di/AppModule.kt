@@ -4,7 +4,9 @@ import com.estebanl.talktomeappmobile.Greeting
 import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
 import com.estebanl.talktomeappmobile.data.network.api.*
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 fun appModule() = module {
@@ -19,4 +21,6 @@ fun appModule() = module {
     single { WalkingViewApiService(get()) }
 
     single { UserRepository(get()) }
+
+    viewModelOf(::RegisterViewModel)
 }

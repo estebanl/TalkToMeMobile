@@ -2,10 +2,47 @@ package com.estebanl.talktomeappmobile.data.repository
 
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
-import com.estebanl.talktomeappmobile.data.network.models.CustomResponse
+import com.estebanl.talktomeappmobile.data.network.models.RegisterRequestModel
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
 
 class UserRepository(private val userApiService: UserApiService) {
+
+    suspend fun register(
+        email: String,
+        password: String,
+        name: String,
+        surName: String,
+        userName: String,
+        birthday: String,
+        genderId: String,
+        fcmToken: String,
+        profileDescription: String? = null,
+        whoCanTalk: String? = null
+    ): Result<String> {
+        return try {
+            val request = RegisterRequestModel(
+                email = email,
+                password = password,
+                name = name,
+                surName = surName,
+                userName = userName,
+                birthday = birthday,
+                genderId = genderId,
+                fcmToken = fcmToken,
+                profileDescription = profileDescription,
+                whoCanTalk = whoCanTalk
+            )
+            val response = userApiService.register(request)
+
+            if (response.isSuccess) {
+                Result.success(response.data ?: "Registration successful")
+            } else {
+                Result.failure(Exception(response.message ?: "Registration failed"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     suspend fun login(userName: String, password: String): Result<AuthenticationResponseModel> {
         return try {

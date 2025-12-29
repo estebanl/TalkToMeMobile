@@ -37,3 +37,17 @@ data class RankingAllUserDTO(
     val ranking: Int
 )
 
+@Serializable
+data class RegisterRequestModel(
+    val email: String,
+    val password: String,
+    val name: String,
+    val surName: String,
+    val userName: String,
+    val birthday: String,
+    val genderId: String,
+    val fcmToken: String,
+    val profileDescription: String? = null,
+    val whoCanTalk: String? = null
+)
+

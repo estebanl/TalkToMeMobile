@@ -5,28 +5,14 @@ import com.estebanl.talktomeappmobile.data.network.models.*
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
-import io.ktor.client.request.forms.*
 import io.ktor.http.*
 
 class UserApiService(private val client: HttpClient) {
 
-    suspend fun register(request: RegisterRequestModel): CustomResponse<String> {
-        return client.submitFormWithBinaryData(
-            url = "${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_REGISTER}",
-            formData = formData {
-                append("email", request.email)
-                append("password", request.password)
-                append("name", request.name)
-                append("surName", request.surName)
-                append("userName", request.userName)
-                append("birthday", request.birthday)
-                append("genderId", request.genderId)
-                append("fcmToken", request.fcmToken)
-                request.profileDescription?.let { append("profileDescription", it) }
-                request.whoCanTalk?.let { append("whoCanTalk", it) }
-            }
-        ) {
-            contentType(ContentType.MultiPart.FormData)
+    suspend fun register(request: UserCredentialsModel): CustomResponse<Any> {
+        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_REGISTER}") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
         }.body()
     }
 

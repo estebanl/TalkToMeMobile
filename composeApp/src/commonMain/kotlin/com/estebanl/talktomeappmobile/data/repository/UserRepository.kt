@@ -2,7 +2,6 @@ package com.estebanl.talktomeappmobile.data.repository
 
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
-import com.estebanl.talktomeappmobile.data.network.models.RegisterRequestModel
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
 
 class UserRepository(private val userApiService: UserApiService) {
@@ -20,22 +19,24 @@ class UserRepository(private val userApiService: UserApiService) {
         whoCanTalk: String? = null
     ): Result<String> {
         return try {
-            val request = RegisterRequestModel(
+            val whoCanTalkList = whoCanTalk?.takeIf { it.isNotBlank() }?.let { listOf(it) }
+
+            val request = UserCredentialsModel(
                 email = email,
                 password = password,
+                userName = userName,
                 name = name,
                 surName = surName,
-                userName = userName,
                 birthday = birthday,
                 genderId = genderId,
                 fcmToken = fcmToken,
                 profileDescription = profileDescription,
-                whoCanTalk = whoCanTalk
+                whoCanTalk = whoCanTalkList
             )
             val response = userApiService.register(request)
 
             if (response.isSuccess) {
-                Result.success(response.data ?: "Registration successful")
+                Result.success(response.message ?: "Registration successful")
             } else {
                 Result.failure(Exception(response.message ?: "Registration failed"))
             }
@@ -46,7 +47,11 @@ class UserRepository(private val userApiService: UserApiService) {
 
     suspend fun login(userName: String, password: String): Result<AuthenticationResponseModel> {
         return try {
-            val credentials = UserCredentialsModel(userName = userName, password = password)
+            val credentials = UserCredentialsModel(
+                email = "",
+                password = password,
+                userName = userName
+            )
             val response = userApiService.login(credentials)
 
             if (response.isSuccess && response.data != null) {

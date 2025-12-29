@@ -4,9 +4,16 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class UserCredentialsModel(
-    val userName: String,
+    val email: String,
     val password: String,
-    val email: String? = null
+    val userName: String? = null,
+    val name: String? = null,
+    val surName: String? = null,
+    val birthday: String? = null,
+    val genderId: String? = null,
+    val fcmToken: String? = null,
+    val profileDescription: String? = null,
+    val whoCanTalk: List<String>? = null
 )
 
 @Serializable
@@ -37,17 +44,4 @@ data class RankingAllUserDTO(
     val ranking: Int
 )
 
-@Serializable
-data class RegisterRequestModel(
-    val email: String,
-    val password: String,
-    val name: String,
-    val surName: String,
-    val userName: String,
-    val birthday: String,
-    val genderId: String,
-    val fcmToken: String,
-    val profileDescription: String? = null,
-    val whoCanTalk: String? = null
-)
 

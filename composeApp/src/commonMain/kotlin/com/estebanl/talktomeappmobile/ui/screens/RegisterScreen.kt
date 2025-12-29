@@ -74,16 +74,6 @@ fun RegisterScreen(
                 enabled = !uiState.isLoading
             )
 
-            OutlinedTextField(
-                value = uiState.confirmPassword,
-                onValueChange = viewModel::onConfirmPasswordChanged,
-                label = { Text("Confirm Password") },
-                modifier = Modifier.fillMaxWidth(),
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true,
-                enabled = !uiState.isLoading
-            )
 
             OutlinedTextField(
                 value = uiState.name,
@@ -103,14 +93,6 @@ fun RegisterScreen(
                 enabled = !uiState.isLoading
             )
 
-            OutlinedTextField(
-                value = uiState.userName,
-                onValueChange = viewModel::onUserNameChanged,
-                label = { Text("Username") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !uiState.isLoading
-            )
 
             OutlinedTextField(
                 value = uiState.birthday,
@@ -153,14 +135,6 @@ fun RegisterScreen(
                 }
             }
 
-            OutlinedTextField(
-                value = uiState.fcmToken,
-                onValueChange = viewModel::onFcmTokenChanged,
-                label = { Text("FCM Token") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !uiState.isLoading
-            )
 
             OutlinedTextField(
                 value = uiState.profileDescription,

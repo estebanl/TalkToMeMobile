@@ -12,13 +12,10 @@ import kotlinx.coroutines.launch
 data class RegisterUiState(
     val email: String = "",
     val password: String = "",
-    val confirmPassword: String = "",
     val name: String = "",
     val surName: String = "",
-    val userName: String = "",
     val birthday: String = "",
     val genderId: String = "",
-    val fcmToken: String = "",
     val profileDescription: String = "",
     val whoCanTalk: String = "",
     val isLoading: Boolean = false,
@@ -77,9 +74,6 @@ class RegisterViewModel(
         _uiState.value = _uiState.value.copy(password = password, errorMessage = null)
     }
 
-    fun onConfirmPasswordChanged(confirmPassword: String) {
-        _uiState.value = _uiState.value.copy(confirmPassword = confirmPassword, errorMessage = null)
-    }
 
     fun onNameChanged(name: String) {
         _uiState.value = _uiState.value.copy(name = name, errorMessage = null)
@@ -89,18 +83,11 @@ class RegisterViewModel(
         _uiState.value = _uiState.value.copy(surName = surName, errorMessage = null)
     }
 
-    fun onUserNameChanged(userName: String) {
-        _uiState.value = _uiState.value.copy(userName = userName, errorMessage = null)
-    }
 
     fun onBirthdayChanged(birthday: String) {
         _uiState.value = _uiState.value.copy(birthday = birthday, errorMessage = null)
     }
 
-
-    fun onFcmTokenChanged(fcmToken: String) {
-        _uiState.value = _uiState.value.copy(fcmToken = fcmToken, errorMessage = null)
-    }
 
     fun onProfileDescriptionChanged(profileDescription: String) {
         _uiState.value = _uiState.value.copy(profileDescription = profileDescription, errorMessage = null)
@@ -129,10 +116,10 @@ class RegisterViewModel(
                 password = state.password,
                 name = state.name,
                 surName = state.surName,
-                userName = state.userName,
+                userName = state.email,
                 birthday = state.birthday,
                 genderId = state.genderId,
-                fcmToken = state.fcmToken,
+                fcmToken = generateRandomFcmToken(),
                 profileDescription = state.profileDescription.ifEmpty { null },
                 whoCanTalk = state.whoCanTalk.ifEmpty { null }
             )
@@ -172,20 +159,12 @@ class RegisterViewModel(
                 _uiState.value = state.copy(errorMessage = "Password must be at least 6 characters")
                 return false
             }
-            state.password != state.confirmPassword -> {
-                _uiState.value = state.copy(errorMessage = "Passwords do not match")
-                return false
-            }
             state.name.isBlank() -> {
                 _uiState.value = state.copy(errorMessage = "Name is required")
                 return false
             }
             state.surName.isBlank() -> {
                 _uiState.value = state.copy(errorMessage = "Surname is required")
-                return false
-            }
-            state.userName.isBlank() -> {
-                _uiState.value = state.copy(errorMessage = "Username is required")
                 return false
             }
             state.birthday.isBlank() -> {
@@ -196,16 +175,16 @@ class RegisterViewModel(
                 _uiState.value = state.copy(errorMessage = "Gender is required")
                 return false
             }
-            state.fcmToken.isBlank() -> {
-                _uiState.value = state.copy(errorMessage = "FCM Token is required")
-                return false
-            }
         }
         return true
     }
 
     private fun isValidEmail(email: String): Boolean {
         return email.contains("@") && email.contains(".")
+    }
+
+    private fun generateRandomFcmToken(): String {
+        return "FCM_" + (0..31).map { (('0'..'9') + ('a'..'f')).random() }.joinToString("")
     }
 }
 

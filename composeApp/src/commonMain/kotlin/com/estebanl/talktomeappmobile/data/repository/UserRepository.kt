@@ -41,6 +41,7 @@ class UserRepository(private val userApiService: UserApiService) {
                 Result.failure(Exception(response.message ?: "Registration failed"))
             }
         } catch (e: Exception) {
+            println(e)
             Result.failure(e)
         }
     }
@@ -60,6 +61,7 @@ class UserRepository(private val userApiService: UserApiService) {
                 Result.failure(Exception(response.message ?: "Login failed"))
             }
         } catch (e: Exception) {
+            println(e)
             Result.failure(e)
         }
     }
@@ -88,6 +90,7 @@ class UserRepository(private val userApiService: UserApiService) {
                 Result.failure(Exception(response.message ?: "Failed to fetch genders"))
             }
         } catch (e: Exception) {
+            println(e)
             Result.failure(e)
         }
     }

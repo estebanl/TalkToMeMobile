@@ -9,14 +9,17 @@ import platform.Foundation.NSNumber
 import platform.darwin.NSObject
 
 class IosBluetoothManager : BluetoothManager {
-    private var centralManager: CBCentralManager? = null
     private val discoveredDevices = mutableMapOf<String, BluetoothDevice>()
-    private var delegate: BluetoothDelegate? = null
+    private var scanningDelegate: BluetoothDelegate? = null
+
+    private val centralManager: CBCentralManager by lazy {
+        CBCentralManager(null, null)
+    }
 
     override fun startScanning(): Flow<List<BluetoothDevice>> = callbackFlow {
         discoveredDevices.clear()
 
-        delegate = BluetoothDelegate(
+        scanningDelegate = BluetoothDelegate(
             onDeviceDiscovered = { device ->
                 discoveredDevices[device.address] = device
                 trySend(discoveredDevices.values.toList())
@@ -28,25 +31,29 @@ class IosBluetoothManager : BluetoothManager {
             }
         )
 
-        centralManager = CBCentralManager(delegate, null)
+        centralManager.delegate = scanningDelegate
+
+        if (centralManager.state == CBManagerStatePoweredOn) {
+            centralManager.scanForPeripheralsWithServices(null, null)
+        }
 
         awaitClose {
-            centralManager?.stopScan()
-            centralManager = null
-            delegate = null
+            centralManager.stopScan()
+            centralManager.delegate = null
+            scanningDelegate = null
         }
     }
 
     override fun stopScanning() {
-        centralManager?.stopScan()
+        centralManager.stopScan()
     }
 
     override fun isBluetoothEnabled(): Boolean {
-        return centralManager?.state == CBManagerStatePoweredOn
+        return centralManager.state == CBManagerStatePoweredOn
     }
 
     override fun requestBluetoothPermissions(): Boolean {
-        return centralManager?.state == CBManagerStatePoweredOn
+        return centralManager.state == CBManagerStatePoweredOn
     }
 
     private class BluetoothDelegate(

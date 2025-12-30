@@ -1,10 +1,14 @@
 package com.estebanl.talktomeappmobile.data.repository
 
+import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
 
-class UserRepository(private val userApiService: UserApiService) {
+class UserRepository(
+    private val userApiService: UserApiService,
+    private val preferencesManager: UserPreferencesManager
+) {
 
     suspend fun register(
         email: String,
@@ -36,6 +40,7 @@ class UserRepository(private val userApiService: UserApiService) {
             val response = userApiService.register(request)
 
             if (response.isSuccess) {
+                preferencesManager.saveFcmToken(fcmToken)
                 Result.success(response.message ?: "Registration successful")
             } else {
                 println(response)
@@ -57,7 +62,14 @@ class UserRepository(private val userApiService: UserApiService) {
             val response = userApiService.login(credentials)
 
             if (response.isSuccess && response.data != null) {
-                Result.success(response.data)
+                val authData = response.data
+                preferencesManager.saveUserSession(
+                    authToken = authData.token ?: "",
+                    userId = authData.userKey ?: "",
+                    email = authData.emailUser ?: email,
+                    userName = authData.userName ?: email
+                )
+                Result.success(authData)
             } else {
                 println(response)
                 Result.failure(Exception(response.message ?: "Login failed"))
@@ -97,6 +109,18 @@ class UserRepository(private val userApiService: UserApiService) {
             println(e)
             Result.failure(e)
         }
+    }
+
+    suspend fun logout() {
+        preferencesManager.clearUserSession()
+    }
+
+    suspend fun isLoggedIn(): Boolean {
+        var isLoggedIn = false
+        preferencesManager.isLoggedIn.collect { loggedIn ->
+            isLoggedIn = loggedIn
+        }
+        return isLoggedIn
     }
 }
 

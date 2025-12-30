@@ -10,19 +10,26 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
 import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
+import org.koin.compose.koinInject
 
 @Composable
 fun App() {
     MaterialTheme {
         val navController = rememberNavController()
+        val preferencesManager: UserPreferencesManager = koinInject()
+        val isLoggedIn by preferencesManager.isLoggedIn.collectAsState(initial = false)
+
+        val startDestination = if (isLoggedIn) PeopleRoute() else LoginRoute()
+
         Scaffold { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = LoginRoute(),
+                startDestination = startDestination,
                 modifier = Modifier.padding(innerPadding)
             ) {
                 composable<LoginRoute> {

@@ -8,14 +8,26 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+
+
+private fun generateRandomEmail(): String {
+    val randomString = (0..15).map { ('a'..'z').random() }.joinToString("")
+    val domains = listOf("gmail.com", "yahoo.com", "outlook.com", "example.com")
+    val randomDomain = domains.random()
+    return "$randomString@$randomDomain"
+}
+
+const val DEBUG = true
 
 data class RegisterUiState(
-    val email: String = "",
-    val password: String = "",
-    val name: String = "",
-    val surName: String = "",
+    val email: String = if (DEBUG) generateRandomEmail() else "",
+    val password: String = if (DEBUG) "P@ssw0rd!" else "",
+    val name: String = if (DEBUG) "John" else "",
+    val surName: String = if (DEBUG) "Colson" else "",
     val birthday: String = "",
-    val birthdayMillis: Long? = null,
+    val birthdayMillis: Long? = Clock.System.now().toEpochMilliseconds() - (365.25 * 20).days.inWholeMilliseconds,
     val genderId: String = "",
     val profileDescription: String = "",
     val isLoading: Boolean = false,
@@ -187,10 +199,6 @@ class RegisterViewModel(
     }
 
 
-    fun onProfileDescriptionChanged(profileDescription: String) {
-        _uiState.value = _uiState.value.copy(profileDescription = profileDescription, errorMessage = null)
-    }
-
     fun onWhoCanTalkSelected(gender: GenderModel) {
         val currentSelected = _uiState.value.selectedWhoCanTalk.toMutableList()
         if (currentSelected.any { it.id == gender.id }) {
@@ -303,4 +311,3 @@ class RegisterViewModel(
         return "FCM_" + (0..31).map { (('0'..'9') + ('a'..'f')).random() }.joinToString("")
     }
 }
-

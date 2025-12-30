@@ -43,9 +43,11 @@ kotlin {
             implementation(libs.junit)
             implementation(libs.androidx.testExt.junit)
             implementation(libs.androidx.espresso.core)
-            implementation("androidx.compose.ui:ui-test-junit4:1.7.6")
             implementation(libs.koin.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.compose.ui.test.junit4)
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose)
         }
         commonMain.dependencies {
             implementation(compose.runtime)
@@ -54,6 +56,8 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
+            implementation(libs.kotlinx.datetime)
+            implementation(libs.material.icons.extended)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.koin.core)
@@ -66,6 +70,7 @@ kotlin {
             implementation(libs.ktor.client.logging)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.navigation.compose)
         }
         iosMain.dependencies {
             implementation(libs.koin.core)
@@ -109,5 +114,5 @@ android {
 
 dependencies {
     debugImplementation(compose.uiTooling)
-    debugImplementation("androidx.compose.ui:ui-test-manifest:1.7.6")
+    debugImplementation(libs.compose.ui.test.manifest)
 }

@@ -17,7 +17,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun RegisterScreen(
     viewModel: RegisterViewModel = koinViewModel(),
-    onRegistrationSuccess: () -> Unit = {}
+    onRegistrationSuccess: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -33,7 +33,7 @@ fun RegisterScreen(
         uiState.successMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
             viewModel.clearMessages()
-            onRegistrationSuccess()
+            onRegistrationSuccess(uiState.email)
         }
     }
 
@@ -238,4 +238,3 @@ fun RegisterScreen(
         }
     }
 }
-

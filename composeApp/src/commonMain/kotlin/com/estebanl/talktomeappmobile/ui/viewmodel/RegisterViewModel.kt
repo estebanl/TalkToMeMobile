@@ -19,7 +19,7 @@ private fun generateRandomEmail(): String {
     return "$randomString@$randomDomain"
 }
 
-const val DEBUG = false
+const val DEBUG = true
 
 data class RegisterUiState(
     val email: String = if (DEBUG) generateRandomEmail() else "",

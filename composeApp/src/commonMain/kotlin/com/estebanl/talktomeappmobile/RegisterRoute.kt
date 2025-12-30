@@ -11,3 +11,7 @@ data class RegisterRoute(val title: String = "Register")
 @Serializable
 @SerialName("LoginRoute")
 data class LoginRoute(val title: String = "Login")
+
+@Serializable
+@SerialName("ConfirmAccountRoute")
+data class ConfirmAccountRoute(val email: String = "")

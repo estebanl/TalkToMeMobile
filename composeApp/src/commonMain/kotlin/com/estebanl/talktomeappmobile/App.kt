@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 
@@ -34,9 +36,20 @@ fun App() {
                 }
                 composable<RegisterRoute> {
                     RegisterScreen(
-                        onRegistrationSuccess = {
-                            navController.navigate(LoginRoute())
-                            println("Registration successful!")
+                        onRegistrationSuccess = { email ->
+                            navController.navigate(ConfirmAccountRoute(email = email))
+                            println("Registration successful! Navigating to confirm account for $email")
+                        }
+                    )
+                }
+                composable<ConfirmAccountRoute> { backStackEntry ->
+                    val route: ConfirmAccountRoute = backStackEntry.toRoute()
+                    ConfirmAccountScreen(
+                        email = route.email,
+                        onVerificationSuccess = {
+                            navController.navigate(LoginRoute()) {
+                                popUpTo(LoginRoute()) { inclusive = true }
+                            }
                         }
                     )
                 }

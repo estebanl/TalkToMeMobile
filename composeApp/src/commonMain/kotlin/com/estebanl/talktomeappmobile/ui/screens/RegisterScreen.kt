@@ -94,15 +94,54 @@ fun RegisterScreen(
             )
 
 
+            val datePickerState = rememberDatePickerState(
+                initialSelectedDateMillis = uiState.birthdayMillis
+            )
+
             OutlinedTextField(
-                value = uiState.birthday,
-                onValueChange = viewModel::onBirthdayChanged,
-                label = { Text("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)") },
+                value = viewModel.formatDateForDisplay(uiState.birthdayMillis),
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Birthday") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 enabled = !uiState.isLoading,
-                placeholder = { Text("1995-12-12T13:19:39.292Z") }
+                placeholder = { Text("Tap to select a date") }
             )
+
+            Button(
+                onClick = { viewModel.onDatePickerExpandedChanged(true) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                enabled = !uiState.isLoading
+            ) {
+                Text("Pick Birthday Date")
+            }
+
+            if (uiState.isDatePickerExpanded) {
+                DatePickerDialog(
+                    onDismissRequest = { viewModel.onDatePickerExpandedChanged(false) },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                datePickerState.selectedDateMillis?.let { viewModel.onDateSelected(it) }
+                            }
+                        ) {
+                            Text("OK")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { viewModel.onDatePickerExpandedChanged(false) }
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                ) {
+                    DatePicker(state = datePickerState)
+                }
+            }
 
             ExposedDropdownMenuBox(
                 expanded = uiState.isGenderDropdownExpanded,

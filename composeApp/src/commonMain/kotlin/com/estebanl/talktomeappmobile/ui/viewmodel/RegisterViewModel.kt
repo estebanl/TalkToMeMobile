@@ -15,6 +15,7 @@ data class RegisterUiState(
     val name: String = "",
     val surName: String = "",
     val birthday: String = "",
+    val birthdayMillis: Long? = null,
     val genderId: String = "",
     val profileDescription: String = "",
     val isLoading: Boolean = false,
@@ -24,7 +25,8 @@ data class RegisterUiState(
     val selectedGender: GenderModel? = null,
     val isGenderDropdownExpanded: Boolean = false,
     val selectedWhoCanTalk: List<GenderModel> = emptyList(),
-    val isWhoCanTalkDropdownExpanded: Boolean = false
+    val isWhoCanTalkDropdownExpanded: Boolean = false,
+    val isDatePickerExpanded: Boolean = false
 )
 
 class RegisterViewModel(
@@ -84,9 +86,104 @@ class RegisterViewModel(
         _uiState.value = _uiState.value.copy(surName = surName, errorMessage = null)
     }
 
+    fun onDatePickerExpandedChanged(expanded: Boolean) {
+        _uiState.value = _uiState.value.copy(isDatePickerExpanded = expanded)
+    }
 
-    fun onBirthdayChanged(birthday: String) {
-        _uiState.value = _uiState.value.copy(birthday = birthday, errorMessage = null)
+    fun onDateSelected(dateMillis: Long) {
+        val birthdayString = formatDateToIso8601(dateMillis)
+        _uiState.value = _uiState.value.copy(
+            birthdayMillis = dateMillis,
+            birthday = birthdayString,
+            isDatePickerExpanded = false,
+            errorMessage = null
+        )
+    }
+
+    private fun pad(n: Int): String = if (n < 10) "0$n" else n.toString()
+
+    private fun formatDateToIso8601(millis: Long): String {
+        // Convert milliseconds to ISO 8601 format without Java-specific APIs
+        val seconds = millis / 1000
+        val ms = millis % 1000
+
+        // Simple calculation for date/time from epoch
+        val totalDays = seconds / (24 * 3600)
+        val secsInDay = seconds % (24 * 3600)
+
+        val hours = (secsInDay / 3600).toInt()
+        val minutes = ((secsInDay % 3600) / 60).toInt()
+        val secs = (secsInDay % 60).toInt()
+
+        // Calculate year, month, day from days since epoch (Jan 1, 1970)
+        var year = 1970
+        var daysLeft = totalDays
+
+        while (true) {
+            val daysInYear = if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) 366L else 365L
+            if (daysLeft < daysInYear) break
+            daysLeft -= daysInYear
+            year++
+        }
+
+        val isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+        val daysInMonths = if (isLeapYear) intArrayOf(31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31) else intArrayOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+        var month = 0
+        var day = daysLeft.toInt() + 1
+
+        for (i in daysInMonths.indices) {
+            if (day <= daysInMonths[i]) {
+                month = i + 1
+                break
+            }
+            day -= daysInMonths[i]
+        }
+
+        val msStr = when {
+            ms < 10 -> "00$ms"
+            ms < 100 -> "0$ms"
+            else -> "$ms"
+        }
+
+        return "$year-${pad(month)}-${pad(day)}T${pad(hours)}:${pad(minutes)}:${pad(secs)}.${msStr}Z"
+    }
+
+    fun formatDateForDisplay(millis: Long?): String {
+        if (millis == null) return ""
+
+        val seconds = millis / 1000
+        val totalDays = seconds / (24 * 3600)
+
+        // Calculate year, month, day from days since epoch
+        var year = 1970
+        var daysLeft = totalDays
+
+        while (true) {
+            val daysInYear = if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) 366L else 365L
+            if (daysLeft < daysInYear) break
+            daysLeft -= daysInYear
+            year++
+        }
+
+        val isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+        val daysInMonths = if (isLeapYear) intArrayOf(31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31) else intArrayOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+        var month = 0
+        var day = daysLeft.toInt() + 1
+
+        for (i in daysInMonths.indices) {
+            if (day <= daysInMonths[i]) {
+                month = i + 1
+                break
+            }
+            day -= daysInMonths[i]
+        }
+
+        val monthNames = arrayOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        val monthName = monthNames.getOrNull(month - 1) ?: "Jan"
+
+        return "$monthName $day, $year"
     }
 
 

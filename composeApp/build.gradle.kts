@@ -48,6 +48,7 @@ kotlin {
             implementation(libs.compose.ui.test.junit4)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
+            implementation(libs.ktor.client.mock)
         }
         commonMain.dependencies {
             implementation(compose.runtime)

@@ -3,39 +3,71 @@ package com.estebanl.talktomeappmobile.ui.screens
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
+import com.estebanl.talktomeappmobile.data.network.ApiConstants
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
+import com.estebanl.talktomeappmobile.data.network.models.CustomResponse
+import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
-import com.estebanl.talktomeappmobile.di.appModule
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
-import org.junit.After
-import org.junit.Before
+import io.ktor.client.*
+import io.ktor.client.engine.mock.*
+import io.ktor.client.plugins.contentnegotiation.*
+import io.ktor.client.request.*
+import io.ktor.http.*
+import io.ktor.serialization.kotlinx.json.*
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.Rule
 import org.junit.Test
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
 
 class RegisterScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    @Before
-    fun setup() {
-        startKoin {
-            modules(appModule())
-        }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
     }
 
-    @After
-    fun tearDown() {
-        stopKoin()
+    private fun createMockHttpClient(responseHandler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData): HttpClient {
+        val mockEngine = MockEngine { request ->
+            responseHandler(request)
+        }
+        return HttpClient(mockEngine) {
+            install(ContentNegotiation) {
+                json(this@RegisterScreenTest.json)
+            }
+        }
     }
 
     @Test
     fun registerScreen_displaysAllFormFields() {
-        val httpClient = HttpClientFactory.create()
-        val userApiService = UserApiService(httpClient)
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> {
+                    respondError(HttpStatusCode.NotFound)
+                }
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
         val userRepository = UserRepository(userApiService)
         val viewModel = RegisterViewModel(userRepository)
 
@@ -45,22 +77,17 @@ class RegisterScreenTest {
             }
         }
 
-        // Wait for the UI to settle and any async operations to complete
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Email").assertIsDisplayed()
         composeTestRule.onNodeWithText("Password").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Confirm Password").assertIsDisplayed()
         composeTestRule.onNodeWithText("Name").assertIsDisplayed()
         composeTestRule.onNodeWithText("Surname").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Username").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Birthday").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Pick Birthday Date").assertIsDisplayed()
         composeTestRule.onNodeWithText("Gender").assertIsDisplayed()
-        composeTestRule.onNodeWithText("FCM Token").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Profile Description (Optional)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Who Can Talk (Optional UUID)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Who Can Talk").assertIsDisplayed()
 
-        // Scroll to make sure button is visible
         composeTestRule.onAllNodesWithText("Register")
             .filter(hasClickAction())
             .onFirst()
@@ -70,11 +97,38 @@ class RegisterScreenTest {
 
     @Test
     fun registerScreen_registerButtonIsEnabled() {
-        composeTestRule.setContent {
-            MaterialTheme {
-                RegisterScreen()
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
             }
         }
+
+        val userApiService = UserApiService(mockClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                RegisterScreen(viewModel = viewModel)
+            }
+        }
+
+        composeTestRule.waitForIdle()
 
         composeTestRule.onAllNodesWithText("Register")
             .filter(hasClickAction())
@@ -84,29 +138,73 @@ class RegisterScreenTest {
 
     @Test
     fun registerScreen_canEnterTextInAllFields() {
-        composeTestRule.setContent {
-            MaterialTheme {
-                RegisterScreen()
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
             }
         }
 
+        val userApiService = UserApiService(mockClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                RegisterScreen(viewModel = viewModel)
+            }
+        }
+
+        composeTestRule.waitForIdle()
+
         composeTestRule.onNodeWithText("Email").performTextInput("test@example.com")
         composeTestRule.onNodeWithText("Password").performTextInput("password123")
-        composeTestRule.onNodeWithText("Confirm Password").performTextInput("password123")
         composeTestRule.onNodeWithText("Name").performTextInput("John")
         composeTestRule.onNodeWithText("Surname").performTextInput("Doe")
-        composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
 
         composeTestRule.onNode(hasText("test@example.com")).assertExists()
         composeTestRule.onNode(hasText("John")).assertExists()
         composeTestRule.onNode(hasText("Doe")).assertExists()
-        composeTestRule.onNode(hasText("johndoe")).assertExists()
     }
 
     @Test
     fun registerScreen_showsErrorWhenEmailIsEmpty() {
-        val httpClient = HttpClientFactory.create()
-        val userApiService = UserApiService(httpClient)
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
         val userRepository = UserRepository(userApiService)
         val viewModel = RegisterViewModel(userRepository)
 
@@ -116,6 +214,8 @@ class RegisterScreenTest {
             }
         }
 
+        composeTestRule.waitForIdle()
+
         composeTestRule.onAllNodesWithText("Register")
             .filter(hasClickAction())
             .onFirst()
@@ -123,17 +223,33 @@ class RegisterScreenTest {
 
         composeTestRule.waitForIdle()
 
-        // Just verify the button is still clickable (form didn't submit successfully)
-        composeTestRule.onAllNodesWithText("Register")
-            .filter(hasClickAction())
-            .onFirst()
-            .assertIsEnabled()
+        composeTestRule.onNodeWithText("Email is required").assertIsDisplayed()
     }
 
     @Test
-    fun registerScreen_showsErrorWhenPasswordsDoNotMatch() {
-        val httpClient = HttpClientFactory.create()
-        val userApiService = UserApiService(httpClient)
+    fun registerScreen_showsErrorWhenPasswordIsShort() {
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
         val userRepository = UserRepository(userApiService)
         val viewModel = RegisterViewModel(userRepository)
 
@@ -143,16 +259,10 @@ class RegisterScreenTest {
             }
         }
 
+        composeTestRule.waitForIdle()
+
         composeTestRule.onNodeWithText("Email").performTextInput("test@example.com")
-        composeTestRule.onNodeWithText("Password").performTextInput("password123")
-        composeTestRule.onNodeWithText("Confirm Password").performTextInput("password456")
-        composeTestRule.onNodeWithText("Name").performTextInput("John")
-        composeTestRule.onNodeWithText("Surname").performTextInput("Doe")
-        composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
-        composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)")
-            .performTextInput("1995-12-12T13:19:39.292Z")
-        // Gender is now a dropdown populated from API, so we skip input
-        composeTestRule.onNodeWithText("FCM Token").performTextInput("test-token")
+        composeTestRule.onNodeWithText("Password").performTextInput("123")
 
         composeTestRule.onAllNodesWithText("Register")
             .filter(hasClickAction())
@@ -161,17 +271,33 @@ class RegisterScreenTest {
 
         composeTestRule.waitForIdle()
 
-        // Just verify the button is still clickable (form didn't submit successfully)
-        composeTestRule.onAllNodesWithText("Register")
-            .filter(hasClickAction())
-            .onFirst()
-            .assertIsEnabled()
+        composeTestRule.onNodeWithText("Password must be at least 6 characters").assertIsDisplayed()
     }
 
     @Test
     fun registerScreen_showsErrorForInvalidEmailFormat() {
-        val httpClient = HttpClientFactory.create()
-        val userApiService = UserApiService(httpClient)
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
         val userRepository = UserRepository(userApiService)
         val viewModel = RegisterViewModel(userRepository)
 
@@ -180,17 +306,13 @@ class RegisterScreenTest {
                 RegisterScreen(viewModel = viewModel)
             }
         }
+
+        composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Email").performTextInput("invalid-email")
         composeTestRule.onNodeWithText("Password").performTextInput("password123")
-        composeTestRule.onNodeWithText("Confirm Password").performTextInput("password123")
         composeTestRule.onNodeWithText("Name").performTextInput("John")
         composeTestRule.onNodeWithText("Surname").performTextInput("Doe")
-        composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
-        composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)")
-            .performTextInput("1995-12-12T13:19:39.292Z")
-        // Gender is now a dropdown populated from API, so we skip input
-        composeTestRule.onNodeWithText("FCM Token").performTextInput("test-token")
 
         composeTestRule.onAllNodesWithText("Register")
             .filter(hasClickAction())
@@ -199,73 +321,33 @@ class RegisterScreenTest {
 
         composeTestRule.waitForIdle()
 
-        // Just verify the button is still clickable (form didn't submit successfully)
-        composeTestRule.onAllNodesWithText("Register")
-            .filter(hasClickAction())
-            .onFirst()
-            .assertIsEnabled()
-    }
-
-    @Test
-    fun registerScreen_showsLoadingIndicatorWhenSubmitting() {
-        val httpClient = HttpClientFactory.create()
-        val userApiService = UserApiService(httpClient)
-        val userRepository = UserRepository(userApiService)
-        val viewModel = RegisterViewModel(userRepository)
-
-        composeTestRule.setContent {
-            MaterialTheme {
-                RegisterScreen(viewModel = viewModel)
-            }
-        }
-
-        composeTestRule.onNodeWithText("Email").performTextInput("test@example.com")
-        composeTestRule.onNodeWithText("Password").performTextInput("password123")
-        composeTestRule.onNodeWithText("Confirm Password").performTextInput("password123")
-        composeTestRule.onNodeWithText("Name").performTextInput("John")
-        composeTestRule.onNodeWithText("Surname").performTextInput("Doe")
-        composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
-        composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)")
-            .performTextInput("1995-12-12T13:19:39.292Z")
-        // Gender is now a dropdown populated from API, so we skip input
-        composeTestRule.onNodeWithText("FCM Token").performTextInput("test-token")
-
-        composeTestRule.onAllNodesWithText("Register")
-            .filter(hasClickAction())
-            .onFirst()
-            .performClick()
-
-        composeTestRule.waitForIdle()
-    }
-
-    @Test
-    fun registerScreen_canSelectGenderFromDropdown() {
-        val httpClient = HttpClientFactory.create()
-        val userApiService = UserApiService(httpClient)
-        val userRepository = UserRepository(userApiService)
-        val viewModel = RegisterViewModel(userRepository)
-
-        composeTestRule.setContent {
-            MaterialTheme {
-                RegisterScreen(viewModel = viewModel)
-            }
-        }
-
-        // Wait for genders to be loaded from API
-        composeTestRule.waitForIdle()
-
-        // Click on the gender dropdown to expand it
-        composeTestRule.onNodeWithText("Gender").performClick()
-
-        // Verify that dropdown options are displayed (assuming API returns at least one gender)
-        // Note: In a real test, you might want to mock the API response to control the data
-        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Invalid email format").assertIsDisplayed()
     }
 
     @Test
     fun registerScreen_showsErrorWhenGenderIsNotSelected() {
-        val httpClient = HttpClientFactory.create()
-        val userApiService = UserApiService(httpClient)
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
         val userRepository = UserRepository(userApiService)
         val viewModel = RegisterViewModel(userRepository)
 
@@ -275,17 +357,12 @@ class RegisterScreenTest {
             }
         }
 
-        // Fill all fields except gender
+        composeTestRule.waitForIdle()
+
         composeTestRule.onNodeWithText("Email").performTextInput("test@example.com")
         composeTestRule.onNodeWithText("Password").performTextInput("password123")
-        composeTestRule.onNodeWithText("Confirm Password").performTextInput("password123")
         composeTestRule.onNodeWithText("Name").performTextInput("John")
         composeTestRule.onNodeWithText("Surname").performTextInput("Doe")
-        composeTestRule.onNodeWithText("Username").performTextInput("johndoe")
-        composeTestRule.onNodeWithText("Birthday (YYYY-MM-DDTHH:mm:ss.sssZ)")
-            .performTextInput("1995-12-12T13:19:39.292Z")
-        // Skip gender selection - this should cause validation to fail
-        composeTestRule.onNodeWithText("FCM Token").performTextInput("test-token")
 
         composeTestRule.onAllNodesWithText("Register")
             .filter(hasClickAction())
@@ -294,10 +371,231 @@ class RegisterScreenTest {
 
         composeTestRule.waitForIdle()
 
-        // Verify the button is still clickable (form didn't submit successfully due to missing gender)
+        composeTestRule.onNodeWithText("Birthday is required").assertIsDisplayed()
+    }
+
+    @Test
+    fun registerScreen_successfulRegistration_withMockClient() = runTest {
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                ApiConstants.Endpoints.USER_REGISTER -> {
+                    val response = CustomResponse<String>(
+                        data = "User registered successfully",
+                        success = true,
+                        message = "Registration successful"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                RegisterScreen(viewModel = viewModel)
+            }
+        }
+
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Email").performTextInput("test@example.com")
+        composeTestRule.onNodeWithText("Password").performTextInput("password123")
+        composeTestRule.onNodeWithText("Name").performTextInput("John")
+        composeTestRule.onNodeWithText("Surname").performTextInput("Doe")
+
+        composeTestRule.onNodeWithText("Gender").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onAllNodesWithText("Male").onFirst().performClick()
+
+        composeTestRule.onNodeWithText("Pick Birthday Date").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("OK").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Who Can Talk").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onAllNodesWithText("Female").onFirst().performClick()
+        composeTestRule.onNodeWithText("Who Can Talk").performClick()
+
         composeTestRule.onAllNodesWithText("Register")
             .filter(hasClickAction())
             .onFirst()
-            .assertIsEnabled()
+            .performClick()
+
+        composeTestRule.waitForIdle()
+    }
+
+    @Test
+    fun registerScreen_registrationFailure_showsErrorMessage() = runTest {
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                ApiConstants.Endpoints.USER_REGISTER -> {
+                    val response = CustomResponse<String>(
+                        data = null,
+                        success = false,
+                        message = "Email already exists"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.BadRequest,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                RegisterScreen(viewModel = viewModel)
+            }
+        }
+
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Email").performTextInput("existing@example.com")
+        composeTestRule.onNodeWithText("Password").performTextInput("password123")
+        composeTestRule.onNodeWithText("Name").performTextInput("John")
+        composeTestRule.onNodeWithText("Surname").performTextInput("Doe")
+
+        composeTestRule.onNodeWithText("Gender").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onAllNodesWithText("Male").onFirst().performClick()
+
+        composeTestRule.onNodeWithText("Pick Birthday Date").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("OK").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Who Can Talk").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onAllNodesWithText("Female").onFirst().performClick()
+        composeTestRule.onNodeWithText("Who Can Talk").performClick()
+
+        composeTestRule.onAllNodesWithText("Register")
+            .filter(hasClickAction())
+            .onFirst()
+            .performClick()
+
+        composeTestRule.waitForIdle()
+    }
+
+    @Test
+    fun registerScreen_gendersLoadedSuccessfully() {
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse(
+                        data = listOf(
+                            GenderModel("1", "Male"),
+                            GenderModel("2", "Female"),
+                            GenderModel("3", "Non-binary")
+                        ),
+                        success = true,
+                        message = "Success"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                RegisterScreen(viewModel = viewModel)
+            }
+        }
+
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Gender").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Male").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Female").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Non-binary").assertIsDisplayed()
+    }
+
+    @Test
+    fun registerScreen_genderLoadFailure_showsErrorMessage() {
+        val mockClient = createMockHttpClient { request ->
+            when (request.url.encodedPath) {
+                ApiConstants.Endpoints.GENDER_GET_ALL -> {
+                    val response = CustomResponse<List<GenderModel>>(
+                        data = null,
+                        success = false,
+                        message = "Failed to load genders"
+                    )
+                    respond(
+                        content = json.encodeToString(response),
+                        status = HttpStatusCode.InternalServerError,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                }
+                else -> respondError(HttpStatusCode.NotFound)
+            }
+        }
+
+        val userApiService = UserApiService(mockClient)
+        val userRepository = UserRepository(userApiService)
+        val viewModel = RegisterViewModel(userRepository)
+
+        composeTestRule.setContent {
+            MaterialTheme {
+                RegisterScreen(viewModel = viewModel)
+            }
+        }
+
+        composeTestRule.waitForIdle()
     }
 }

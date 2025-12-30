@@ -19,10 +19,10 @@ private fun generateRandomEmail(): String {
     return "$randomString@$randomDomain"
 }
 
-const val DEBUG = true
+const val DEBUG = false
 
 data class RegisterUiState(
-    val email: String = if (DEBUG) "tidbits.bout-9k@icloud.com" else "",
+    val email: String = if (DEBUG) generateRandomEmail() else "",
     val password: String = if (DEBUG) "P@ssw0rd!" else "",
     val name: String = if (DEBUG) "John" else "",
     val surName: String = if (DEBUG) "Colson" else "",

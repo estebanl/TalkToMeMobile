@@ -51,6 +51,7 @@ class UserRepository(private val userApiService: UserApiService) {
         return try {
             val credentials = UserCredentialsModel(
                 email = email,
+                userName = email,
                 password = password
             )
             val response = userApiService.login(credentials)

@@ -1,9 +1,11 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -37,6 +40,29 @@ fun LoginScreen(
         if (uiState.isSuccess) {
             onLoginSuccess()
             viewModel.resetState()
+        }
+    }
+
+    val handleLogin = {
+        emailError = null
+        passwordError = null
+
+        var hasError = false
+        if (email.isBlank()) {
+            emailError = "Email is required"
+            hasError = true
+        } else if (!email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))) {
+            emailError = "Invalid email format"
+            hasError = true
+        }
+
+        if (password.isBlank()) {
+            passwordError = "Password is required"
+            hasError = true
+        }
+
+        if (!hasError) {
+            viewModel.login(email, password)
         }
     }
 
@@ -99,7 +125,9 @@ fun LoginScreen(
                         errorTextColor = Color.White,
                         errorIndicatorColor = Color.Transparent,
                     ),
-                    isError = emailError != null
+                    isError = emailError != null,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    singleLine = true
                 )
                 if (emailError != null) {
                     Text(
@@ -135,7 +163,12 @@ fun LoginScreen(
                         errorTextColor = Color.White,
                         errorIndicatorColor = Color.Transparent,
                     ),
-                    isError = passwordError != null
+                    isError = passwordError != null,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = { handleLogin() }
+                    ),
+                    singleLine = true
                 )
                 if (passwordError != null) {
                     Text(
@@ -146,13 +179,12 @@ fun LoginScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                ClickableText(
+                Text(
                     text = buildAnnotatedString {
                         withStyle(style = SpanStyle(color = Color.White)) {
                             append("Forget Password?")
                         }
                     },
-                    onClick = {},
                     modifier = Modifier.align(Alignment.End)
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -167,28 +199,7 @@ fun LoginScreen(
                 }
 
                 Button(
-                    onClick = {
-                        emailError = null
-                        passwordError = null
-
-                        var hasError = false
-                        if (email.isBlank()) {
-                            emailError = "Email is required"
-                            hasError = true
-                        } else if (!email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))) {
-                            emailError = "Invalid email format"
-                            hasError = true
-                        }
-
-                        if (password.isBlank()) {
-                            passwordError = "Password is required"
-                            hasError = true
-                        }
-
-                        if (!hasError) {
-                            viewModel.login(email, password)
-                        }
-                    },
+                    onClick = handleLogin,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
@@ -218,14 +229,11 @@ fun LoginScreen(
                 pop()
             }
 
-            ClickableText(
+            Text(
                 text = annotatedString,
-                onClick = { offset ->
-                    annotatedString.getStringAnnotations(tag = "SignUp", start = offset, end = offset)
-                        .firstOrNull()?.let {
-                            onNavigateToRegister()
-                        }
-                }
+                modifier = Modifier.clickable(onClick = {
+                    onNavigateToRegister()
+                })
             )
         }
     }

@@ -12,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
+import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 
 @Composable
@@ -27,7 +28,9 @@ fun App() {
                 composable<LoginRoute> {
                     LoginScreen(
                         onLoginSuccess = {
-                            println("Login successful!")
+                            navController.navigate(PeopleRoute()) {
+                                popUpTo(LoginRoute()) { inclusive = true }
+                            }
                         },
                         onNavigateToRegister = {
                             navController.navigate(RegisterRoute())
@@ -52,6 +55,9 @@ fun App() {
                             }
                         }
                     )
+                }
+                composable<PeopleRoute> {
+                    PeopleScreen()
                 }
             }
         }

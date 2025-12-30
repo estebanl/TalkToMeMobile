@@ -19,13 +19,12 @@ private fun generateRandomEmail(): String {
     return "$randomString@$randomDomain"
 }
 
-const val DEBUG = true
 
 data class RegisterUiState(
-    val email: String = if (DEBUG) generateRandomEmail() else "",
-    val password: String = if (DEBUG) "P@ssw0rd!" else "",
-    val name: String = if (DEBUG) "John" else "",
-    val surName: String = if (DEBUG) "Colson" else "",
+    val email: String = "",
+    val password: String = "",
+    val name: String = "",
+    val surName: String = "",
     val birthday: String = "",
     val birthdayMillis: Long? = Clock.System.now().toEpochMilliseconds() - (365.25 * 20).days.inWholeMilliseconds,
     val genderId: String = "",

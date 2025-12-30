@@ -7,7 +7,7 @@ import org.koin.compose.KoinApplication
 
 fun MainViewController() = ComposeUIViewController {
     KoinApplication(application = {
-        modules(appModule(), iosModule())
+        modules(appModule(),iosModule())
     }) {
         App()
     }

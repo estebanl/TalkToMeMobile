@@ -75,23 +75,28 @@ fun RegisterScreen(
             )
 
 
-            OutlinedTextField(
-                value = uiState.name,
-                onValueChange = viewModel::onNameChanged,
-                label = { Text("Name") },
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !uiState.isLoading
-            )
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = uiState.name,
+                    onValueChange = viewModel::onNameChanged,
+                    label = { Text("Name") },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    enabled = !uiState.isLoading
+                )
 
-            OutlinedTextField(
-                value = uiState.surName,
-                onValueChange = viewModel::onSurNameChanged,
-                label = { Text("Surname") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !uiState.isLoading
-            )
+                OutlinedTextField(
+                    value = uiState.surName,
+                    onValueChange = viewModel::onSurNameChanged,
+                    label = { Text("Surname") },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    enabled = !uiState.isLoading
+                )
+            }
 
 
             val datePickerState = rememberDatePickerState(
@@ -174,15 +179,6 @@ fun RegisterScreen(
                 }
             }
 
-
-            OutlinedTextField(
-                value = uiState.profileDescription,
-                onValueChange = viewModel::onProfileDescriptionChanged,
-                label = { Text("Profile Description (Optional)") },
-                modifier = Modifier.fillMaxWidth(),
-                maxLines = 3,
-                enabled = !uiState.isLoading
-            )
 
             ExposedDropdownMenuBox(
                 expanded = uiState.isWhoCanTalkDropdownExpanded,

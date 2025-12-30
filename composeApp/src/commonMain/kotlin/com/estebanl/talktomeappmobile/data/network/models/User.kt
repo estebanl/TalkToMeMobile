@@ -18,9 +18,14 @@ data class UserCredentialsModel(
 
 @Serializable
 data class AuthenticationResponseModel(
-    val token: String,
-    val userName: String,
-    val email: String
+    val token: String? = null,
+    val expiration: String? = null,
+    val userName: String? = null,
+    val refreshToken: String? = null,
+    val emailUser: String? = null,
+    val connectionId: String? = null,
+    val genderId: String? = null,
+    val userKey: String? = null
 )
 
 @Serializable

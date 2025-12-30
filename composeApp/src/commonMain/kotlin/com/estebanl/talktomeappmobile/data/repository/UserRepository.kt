@@ -38,6 +38,7 @@ class UserRepository(private val userApiService: UserApiService) {
             if (response.isSuccess) {
                 Result.success(response.message ?: "Registration successful")
             } else {
+                println(response)
                 Result.failure(Exception(response.message ?: "Registration failed"))
             }
         } catch (e: Exception) {
@@ -46,18 +47,18 @@ class UserRepository(private val userApiService: UserApiService) {
         }
     }
 
-    suspend fun login(userName: String, password: String): Result<AuthenticationResponseModel> {
+    suspend fun login(email: String, password: String): Result<AuthenticationResponseModel> {
         return try {
             val credentials = UserCredentialsModel(
-                email = "",
-                password = password,
-                userName = userName
+                email = email,
+                password = password
             )
             val response = userApiService.login(credentials)
 
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
             } else {
+                println(response)
                 Result.failure(Exception(response.message ?: "Login failed"))
             }
         } catch (e: Exception) {
@@ -73,6 +74,7 @@ class UserRepository(private val userApiService: UserApiService) {
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
             } else {
+                println(response)
                 Result.failure(Exception(response.message ?: "Verification failed"))
             }
         } catch (e: Exception) {
@@ -87,6 +89,7 @@ class UserRepository(private val userApiService: UserApiService) {
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
             } else {
+                println(response)
                 Result.failure(Exception(response.message ?: "Failed to fetch genders"))
             }
         } catch (e: Exception) {

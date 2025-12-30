@@ -22,7 +22,7 @@ private fun generateRandomEmail(): String {
 const val DEBUG = true
 
 data class RegisterUiState(
-    val email: String = if (DEBUG) generateRandomEmail() else "",
+    val email: String = if (DEBUG) "tidbits.bout-9k@icloud.com" else "",
     val password: String = if (DEBUG) "P@ssw0rd!" else "",
     val name: String = if (DEBUG) "John" else "",
     val surName: String = if (DEBUG) "Colson" else "",

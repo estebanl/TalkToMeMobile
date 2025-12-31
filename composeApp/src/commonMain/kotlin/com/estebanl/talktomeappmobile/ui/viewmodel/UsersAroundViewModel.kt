@@ -3,6 +3,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
+import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,15 +19,28 @@ data class PeopleUiState(
 )
 
 class UsersAroundViewModel(
-    private val bluetoothManager: BluetoothManager
+    private val bluetoothManager: BluetoothManager,
+    private val userPreferencesManager: UserPreferencesManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PeopleUiState())
     val uiState: StateFlow<PeopleUiState> = _uiState.asStateFlow()
 
-    // TODO: Get these from a User Repository
-    private val myUsername = "User-${(1000..9999).random()}"
-    private val myUserUuid = "UUID-${(1000..9999).random()}"
+    private var myUsername: String? = null
+    private var myUserUuid: String? = null
+
+    init {
+        viewModelScope.launch {
+            userPreferencesManager.userName.collect { userName ->
+                myUsername = userName
+            }
+        }
+        viewModelScope.launch {
+            userPreferencesManager.fcmToken.collect { fcmToken ->
+                myUserUuid = fcmToken
+            }
+        }
+    }
 
 
     private fun checkBluetoothStatus() {
@@ -64,10 +78,20 @@ class UsersAroundViewModel(
             return
         }
 
+        val username = myUsername
+        val userUuid = myUserUuid
+
+        if (username == null || userUuid == null) {
+            _uiState.value = _uiState.value.copy(
+                error = "User information not available",
+                isScanning = false
+            )
+            return
+        }
+
         _uiState.value = _uiState.value.copy(isScanning = true, error = null)
 
-        // Start Advertising as well
-        bluetoothManager.startAdvertising(myUsername, myUserUuid)
+        bluetoothManager.startAdvertising(username, userUuid)
 
         viewModelScope.launch {
             try {

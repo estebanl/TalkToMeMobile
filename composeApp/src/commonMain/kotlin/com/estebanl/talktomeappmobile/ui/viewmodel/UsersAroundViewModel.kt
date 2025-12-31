@@ -96,6 +96,9 @@ class UsersAroundViewModel(
         viewModelScope.launch {
             try {
                 bluetoothManager.startScanning().collect { devices ->
+
+                    println("Devices****************: $devices")
+
                     _uiState.value = _uiState.value.copy(
                         devices = devices,
                         isScanning = true

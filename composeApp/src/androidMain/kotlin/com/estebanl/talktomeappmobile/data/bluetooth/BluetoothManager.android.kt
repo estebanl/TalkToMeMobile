@@ -27,6 +27,7 @@ import android.os.Build
 import android.os.ParcelUuid
 import android.provider.Settings
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice as AppBluetoothDevice
 import kotlinx.coroutines.channels.awaitClose
@@ -42,28 +43,51 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     }
 
     private val discoveredDevices = mutableMapOf<String, AppBluetoothDevice>()
+    private val connectingDevices = mutableSetOf<String>()
+    private val activeConnections = mutableMapOf<String, BluetoothGatt>()
     private var gattServer: BluetoothGattServer? = null
     private var advertiseCallback: AdvertiseCallback? = null
 
     @SuppressLint("MissingPermission")
     override fun startAdvertising(username: String, userUuid: String) {
-        if (!hasPermissions()) return
+        if (!hasPermissions()) {
+            Log.e("BluetoothManager", "No permissions for advertising")
+            return
+        }
 
-        val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? SystemBluetoothManager ?: return
+        val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? SystemBluetoothManager
+        if (manager == null) {
+            Log.e("BluetoothManager", "BluetoothManager not available")
+            return
+        }
 
-        // Setup GATT Server
+        Log.d("BluetoothManager", "Starting advertising for user: $username")
+
         gattServer = manager.openGattServer(context, object : BluetoothGattServerCallback() {
+            override fun onServiceAdded(status: Int, service: BluetoothGattService?) {
+                Log.d("BluetoothManager", "Service added: status=$status, uuid=${service?.uuid}")
+                if (status == BluetoothGatt.GATT_SUCCESS) {
+                    // Start advertising after service is successfully added
+                    startBleAdvertising()
+                } else {
+                    Log.e("BluetoothManager", "Failed to add service: status=$status")
+                }
+            }
+
             override fun onCharacteristicReadRequest(
                 device: BluetoothDevice?,
                 requestId: Int,
                 offset: Int,
                 characteristic: BluetoothGattCharacteristic?
             ) {
+                Log.d("BluetoothManager", "Characteristic read request from ${device?.address}, offset=$offset")
                 if (characteristic?.uuid == UUID.fromString(BluetoothManager.CHARACTERISTIC_UUID)) {
                     val value = "$username|$userUuid".toByteArray(Charset.forName("UTF-8"))
-                    gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, value)
+                    gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
+                    Log.d("BluetoothManager", "Sent data: $username|$userUuid to ${device?.address}")
                 } else {
-                    gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_FAILURE, 0, null)
+                    Log.e("BluetoothManager", "Wrong characteristic UUID: ${characteristic?.uuid}")
+                    gattServer?.sendResponse(device, requestId, BluetoothGatt.GATT_FAILURE, offset, null)
                 }
             }
         })
@@ -80,10 +104,21 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         )
 
         service.addCharacteristic(characteristic)
+        Log.d("BluetoothManager", "Adding service to GATT server")
         gattServer?.addService(service)
+        // Advertising will start in onServiceAdded callback
+    }
 
-        // Start Advertising
-        val advertiser = bluetoothAdapter?.bluetoothLeAdvertiser ?: return
+    @SuppressLint("MissingPermission")
+    private fun startBleAdvertising() {
+        Log.d("BluetoothManager", "Starting BLE advertising")
+
+        val advertiser = bluetoothAdapter?.bluetoothLeAdvertiser
+        if (advertiser == null) {
+            Log.e("BluetoothManager", "BLE advertiser not available")
+            return
+        }
+
         val settings = AdvertiseSettings.Builder()
             .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_LATENCY)
             .setConnectable(true)
@@ -93,6 +128,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
         val data = AdvertiseData.Builder()
             .setIncludeDeviceName(false)
+            .setIncludeTxPowerLevel(false)
             .addServiceUuid(ParcelUuid(UUID.fromString(BluetoothManager.SERVICE_UUID)))
             .build()
 
@@ -111,19 +147,24 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
     @SuppressLint("MissingPermission")
     override fun stopAdvertising() {
+        Log.d("BluetoothManager", "Stopping advertising")
         if (hasPermissions()) {
             advertiseCallback?.let {
                 bluetoothAdapter?.bluetoothLeAdvertiser?.stopAdvertising(it)
                 advertiseCallback = null
+                Log.d("BluetoothManager", "Advertising stopped")
             }
             gattServer?.close()
             gattServer = null
+            Log.d("BluetoothManager", "GATT server closed")
         }
     }
 
-    @SuppressLint("MissingPermission")
+    @SuppressLint("MissingPermission", "ObsoleteSdkInt")
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun startScanning(): Flow<List<AppBluetoothDevice>> = callbackFlow {
         if (!hasPermissions()) {
+            Log.e("BluetoothManager", "No permissions for scanning")
             trySend(emptyList())
             close()
             return@callbackFlow
@@ -134,63 +175,186 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
         val scanner = bluetoothAdapter?.bluetoothLeScanner
         if (scanner == null) {
+            Log.e("BluetoothManager", "BLE scanner not available")
             close()
             return@callbackFlow
         }
 
+        Log.d("BluetoothManager", "Starting BLE scan")
+
         val scanCallback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult?) {
-                result?.device?.let { device ->
-                    if (!discoveredDevices.containsKey(device.address)) {
-                        // Connect to read characteristic
-                        device.connectGatt(context, false, object : BluetoothGattCallback() {
-                            override fun onConnectionStateChange(gatt: BluetoothGatt?, status: Int, newState: Int) {
-                                if (newState == BluetoothProfile.STATE_CONNECTED) {
-                                    gatt?.discoverServices()
-                                } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                                    gatt?.close()
-                                }
+                result?.let { scanResult ->
+                    val device = scanResult.device
+                    val address = device.address
+
+                    println("Scan result ******** $scanResult")
+
+                    if (discoveredDevices.containsKey(address)) {
+                        Log.d("BluetoothManager", "Device $address already discovered, skipping")
+                        return
+                    }
+
+                    if (connectingDevices.contains(address)) {
+                        Log.d("BluetoothManager", "Already connecting to $address, skipping")
+                        return
+                    }
+
+                    Log.d("BluetoothManager", "Found device: $address, RSSI: ${scanResult.rssi}")
+
+                    connectingDevices.add(address)
+                    Log.d("BluetoothManager", "Connecting to device: $address")
+
+                    device.connectGatt(context, false, object : BluetoothGattCallback() {
+                        override fun onConnectionStateChange(gatt: BluetoothGatt?, status: Int, newState: Int) {
+                            Log.d("BluetoothManager", "Connection state changed for $address: status=$status, newState=$newState")
+
+                            if (status == 133) {
+                                Log.e("BluetoothManager", "GATT_ERROR (133) for $address - connection failed")
+                                connectingDevices.remove(address)
+                                activeConnections.remove(address)
+                                gatt?.close()
+                                return
                             }
 
-                            override fun onServicesDiscovered(gatt: BluetoothGatt?, status: Int) {
-                                if (status == BluetoothGatt.GATT_SUCCESS) {
-                                    val service = gatt?.getService(UUID.fromString(BluetoothManager.SERVICE_UUID))
-                                    val characteristic = service?.getCharacteristic(UUID.fromString(BluetoothManager.CHARACTERISTIC_UUID))
-                                    if (characteristic != null) {
-                                        gatt.readCharacteristic(characteristic)
-                                    }
-                                }
+                            if (status != BluetoothGatt.GATT_SUCCESS) {
+                                Log.e("BluetoothManager", "Connection failed for $address with status: $status")
+                                connectingDevices.remove(address)
+                                activeConnections.remove(address)
+                                gatt?.close()
+                                return
                             }
 
-                            override fun onCharacteristicRead(
-                                gatt: BluetoothGatt?,
-                                characteristic: BluetoothGattCharacteristic?,
-                                status: Int
-                            ) {
-                                if (status == BluetoothGatt.GATT_SUCCESS && characteristic != null) {
-                                    val value = characteristic.value
-                                    val stringValue = String(value, Charset.forName("UTF-8"))
-                                    val parts = stringValue.split("|")
-                                    if (parts.size == 2) {
-                                        val username = parts[0]
-                                        val userUuid = parts[1]
+                            if (newState == BluetoothProfile.STATE_CONNECTED) {
+                                Log.d("BluetoothManager", "Connected to $address, discovering services")
+                                activeConnections[address] = gatt!!
+                                gatt.discoverServices()
+                            } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                                Log.d("BluetoothManager", "Disconnected from $address")
+                                connectingDevices.remove(address)
+                                activeConnections.remove(address)
+                                gatt?.close()
+                            }
+                        }
 
-                                        val appDevice = AppBluetoothDevice(
-                                            name = username, // Use username as name
-                                            address = device.address,
-                                            rssi = result.rssi,
-                                            isPaired = false,
-                                            username = username,
-                                            userUuid = userUuid
-                                        )
-                                        discoveredDevices[device.address] = appDevice
-                                        trySend(discoveredDevices.values.toList())
+                        override fun onServicesDiscovered(gatt: BluetoothGatt?, status: Int) {
+                            Log.d("BluetoothManager", "Services discovered for $address: status=$status")
+                            if (status == BluetoothGatt.GATT_SUCCESS) {
+                                // Log all discovered services for debugging
+                                gatt?.services?.forEach { service ->
+                                    Log.d("BluetoothManager", "Service: ${service.uuid}")
+                                    service.characteristics.forEach { char ->
+                                        Log.d("BluetoothManager", "  Characteristic: ${char.uuid}, properties: ${char.properties}")
                                     }
                                 }
+
+                                val service = gatt?.getService(UUID.fromString(BluetoothManager.SERVICE_UUID))
+                                if (service == null) {
+                                    Log.e("BluetoothManager", "Service not found on $address")
+                                    connectingDevices.remove(address)
+                                    activeConnections.remove(address)
+                                    gatt?.disconnect()
+                                    return
+                                }
+
+                                val characteristic = service.getCharacteristic(UUID.fromString(BluetoothManager.CHARACTERISTIC_UUID))
+                                if (characteristic != null) {
+                                    Log.d("BluetoothManager", "Found characteristic on $address, properties: ${characteristic.properties}")
+                                    Log.d("BluetoothManager", "Reading characteristic from $address")
+
+                                    val readResult = gatt.readCharacteristic(characteristic)
+                                    Log.d("BluetoothManager", "Read characteristic result: $readResult")
+
+                                    if (!readResult) {
+                                        Log.e("BluetoothManager", "Failed to initiate characteristic read for $address")
+                                        connectingDevices.remove(address)
+                                        activeConnections.remove(address)
+                                        gatt?.disconnect()
+                                    }
+                                } else {
+                                    Log.e("BluetoothManager", "Characteristic not found on $address")
+                                    connectingDevices.remove(address)
+                                    activeConnections.remove(address)
+                                    gatt?.disconnect()
+                                }
+                            } else {
+                                Log.e("BluetoothManager", "Service discovery failed for $address")
+                                connectingDevices.remove(address)
+                                activeConnections.remove(address)
                                 gatt?.disconnect()
                             }
-                        })
-                    }
+                        }
+
+                        @Deprecated("Deprecated in Java")
+                        override fun onCharacteristicRead(
+                            gatt: BluetoothGatt?,
+                            characteristic: BluetoothGattCharacteristic?,
+                            status: Int
+                        ) {
+                            Log.d("BluetoothManager", "Characteristic read (deprecated) for $address: status=$status")
+                            if (status == BluetoothGatt.GATT_SUCCESS && characteristic != null) {
+                                processCharacteristicValue(characteristic.value, scanResult.rssi, address)
+                            } else {
+                                Log.e("BluetoothManager", "Characteristic read failed for $address with status: $status")
+                            }
+                            connectingDevices.remove(address)
+                            activeConnections.remove(address)
+                            gatt?.disconnect()
+                        }
+
+                        @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+                        override fun onCharacteristicRead(
+                            gatt: BluetoothGatt,
+                            characteristic: BluetoothGattCharacteristic,
+                            value: ByteArray,
+                            status: Int
+                        ) {
+                            Log.d("BluetoothManager", "Characteristic read (new API) for $address: status=$status")
+                            if (status == BluetoothGatt.GATT_SUCCESS) {
+                                processCharacteristicValue(value, scanResult.rssi, address)
+                            } else {
+                                Log.e("BluetoothManager", "Characteristic read failed for $address with status: $status")
+                            }
+                            connectingDevices.remove(address)
+                            activeConnections.remove(address)
+                            gatt.disconnect()
+                        }
+
+                        private fun processCharacteristicValue(value: ByteArray, rssi: Int, address: String) {
+                            try {
+                                val stringValue = String(value, Charset.forName("UTF-8"))
+                                Log.d("BluetoothManager", "Read value from $address: $stringValue")
+                                val parts = stringValue.split("|")
+                                if (parts.size == 2) {
+                                    val username = parts[0]
+                                    val userUuid = parts[1]
+
+                                    val appDevice = AppBluetoothDevice(
+                                        name = username,
+                                        address = address,
+                                        rssi = rssi,
+                                        isPaired = false,
+                                        username = username,
+                                        userUuid = userUuid
+                                    )
+                                    discoveredDevices[address] = appDevice
+                                    Log.d("BluetoothManager", "Added device: $username ($address)")
+                                    trySend(discoveredDevices.values.toList())
+                                } else {
+                                    Log.e("BluetoothManager", "Invalid data format from $address: $stringValue")
+                                }
+                            } catch (e: Exception) {
+                                Log.e("BluetoothManager", "Error processing characteristic value from $address", e)
+                            }
+                        }
+                    })
+                }
+            }
+
+            override fun onBatchScanResults(results: MutableList<ScanResult>?) {
+                Log.d("BluetoothManager", "Batch scan results: ${results?.size ?: 0} devices")
+                results?.forEach { result ->
+                    onScanResult(ScanSettings.CALLBACK_TYPE_ALL_MATCHES, result)
                 }
             }
 
@@ -205,12 +369,28 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
         val scanSettings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+            .setCallbackType(ScanSettings.CALLBACK_TYPE_ALL_MATCHES)
+            .setMatchMode(ScanSettings.MATCH_MODE_AGGRESSIVE)
+            .setNumOfMatches(ScanSettings.MATCH_NUM_MAX_ADVERTISEMENT)
+            .setReportDelay(0)
             .build()
 
+        Log.d("BluetoothManager", "Starting scan with settings")
         scanner.startScan(listOf(scanFilter), scanSettings, scanCallback)
 
         awaitClose {
+            Log.d("BluetoothManager", "Stopping scan")
             scanner.stopScan(scanCallback)
+
+            activeConnections.values.forEach { gatt ->
+                try {
+                    gatt.close()
+                } catch (e: Exception) {
+                    Log.e("BluetoothManager", "Error closing gatt connection", e)
+                }
+            }
+            activeConnections.clear()
+            connectingDevices.clear()
         }
     }
 

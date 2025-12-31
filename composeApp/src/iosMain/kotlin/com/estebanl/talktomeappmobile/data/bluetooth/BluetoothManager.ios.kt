@@ -202,6 +202,7 @@ class IosBluetoothManager : BluetoothManager {
         private val userUuid: String
     ) : NSObject(), CBPeripheralManagerDelegateProtocol {
 
+
         override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
             if (peripheral.state == CBManagerStatePoweredOn) {
                 val serviceUUID = CBUUID.UUIDWithString(BluetoothManager.SERVICE_UUID)
@@ -217,25 +218,53 @@ class IosBluetoothManager : BluetoothManager {
                 val service = CBMutableService(type = serviceUUID, primary = true)
                 service.setCharacteristics(listOf(characteristic))
 
+                // Add service - advertising will start in peripheralManager:didAddService:error:
                 peripheral.addService(service)
-
-                peripheral.startAdvertising(mapOf(CBAdvertisementDataServiceUUIDsKey to listOf(serviceUUID)))
             }
         }
 
+        override fun peripheralManager(peripheral: CBPeripheralManager, didAddService: CBService, error: NSError?) {
+            if (error != null) {
+                println("Error adding service: ${error.localizedDescription}")
+                return
+            }
+
+            println("Service added successfully: ${didAddService.UUID.UUIDString}")
+
+            // Start advertising after service is successfully added
+            val serviceUUID = CBUUID.UUIDWithString(BluetoothManager.SERVICE_UUID)
+            peripheral.startAdvertising(mapOf(CBAdvertisementDataServiceUUIDsKey to listOf(serviceUUID)))
+            println("Started advertising service: ${serviceUUID.UUIDString}")
+        }
+
         override fun peripheralManager(peripheral: CBPeripheralManager, didReceiveReadRequest: CBATTRequest) {
-            if (didReceiveReadRequest.characteristic.UUID.UUIDString == BluetoothManager.CHARACTERISTIC_UUID) {
+            val requestedUUID = didReceiveReadRequest.characteristic.UUID.UUIDString
+            val expectedUUID = BluetoothManager.CHARACTERISTIC_UUID
+
+            println("📱 iOS: Received read request for characteristic: $requestedUUID")
+            println("📱 iOS: Expected characteristic: $expectedUUID")
+            println("📱 iOS: UUIDs match (case-insensitive): ${requestedUUID.equals(expectedUUID, ignoreCase = true)}")
+            println("📱 iOS: Offset: ${didReceiveReadRequest.offset}")
+
+            if (requestedUUID.equals(expectedUUID, ignoreCase = true)) {
                 val value = "$username|$userUuid"
+                println("📱 iOS: Preparing to send value: $value")
                 val data = value.toNSString().dataUsingEncoding(NSUTF8StringEncoding)
+                println("📱 iOS: Data length: ${data?.length}")
 
                 if (didReceiveReadRequest.offset.toLong() > (data?.length?.toLong() ?: 0L)) {
+                    println("📱 iOS: ERROR - Invalid offset!")
                     peripheral.respondToRequest(didReceiveReadRequest, CBATTErrorInvalidOffset)
                     return
                 }
 
                 didReceiveReadRequest.value = data
                 peripheral.respondToRequest(didReceiveReadRequest, CBATTErrorSuccess)
+                println("📱 iOS: Successfully sent response with value: $value")
             } else {
+                println("📱 iOS: ERROR - Wrong characteristic UUID!")
+                println("📱 iOS: Requested: $requestedUUID")
+                println("📱 iOS: Expected: $expectedUUID")
                 peripheral.respondToRequest(didReceiveReadRequest, CBATTErrorAttributeNotFound)
             }
         }

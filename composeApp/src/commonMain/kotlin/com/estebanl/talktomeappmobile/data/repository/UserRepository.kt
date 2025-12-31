@@ -4,6 +4,8 @@ import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
+import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel.Companion.generateRandomFcmToken
+import kotlinx.coroutines.flow.firstOrNull
 
 class UserRepository(
     private val userApiService: UserApiService,
@@ -69,6 +71,13 @@ class UserRepository(
                     email = authData.emailUser ?: email,
                     userName = authData.userName ?: email
                 )
+
+                val currentFcmToken = preferencesManager.fcmToken.firstOrNull()
+                if (currentFcmToken.isNullOrBlank()) {
+                    val newFcmToken = generateRandomFcmToken()
+                    preferencesManager.saveFcmToken(newFcmToken)
+                }
+
                 Result.success(authData)
             } else {
                 println(response)

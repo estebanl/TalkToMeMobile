@@ -14,7 +14,13 @@ data class UserCredentialsModel(
     val fcmToken: String? = null,
     val profileDescription: String? = null,
     val whoCanTalk: List<String>? = null
-)
+) {
+    companion object {
+        fun generateRandomFcmToken(): String {
+            return "FCM_" + (0..31).map { (('0'..'9') + ('a'..'f')).random() }.joinToString("")
+        }
+    }
+}
 
 @Serializable
 data class AuthenticationResponseModel(

@@ -3,6 +3,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
+import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel.Companion.generateRandomFcmToken
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.testingData
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -297,9 +298,5 @@ class RegisterViewModel(
 
     private fun isValidEmail(email: String): Boolean {
         return email.contains("@") && email.contains(".")
-    }
-
-    private fun generateRandomFcmToken(): String {
-        return "FCM_" + (0..31).map { (('0'..'9') + ('a'..'f')).random() }.joinToString("")
     }
 }

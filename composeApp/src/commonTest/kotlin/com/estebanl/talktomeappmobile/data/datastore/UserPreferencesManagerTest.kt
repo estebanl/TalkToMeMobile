@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.Path
-import okio.Path.Companion.toPath
 import okio.SYSTEM
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,7 +15,8 @@ import kotlin.time.Clock
 class UserPreferencesManagerTest {
 
     private fun createTestDataStore(): Pair<DataStore<Preferences>, Path> {
-        val path = "test_preferences_${Clock.System.now().toEpochMilliseconds()}.preferences_pb".toPath()
+        val tempDir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY
+        val path = tempDir / "test_preferences_${Clock.System.now().toEpochMilliseconds()}.preferences_pb"
         val dataStore = PreferenceDataStoreFactory.createWithPath(
             produceFile = { path }
         )

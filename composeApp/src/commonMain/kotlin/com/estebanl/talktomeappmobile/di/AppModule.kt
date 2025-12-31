@@ -7,7 +7,7 @@ import com.estebanl.talktomeappmobile.data.network.api.*
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.LoginViewModel
-import com.estebanl.talktomeappmobile.ui.viewmodel.PeopleViewModel
+import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -31,5 +31,5 @@ fun appModule() = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::ConfirmAccountViewModel)
 
-    viewModelOf(::PeopleViewModel)
+    viewModelOf(::UsersAroundViewModel)
 }

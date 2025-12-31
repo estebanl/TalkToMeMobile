@@ -17,16 +17,17 @@ data class PeopleUiState(
     val error: String? = null
 )
 
-class PeopleViewModel(
+class UsersAroundViewModel(
     private val bluetoothManager: BluetoothManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PeopleUiState())
     val uiState: StateFlow<PeopleUiState> = _uiState.asStateFlow()
 
-    init {
-        checkBluetoothStatus()
-    }
+    // TODO: Get these from a User Repository
+    private val myUsername = "User-${(1000..9999).random()}"
+    private val myUserUuid = "UUID-${(1000..9999).random()}"
+
 
     private fun checkBluetoothStatus() {
         val isEnabled = bluetoothManager.isBluetoothEnabled()
@@ -37,24 +38,36 @@ class PeopleViewModel(
         )
     }
 
+    fun refreshPermissionStatus() {
+        checkBluetoothStatus()
+        if (_uiState.value.hasPermissions && _uiState.value.isBluetoothEnabled) {
+            _uiState.value = _uiState.value.copy(error = null)
+        }
+    }
+
     fun startScanning() {
         checkBluetoothStatus()
 
         if (!_uiState.value.isBluetoothEnabled) {
             _uiState.value = _uiState.value.copy(
-                error = "Bluetooth is not enabled"
+                error = "Bluetooth is not enabled",
+                isScanning = false
             )
             return
         }
 
         if (!_uiState.value.hasPermissions) {
             _uiState.value = _uiState.value.copy(
-                error = "Bluetooth permissions not granted"
+                error = "Bluetooth permissions not granted",
+                isScanning = false
             )
             return
         }
 
         _uiState.value = _uiState.value.copy(isScanning = true, error = null)
+
+        // Start Advertising as well
+        bluetoothManager.startAdvertising(myUsername, myUserUuid)
 
         viewModelScope.launch {
             try {
@@ -75,6 +88,7 @@ class PeopleViewModel(
 
     fun stopScanning() {
         bluetoothManager.stopScanning()
+        bluetoothManager.stopAdvertising()
         _uiState.value = _uiState.value.copy(isScanning = false)
     }
 
@@ -82,9 +96,12 @@ class PeopleViewModel(
         _uiState.value = _uiState.value.copy(error = null)
     }
 
+    fun requestPermissions() {
+        bluetoothManager.openBluetoothPermissionsSettings()
+    }
+
     override fun onCleared() {
         super.onCleared()
         stopScanning()
     }
 }
-

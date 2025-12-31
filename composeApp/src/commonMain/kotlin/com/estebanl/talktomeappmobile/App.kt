@@ -13,7 +13,7 @@ import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
-import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
+import com.estebanl.talktomeappmobile.ui.screens.UsersAroundScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 import org.koin.compose.koinInject
 
@@ -64,7 +64,7 @@ fun App() {
                     )
                 }
                 composable<PeopleRoute> {
-                    PeopleScreen()
+                    UsersAroundScreen()
                 }
             }
         }

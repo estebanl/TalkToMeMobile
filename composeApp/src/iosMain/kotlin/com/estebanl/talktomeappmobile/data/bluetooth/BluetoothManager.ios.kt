@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.BetaInteropApi::class)
+
 package com.estebanl.talktomeappmobile.data.bluetooth
 
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
@@ -6,73 +8,115 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import platform.CoreBluetooth.*
 import platform.Foundation.NSNumber
+import platform.Foundation.NSString
+import platform.Foundation.NSUTF8StringEncoding
+import platform.Foundation.create
+import platform.Foundation.dataUsingEncoding
+import platform.Foundation.NSError
 import platform.darwin.NSObject
 
 class IosBluetoothManager : BluetoothManager {
     private val discoveredDevices = mutableMapOf<String, BluetoothDevice>()
-    private var scanningDelegate: BluetoothDelegate? = null
 
-    private val centralManager: CBCentralManager by lazy {
-        CBCentralManager(null, null)
+    // Central Manager for Scanning
+    private var centralManager: CBCentralManager? = null
+    private var centralDelegate: CentralDelegate? = null
+
+    // Peripheral Manager for Advertising
+    private var peripheralManager: CBPeripheralManager? = null
+    private var peripheralDelegate: PeripheralManagerDelegate? = null
+
+    init {
+        initializeCentralManager()
+    }
+
+    private fun initializeCentralManager() {
+        if (centralManager == null) {
+            val initDelegate = object : NSObject(), CBCentralManagerDelegateProtocol {
+                override fun centralManagerDidUpdateState(central: CBCentralManager) {
+                    // Just initialize, actual state handling happens in scanning
+                }
+            }
+            centralManager = CBCentralManager(initDelegate, null)
+        }
     }
 
     override fun startScanning(): Flow<List<BluetoothDevice>> = callbackFlow {
         discoveredDevices.clear()
+        trySend(emptyList())
 
-        scanningDelegate = BluetoothDelegate(
+        centralDelegate = CentralDelegate(
             onDeviceDiscovered = { device ->
                 discoveredDevices[device.address] = device
                 trySend(discoveredDevices.values.toList())
             },
             onStateUpdate = { isReady ->
-                if (!isReady) {
+                if (isReady) {
+                    val serviceUUID = CBUUID.UUIDWithString(BluetoothManager.SERVICE_UUID)
+                    centralManager?.scanForPeripheralsWithServices(listOf(serviceUUID), null)
+                } else {
                     trySend(emptyList())
                 }
             }
         )
 
-        centralManager.delegate = scanningDelegate
+        // Update the delegate on existing central manager
+        centralManager?.delegate = centralDelegate
 
-        if (centralManager.state == CBManagerStatePoweredOn) {
-            centralManager.scanForPeripheralsWithServices(null, null)
+        // Trigger state check to start scanning if already powered on
+        if (centralManager?.state == CBManagerStatePoweredOn) {
+            val serviceUUID = CBUUID.UUIDWithString(BluetoothManager.SERVICE_UUID)
+            centralManager?.scanForPeripheralsWithServices(listOf(serviceUUID), null)
         }
 
         awaitClose {
-            centralManager.stopScan()
-            centralManager.delegate = null
-            scanningDelegate = null
+            centralManager?.stopScan()
+            centralDelegate = null
         }
     }
 
     override fun stopScanning() {
-        centralManager.stopScan()
+        centralManager?.stopScan()
     }
 
     override fun isBluetoothEnabled(): Boolean {
-        return centralManager.state == CBManagerStatePoweredOn
+        return centralManager?.state == CBManagerStatePoweredOn
     }
 
     override fun requestBluetoothPermissions(): Boolean {
-        return centralManager.state == CBManagerStatePoweredOn
+        return centralManager?.state == CBManagerStatePoweredOn
     }
 
-    private class BluetoothDelegate(
+    override fun openBluetoothPermissionsSettings() {
+        platform.UIKit.UIApplication.sharedApplication.openURL(
+            platform.Foundation.NSURL.URLWithString("app-settings:")!!
+        )
+    }
+
+    override fun startAdvertising(username: String, userUuid: String) {
+        peripheralDelegate = PeripheralManagerDelegate(username, userUuid)
+        peripheralManager = CBPeripheralManager(peripheralDelegate, null)
+    }
+
+    override fun stopAdvertising() {
+        peripheralManager?.stopAdvertising()
+        peripheralManager = null
+        peripheralDelegate = null
+    }
+
+    // Delegate for Scanning (Central Role)
+    private class CentralDelegate(
         private val onDeviceDiscovered: (BluetoothDevice) -> Unit,
         private val onStateUpdate: (Boolean) -> Unit
     ) : NSObject(), CBCentralManagerDelegateProtocol {
 
+        private val connectedPeripherals = mutableMapOf<String, CBPeripheral>()
+        private val peripheralDelegates = mutableMapOf<String, PeripheralDelegate>()
+
         override fun centralManagerDidUpdateState(central: CBCentralManager) {
             when (central.state) {
-                CBManagerStatePoweredOn -> {
-                    onStateUpdate(true)
-                    central.scanForPeripheralsWithServices(null, null)
-                }
-                CBManagerStatePoweredOff,
-                CBManagerStateUnauthorized,
-                CBManagerStateUnsupported -> {
-                    onStateUpdate(false)
-                }
-                else -> {}
+                CBManagerStatePoweredOn -> onStateUpdate(true)
+                else -> onStateUpdate(false)
             }
         }
 
@@ -82,24 +126,124 @@ class IosBluetoothManager : BluetoothManager {
             advertisementData: Map<Any?, *>,
             RSSI: NSNumber
         ) {
-            val device = BluetoothDevice(
-                name = didDiscoverPeripheral.name ?: "Unknown Device",
-                address = didDiscoverPeripheral.identifier.UUIDString,
-                rssi = RSSI.intValue,
-                isPaired = false,
-                deviceClass = when (didDiscoverPeripheral.state) {
-                    CBPeripheralStateDisconnected -> "Disconnected"
-                    CBPeripheralStateConnecting -> "Connecting"
-                    CBPeripheralStateConnected -> "Connected"
-                    CBPeripheralStateDisconnecting -> "Disconnecting"
-                    else -> "Unknown"
-                },
-                bondState = "Not Applicable"
-            )
-            onDeviceDiscovered(device)
+            // Connect to read characteristic
+            if (!connectedPeripherals.containsKey(didDiscoverPeripheral.identifier.UUIDString)) {
+                connectedPeripherals[didDiscoverPeripheral.identifier.UUIDString] = didDiscoverPeripheral
+                val delegate = PeripheralDelegate(
+                    onIdentityRead = { username, userUuid ->
+                        val device = BluetoothDevice(
+                            name = username,
+                            address = didDiscoverPeripheral.identifier.UUIDString,
+                            rssi = RSSI.intValue,
+                            isPaired = false,
+                            username = username,
+                            userUuid = userUuid
+                        )
+                        onDeviceDiscovered(device)
+                        central.cancelPeripheralConnection(didDiscoverPeripheral)
+                        connectedPeripherals.remove(didDiscoverPeripheral.identifier.UUIDString)
+                        peripheralDelegates.remove(didDiscoverPeripheral.identifier.UUIDString)
+                    }
+                )
+                peripheralDelegates[didDiscoverPeripheral.identifier.UUIDString] = delegate
+                didDiscoverPeripheral.delegate = delegate
+                central.connectPeripheral(didDiscoverPeripheral, null)
+            }
+        }
+
+        override fun centralManager(central: CBCentralManager, didConnectPeripheral: CBPeripheral) {
+            didConnectPeripheral.discoverServices(listOf(CBUUID.UUIDWithString(BluetoothManager.SERVICE_UUID)))
+        }
+    }
+
+    // Delegate for Peripheral Interaction (Reading Characteristic)
+    private class PeripheralDelegate(
+        private val onIdentityRead: (String, String) -> Unit
+    ) : NSObject(), CBPeripheralDelegateProtocol {
+
+        override fun peripheral(peripheral: CBPeripheral, didDiscoverServices: NSError?) {
+            peripheral.services?.forEach { service ->
+                val cbService = service as CBService
+                if (cbService.UUID.UUIDString == BluetoothManager.SERVICE_UUID) {
+                    peripheral.discoverCharacteristics(
+                        listOf(CBUUID.UUIDWithString(BluetoothManager.CHARACTERISTIC_UUID)),
+                        cbService
+                    )
+                }
+            }
+        }
+
+        override fun peripheral(peripheral: CBPeripheral, didDiscoverCharacteristicsForService: CBService, error: NSError?) {
+            didDiscoverCharacteristicsForService.characteristics?.forEach { characteristic ->
+                val cbCharacteristic = characteristic as CBCharacteristic
+                if (cbCharacteristic.UUID.UUIDString == BluetoothManager.CHARACTERISTIC_UUID) {
+                    peripheral.readValueForCharacteristic(cbCharacteristic)
+                }
+            }
+        }
+
+        override fun peripheral(peripheral: CBPeripheral, didUpdateValueForCharacteristic: CBCharacteristic, error: NSError?) {
+            val data = didUpdateValueForCharacteristic.value
+            if (data != null) {
+                val stringValue = NSString.create(data, NSUTF8StringEncoding)
+                stringValue?.toString()?.let {
+                    val parts = it.split("|")
+                    if (parts.size == 2) {
+                        onIdentityRead(parts[0], parts[1])
+                    }
+                }
+            }
+        }
+    }
+
+    // Delegate for Advertising (Peripheral Role)
+    private class PeripheralManagerDelegate(
+        private val username: String,
+        private val userUuid: String
+    ) : NSObject(), CBPeripheralManagerDelegateProtocol {
+
+        override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
+            if (peripheral.state == CBManagerStatePoweredOn) {
+                val serviceUUID = CBUUID.UUIDWithString(BluetoothManager.SERVICE_UUID)
+                val characteristicUUID = CBUUID.UUIDWithString(BluetoothManager.CHARACTERISTIC_UUID)
+
+                val characteristic = CBMutableCharacteristic(
+                    type = characteristicUUID,
+                    properties = CBCharacteristicPropertyRead,
+                    value = null,
+                    permissions = CBAttributePermissionsReadable
+                )
+
+                val service = CBMutableService(type = serviceUUID, primary = true)
+                service.setCharacteristics(listOf(characteristic))
+
+                peripheral.addService(service)
+
+                peripheral.startAdvertising(mapOf(CBAdvertisementDataServiceUUIDsKey to listOf(serviceUUID)))
+            }
+        }
+
+        override fun peripheralManager(peripheral: CBPeripheralManager, didReceiveReadRequest: CBATTRequest) {
+            if (didReceiveReadRequest.characteristic.UUID.UUIDString == BluetoothManager.CHARACTERISTIC_UUID) {
+                val value = "$username|$userUuid"
+                val data = value.toNSString().dataUsingEncoding(NSUTF8StringEncoding)
+
+                if (didReceiveReadRequest.offset.toLong() > (data?.length?.toLong() ?: 0L)) {
+                    peripheral.respondToRequest(didReceiveReadRequest, CBATTErrorInvalidOffset)
+                    return
+                }
+
+                didReceiveReadRequest.value = data
+                peripheral.respondToRequest(didReceiveReadRequest, CBATTErrorSuccess)
+            } else {
+                peripheral.respondToRequest(didReceiveReadRequest, CBATTErrorAttributeNotFound)
+            }
         }
     }
 }
+
+// Helper extension
+fun String.toNSString() = NSString.create(string = this)
 
 actual fun createBluetoothManager(): BluetoothManager {
     return IosBluetoothManager()

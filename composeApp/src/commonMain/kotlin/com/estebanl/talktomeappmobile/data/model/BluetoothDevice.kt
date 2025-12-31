@@ -6,5 +6,7 @@ data class BluetoothDevice(
     val rssi: Int?,
     val isPaired: Boolean = false,
     val deviceClass: String? = null,
-    val bondState: String? = null
+    val bondState: String? = null,
+    val username: String? = null,
+    val userUuid: String? = null
 )

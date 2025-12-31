@@ -23,16 +23,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
-import com.estebanl.talktomeappmobile.ui.viewmodel.PeopleViewModel
+import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun PeopleScreen(
-    viewModel: PeopleViewModel = koinViewModel()
+fun UsersAroundScreen(
+    viewModel: UsersAroundViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
+        viewModel.refreshPermissionStatus()
         viewModel.startScanning()
     }
 
@@ -88,6 +89,7 @@ fun PeopleScreen(
                         if (uiState.isScanning) {
                             viewModel.stopScanning()
                         } else {
+                            viewModel.refreshPermissionStatus()
                             viewModel.startScanning()
                         }
                     },
@@ -115,20 +117,48 @@ fun PeopleScreen(
                             containerColor = Color(0xFFFF5252).copy(alpha = 0.2f)
                         )
                     ) {
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                                .padding(16.dp)
                         ) {
                             Text(
                                 text = error,
                                 color = Color(0xFFFF5252),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.fillMaxWidth()
                             )
-                            TextButton(onClick = { viewModel.clearError() }) {
-                                Text("Dismiss", color = Color(0xFFFF5252))
+
+                            if (error.contains("permissions", ignoreCase = true)) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Button(
+                                        onClick = { viewModel.requestPermissions() },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFFFF5252)
+                                        ),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text("Grant Permissions")
+                                    }
+                                    TextButton(
+                                        onClick = { viewModel.clearError() }
+                                    ) {
+                                        Text("Dismiss", color = Color(0xFFFF5252))
+                                    }
+                                }
+                            } else {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { viewModel.clearError() }) {
+                                        Text("Dismiss", color = Color(0xFFFF5252))
+                                    }
+                                }
                             }
                         }
                     }
@@ -206,7 +236,7 @@ fun BluetoothDeviceItem(device: BluetoothDevice) {
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = device.address,
+                        text = device.userUuid ?: device.address,
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f)
                         )

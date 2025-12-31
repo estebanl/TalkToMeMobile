@@ -112,7 +112,10 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     @SuppressLint("MissingPermission")
     override fun stopAdvertising() {
         if (hasPermissions()) {
-            bluetoothAdapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
+            advertiseCallback?.let {
+                bluetoothAdapter?.bluetoothLeAdvertiser?.stopAdvertising(it)
+                advertiseCallback = null
+            }
             gattServer?.close()
             gattServer = null
         }
@@ -266,4 +269,3 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 actual fun createBluetoothManager(): com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager {
     throw IllegalStateException("Context required for Android. Use AndroidBluetoothManager(context) instead")
 }
-

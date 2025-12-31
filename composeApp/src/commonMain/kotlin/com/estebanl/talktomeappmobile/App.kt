@@ -2,20 +2,40 @@
 package com.estebanl.talktomeappmobile
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
+import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
-import com.estebanl.talktomeappmobile.ui.screens.UsersAroundScreen
+import com.estebanl.talktomeappmobile.ui.screens.ProfileScreen
+import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
+import com.estebanl.talktomeappmobile.ui.screens.UsersAroundScreen
+import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
 import org.koin.compose.koinInject
+import kotlin.reflect.KClass
+
+
+data class BottomNavItem<T : Any>(
+    val route: T,
+    val label: String,
+    val icon: ImageVector,
+    val routeClass: KClass<T>
+)
 
 @Composable
 fun App() {
@@ -26,7 +46,74 @@ fun App() {
 
         val startDestination = if (isLoggedIn) PeopleRoute() else LoginRoute()
 
-        Scaffold { innerPadding ->
+        val bottomNavItems = listOf(
+            BottomNavItem(
+                route = PeopleRoute(),
+                label = "Find People",
+                icon = Icons.Default.Search,
+                routeClass = PeopleRoute::class
+            ),
+            BottomNavItem(
+                route = ChatRoute(),
+                label = "Chat",
+                icon = Icons.Default.Chat,
+                routeClass = ChatRoute::class
+            ),
+            BottomNavItem(
+                route = ProfileRoute(),
+                label = "Profile",
+                icon = Icons.Default.Person,
+                routeClass = ProfileRoute::class
+            ),
+            BottomNavItem(
+                route = RankingRoute(),
+                label = "Ranking",
+                icon = Icons.Default.Star,
+                routeClass = RankingRoute::class
+            ),
+            BottomNavItem(
+                route = WalkingRoute(),
+                label = "Walking",
+                icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+                routeClass = WalkingRoute::class
+            )
+        )
+
+        val navBackStackEntry by navController.currentBackStackEntryAsState()
+        val currentDestination = navBackStackEntry?.destination
+
+        val showBottomBar = isLoggedIn && currentDestination?.hierarchy?.any { destination ->
+            bottomNavItems.any { item -> destination.hasRoute(item.routeClass) }
+        } == true
+
+        Scaffold(
+            bottomBar = {
+                if (showBottomBar) {
+                    NavigationBar {
+                        bottomNavItems.forEach { item ->
+                            val selected = currentDestination.hierarchy.any {
+                                it.hasRoute(item.routeClass)
+                            }
+
+                            NavigationBarItem(
+                                icon = { Icon(item.icon, contentDescription = item.label) },
+                                label = { Text(item.label) },
+                                selected = selected,
+                                onClick = {
+                                    navController.navigate(item.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        ) { innerPadding ->
             NavHost(
                 navController = navController,
                 startDestination = startDestination,
@@ -65,6 +152,18 @@ fun App() {
                 }
                 composable<PeopleRoute> {
                     UsersAroundScreen()
+                }
+                composable<ChatRoute> {
+                    ChatScreen()
+                }
+                composable<ProfileRoute> {
+                    ProfileScreen()
+                }
+                composable<RankingRoute> {
+                    RankingScreen()
+                }
+                composable<WalkingRoute> {
+                    WalkingScreen()
                 }
             }
         }

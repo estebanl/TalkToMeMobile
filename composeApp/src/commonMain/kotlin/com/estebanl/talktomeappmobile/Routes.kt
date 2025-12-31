@@ -20,3 +20,18 @@ data class ConfirmAccountRoute(val email: String = "")
 @SerialName("PeopleRoute")
 data class PeopleRoute(val title: String = "People")
 
+@Serializable
+@SerialName("ChatRoute")
+data class ChatRoute(val title: String = "Chat")
+
+@Serializable
+@SerialName("ProfileRoute")
+data class ProfileRoute(val title: String = "Profile")
+
+@Serializable
+@SerialName("RankingRoute")
+data class RankingRoute(val title: String = "Ranking")
+
+@Serializable
+@SerialName("WalkingRoute")
+data class WalkingRoute(val title: String = "Walking")

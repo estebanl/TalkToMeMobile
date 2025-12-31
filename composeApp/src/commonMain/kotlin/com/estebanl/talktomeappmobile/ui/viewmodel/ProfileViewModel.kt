@@ -1,0 +1,56 @@
+package com.estebanl.talktomeappmobile.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
+import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class ProfileUiState(
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    val profile: ProfileResponse? = null
+)
+
+class ProfileViewModel(
+    private val profileRepository: ProfileRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ProfileUiState())
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+    init {
+        loadProfile()
+    }
+
+    fun loadProfile() {
+        viewModelScope.launch {
+            _uiState.value = ProfileUiState(isLoading = true)
+
+            val result = profileRepository.getCurrentUserProfile()
+
+            result.fold(
+                onSuccess = { profile ->
+                    _uiState.value = ProfileUiState(
+                        isLoading = false,
+                        profile = profile
+                    )
+                },
+                onFailure = { exception ->
+                    _uiState.value = ProfileUiState(
+                        isLoading = false,
+                        error = exception.message ?: "Failed to load profile"
+                    )
+                }
+            )
+        }
+    }
+
+    fun clearError() {
+        _uiState.value = _uiState.value.copy(error = null)
+    }
+}
+

@@ -3,15 +3,23 @@ package com.estebanl.talktomeappmobile.data.network.models
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class Photo(
+    val id: String,
+    val photoUrl: String? = null,
+    val description: String? = null,
+    val profileId: String
+)
+
+@Serializable
 data class ProfileResponse(
-    val userName: String,
-    val email: String? = null,
-    val photos: List<String>? = null,
+    val id: String,
+    val creationDate: String,
+    val profilePhoto: String? = null,
     val photoOfTheDay: String? = null,
-    val whoCanTalk: String? = null,
-    val genderId: Int? = null,
-    val country: String? = null,
-    val city: String? = null
+    val photos: List<Photo>? = null,
+    val photosCounter: Int = 0,
+    val description: String? = null,
+    val userUserName: String? = null
 )
 
 @Serializable

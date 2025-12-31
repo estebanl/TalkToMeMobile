@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.estebanl.talktomeappmobile.testingData
 import com.estebanl.talktomeappmobile.ui.viewmodel.LoginViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -29,12 +31,13 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit = {},
     onNavigateToRegister: () -> Unit = {}
 ) {
-    var email by remember { mutableStateOf("tidbits.bout-9k@icloud.com") }
+    var email by remember { mutableStateOf(testingData().email) }
     var password by remember { mutableStateOf("") }
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
     val uiState by viewModel.uiState.collectAsState()
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
@@ -62,6 +65,7 @@ fun LoginScreen(
         }
 
         if (!hasError) {
+            focusManager.clearFocus()
             viewModel.login(email, password)
         }
     }

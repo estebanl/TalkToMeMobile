@@ -7,3 +7,4 @@ class AndroidPlatform : Platform {
 }
 
 actual fun getPlatform(): Platform = AndroidPlatform()
+actual fun testingData(): TestingData = TestingData("tidbits.bout-9k@icloud.com","Andres")

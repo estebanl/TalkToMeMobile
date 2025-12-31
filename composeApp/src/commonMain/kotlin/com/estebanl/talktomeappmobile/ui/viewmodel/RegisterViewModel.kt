@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.testingData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,18 +13,10 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
 
-private fun generateRandomEmail(): String {
-    val randomString = (0..15).map { ('a'..'z').random() }.joinToString("")
-    val domains = listOf("gmail.com", "yahoo.com", "outlook.com", "example.com")
-    val randomDomain = domains.random()
-    return "$randomString@$randomDomain"
-}
-
-
 data class RegisterUiState(
-    val email: String = "",
+    val email: String = testingData().email,
     val password: String = "",
-    val name: String = "",
+    val name: String = testingData().name,
     val surName: String = "",
     val birthday: String = "",
     val birthdayMillis: Long? = Clock.System.now().toEpochMilliseconds() - (365.25 * 20).days.inWholeMilliseconds,

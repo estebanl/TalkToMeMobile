@@ -7,3 +7,4 @@ class IOSPlatform: Platform {
 }
 
 actual fun getPlatform(): Platform = IOSPlatform()
+actual fun testingData(): TestingData = TestingData("67.gusty_dowel@icloud.com","Chimoltrufia")

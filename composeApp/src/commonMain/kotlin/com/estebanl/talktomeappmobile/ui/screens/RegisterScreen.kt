@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -108,21 +110,18 @@ fun RegisterScreen(
                 onValueChange = {},
                 readOnly = true,
                 label = { Text("Birthday") },
+                placeholder = { Text("Select your birthday") },
+                trailingIcon = {
+                    IconButton(onClick = { viewModel.onDatePickerExpandedChanged(true) }) {
+                        Icon(
+                            imageVector = Icons.Default.DateRange,
+                            contentDescription = "Select date"
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                enabled = !uiState.isLoading,
-                placeholder = { Text("Tap to select a date") }
-            )
-
-            Button(
-                onClick = { viewModel.onDatePickerExpandedChanged(true) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
                 enabled = !uiState.isLoading
-            ) {
-                Text("Pick Birthday Date")
-            }
+            )
 
             if (uiState.isDatePickerExpanded) {
                 DatePickerDialog(
@@ -130,7 +129,10 @@ fun RegisterScreen(
                     confirmButton = {
                         TextButton(
                             onClick = {
-                                datePickerState.selectedDateMillis?.let { viewModel.onDateSelected(it) }
+                                datePickerState.selectedDateMillis?.let {
+                                    viewModel.onDateSelected(it)
+                                }
+                                viewModel.onDatePickerExpandedChanged(false)
                             }
                         ) {
                             Text("OK")

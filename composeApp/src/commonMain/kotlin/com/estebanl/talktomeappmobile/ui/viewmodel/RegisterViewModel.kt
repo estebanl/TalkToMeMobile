@@ -100,7 +100,6 @@ class RegisterViewModel(
         _uiState.value = _uiState.value.copy(
             birthdayMillis = dateMillis,
             birthday = birthdayString,
-            isDatePickerExpanded = false,
             errorMessage = null
         )
     }
@@ -160,7 +159,6 @@ class RegisterViewModel(
         val seconds = millis / 1000
         val totalDays = seconds / (24 * 3600)
 
-        // Calculate year, month, day from days since epoch
         var year = 1970
         var daysLeft = totalDays
 
@@ -190,7 +188,6 @@ class RegisterViewModel(
 
         return "$monthName $day, $year"
     }
-
 
     fun onWhoCanTalkSelected(gender: GenderModel) {
         val currentSelected = _uiState.value.selectedWhoCanTalk.toMutableList()

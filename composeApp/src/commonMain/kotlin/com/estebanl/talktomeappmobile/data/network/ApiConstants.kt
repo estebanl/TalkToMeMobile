@@ -21,6 +21,10 @@ object ApiConstants {
         const val PROFILE_UPDATE_PHOTO_DAY = "/api/profile/addOrUpdatePhotoOfTheDay"
         const val PROFILE_UPDATE_WHO_CAN_TALK = "/api/profile/UpdateWhoCanTalkProfile"
 
+        const val BEACON_GET_USER_BY_HASH = "/api/beacon/getUserByHash"
+        const val BEACON_GET_NEARBY_USERS = "/api/beacon/getNearbyUsers"
+        const val BEACON_LOG_PROXIMITY_EVENT = "/api/beacon/logProximityEvent"
+
         const val FIREBASE_SEND_MESSAGE = "/api/firebase/sendMessage"
         const val FIREBASE_CONNECT = "/api/firebase/connect"
         const val FIREBASE_DISCONNECT = "/api/firebase/disconnect"

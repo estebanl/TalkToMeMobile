@@ -5,8 +5,12 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>This app needs Bluetooth to discover and connect with nearby users</string>
+	<string>This app needs Bluetooth to discover and connect with nearby users using iBeacon</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>This app needs Bluetooth to advertise your presence to nearby users</string>
+	<string>This app needs Bluetooth to advertise your presence to nearby users using iBeacon</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app needs location access to detect nearby users using iBeacon technology</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This app needs location access to detect nearby users using iBeacon technology</string>
 </dict>
 </plist>

@@ -8,7 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class UserPreferencesManager(private val dataStore: DataStore<Preferences>) {
+open class UserPreferencesManager(private val dataStore: DataStore<Preferences>) {
 
     companion object {
         private val AUTH_TOKEN = stringPreferencesKey("auth_token")
@@ -19,7 +19,7 @@ class UserPreferencesManager(private val dataStore: DataStore<Preferences>) {
         private val FCM_TOKEN = stringPreferencesKey("fcm_token")
     }
 
-    val authToken: Flow<String?> = dataStore.data.map { preferences ->
+    open val authToken: Flow<String?> = dataStore.data.map { preferences ->
         preferences[AUTH_TOKEN]
     }
 
@@ -31,7 +31,7 @@ class UserPreferencesManager(private val dataStore: DataStore<Preferences>) {
         preferences[USER_EMAIL]
     }
 
-    val userName: Flow<String?> = dataStore.data.map { preferences ->
+    open val userName: Flow<String?> = dataStore.data.map { preferences ->
         preferences[USER_NAME]
     }
 
@@ -39,7 +39,7 @@ class UserPreferencesManager(private val dataStore: DataStore<Preferences>) {
         preferences[IS_LOGGED_IN] ?: false
     }
 
-    val fcmToken: Flow<String?> = dataStore.data.map { preferences ->
+    open val fcmToken: Flow<String?> = dataStore.data.map { preferences ->
         preferences[FCM_TOKEN]
     }
 

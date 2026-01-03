@@ -2,9 +2,11 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.estebanl.talktomeappmobile.data.bluetooth.BeaconDataEncoder
 import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
+import com.estebanl.talktomeappmobile.data.repository.BeaconRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,12 +17,14 @@ data class PeopleUiState(
     val isScanning: Boolean = false,
     val isBluetoothEnabled: Boolean = false,
     val hasPermissions: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val isEnrichingData: Boolean = false
 )
 
 class UsersAroundViewModel(
     private val bluetoothManager: BluetoothManager,
-    private val userPreferencesManager: UserPreferencesManager
+    private val userPreferencesManager: UserPreferencesManager,
+    private val beaconRepository: BeaconRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PeopleUiState())
@@ -28,6 +32,7 @@ class UsersAroundViewModel(
 
     private var myUsername: String? = null
     private var myUserUuid: String? = null
+    private val enrichedDevices = mutableMapOf<String, BluetoothDevice>()
 
     init {
         viewModelScope.launch {
@@ -96,13 +101,18 @@ class UsersAroundViewModel(
         viewModelScope.launch {
             try {
                 bluetoothManager.startScanning().collect { devices ->
+                    println("Discovered devices: $devices")
 
-                    println("Devices****************: $devices")
+                    val mergedDevices = devices.map { device ->
+                        enrichedDevices[device.address] ?: device
+                    }
 
                     _uiState.value = _uiState.value.copy(
-                        devices = devices,
+                        devices = mergedDevices,
                         isScanning = true
                     )
+
+                    enrichDevicesWithUserData(devices)
                 }
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
@@ -110,6 +120,58 @@ class UsersAroundViewModel(
                     error = "Error scanning: ${e.message}"
                 )
             }
+        }
+    }
+
+    private fun enrichDevicesWithUserData(devices: List<BluetoothDevice>) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isEnrichingData = true)
+
+            devices.forEach { device ->
+                if (!device.isEnriched && device.major != null && device.minor != null) {
+                    val beaconHash = BeaconDataEncoder.decodeToHash(device.major, device.minor)
+
+                    val result = beaconRepository.getUserByBeaconHash(
+                        beaconHash = beaconHash,
+                        rssi = device.rssi ?: -100
+                    )
+
+                    result.onSuccess { beaconUser ->
+                        val enrichedDevice = device.copy(
+                            username = beaconUser.userName,
+                            fullName = "${beaconUser.name ?: ""} ${beaconUser.surName ?: ""}".trim(),
+                            profilePhoto = beaconUser.profilePhoto,
+                            description = beaconUser.description,
+                            distance = beaconUser.distance,
+                            isEnriched = true
+                        )
+
+                        enrichedDevices[device.address] = enrichedDevice
+
+                        val updatedDevices = _uiState.value.devices.map {
+                            if (it.address == device.address) enrichedDevice else it
+                        }
+
+                        _uiState.value = _uiState.value.copy(devices = updatedDevices)
+
+                        logProximityEvent(beaconUser.userName, device.rssi ?: -100, beaconHash)
+                    }.onFailure { error ->
+                        println("Failed to enrich device ${device.address}: ${error.message}")
+                    }
+                }
+            }
+
+            _uiState.value = _uiState.value.copy(isEnrichingData = false)
+        }
+    }
+
+    private fun logProximityEvent(discoveredUserName: String, rssi: Int, beaconHash: Int) {
+        viewModelScope.launch {
+            beaconRepository.logProximityEvent(
+                discoveredUserName = discoveredUserName,
+                rssi = rssi,
+                beaconHash = beaconHash
+            )
         }
     }
 

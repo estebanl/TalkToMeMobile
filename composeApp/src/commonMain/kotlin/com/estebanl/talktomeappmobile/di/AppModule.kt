@@ -4,6 +4,7 @@ import com.estebanl.talktomeappmobile.Greeting
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
 import com.estebanl.talktomeappmobile.data.network.api.*
+import com.estebanl.talktomeappmobile.data.repository.BeaconRepository
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
@@ -25,10 +26,12 @@ fun appModule() = module {
     single { FirebaseApiService(get()) }
     single { GenderApiService(get()) }
     single { WalkingViewApiService(get()) }
+    single { BeaconApiService(get()) }
 
     single { UserPreferencesManager(get()) }
     single { UserRepository(get(), get()) }
     single { ProfileRepository(get(), get()) }
+    single { BeaconRepository(get(), get()) }
 
     viewModelOf(::RegisterViewModel)
     viewModelOf(::LoginViewModel)

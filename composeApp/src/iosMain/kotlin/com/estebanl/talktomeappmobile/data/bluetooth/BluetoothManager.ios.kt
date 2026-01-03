@@ -11,14 +11,17 @@ import platform.CoreLocation.*
 import platform.Foundation.*
 import platform.darwin.NSObject
 
+
+
+
 class IosBluetoothManager : BluetoothManager {
     private val discoveredDevices = mutableMapOf<String, BluetoothDevice>()
 
     private var locationManager: CLLocationManager? = null
     private var beaconRegion: CLBeaconRegion? = null
 
-    private var peripheralManager: CBPeripheralManager? = null
-    private var peripheralDelegate: PeripheralManagerDelegate? = null
+    private var peripheralDelegate: PeripheralManagerDelegate = PeripheralManagerDelegate(5,6)
+    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(peripheralDelegate, null)
 
     init {
         initializeLocationManager()
@@ -92,8 +95,18 @@ class IosBluetoothManager : BluetoothManager {
         }
     }
 
-    override fun isBluetoothEnabled(): Boolean {
-        return peripheralManager?.state == CBManagerStatePoweredOn
+    override fun isBluetoothEnabled(): Flow<Boolean> = callbackFlow {
+        val delegate = object : NSObject(), CBPeripheralManagerDelegateProtocol {
+            override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
+                trySend(peripheral.state == CBManagerStatePoweredOn)
+            }
+        }
+
+        val manager = CBPeripheralManager(delegate, null)
+
+        awaitClose {
+            // Keep the manager and delegate alive until flow is closed
+        }
     }
 
     override fun requestBluetoothPermissions(): Boolean {
@@ -116,8 +129,8 @@ class IosBluetoothManager : BluetoothManager {
 
     override fun stopAdvertising() {
         peripheralManager?.stopAdvertisingBeaconRegion()
-        peripheralManager = null
-        peripheralDelegate = null
+        //peripheralManager = null
+        //peripheralDelegate = null
     }
 
     private class PeripheralManagerDelegate(

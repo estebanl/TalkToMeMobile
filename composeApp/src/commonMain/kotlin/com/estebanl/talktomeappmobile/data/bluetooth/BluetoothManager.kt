@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 interface BluetoothManager {
     fun startScanning(): Flow<List<BluetoothDevice>>
     fun stopScanning()
-    fun isBluetoothEnabled(): Boolean
+    fun isBluetoothEnabled(): Flow<Boolean>
     fun requestBluetoothPermissions(): Boolean
     fun openBluetoothPermissionsSettings()
     fun startAdvertising(username: String, userUuid: String)

@@ -82,6 +82,29 @@ fun UsersAroundScreen(
                             )
                         )
                     }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Username: ${uiState.userName}",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Userid: ${uiState.userUuid}",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Last Check: ${uiState.lastCheck}",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    )
                 }
 
                 FloatingActionButton(
@@ -332,4 +355,3 @@ fun DeviceInfoChip(
         )
     }
 }
-

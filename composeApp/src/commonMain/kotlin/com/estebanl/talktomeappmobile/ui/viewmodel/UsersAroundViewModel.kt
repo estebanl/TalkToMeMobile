@@ -7,10 +7,12 @@ import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import com.estebanl.talktomeappmobile.data.repository.BeaconRepository
+import com.estebanl.talktomeappmobile.data.repository.BeaconRepositoryInterface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 data class PeopleUiState(
     val devices: List<BluetoothDevice> = emptyList(),
@@ -18,13 +20,16 @@ data class PeopleUiState(
     val isBluetoothEnabled: Boolean = false,
     val hasPermissions: Boolean = false,
     val error: String? = null,
-    val isEnrichingData: Boolean = false
+    val isEnrichingData: Boolean = false,
+    val userName: String = "",
+    val userUuid: String = "",
+    val lastCheck: String = ""
 )
 
 class UsersAroundViewModel(
     private val bluetoothManager: BluetoothManager,
     private val userPreferencesManager: UserPreferencesManager,
-    private val beaconRepository: BeaconRepository
+    private val beaconRepository: BeaconRepositoryInterface
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PeopleUiState())
@@ -38,22 +43,35 @@ class UsersAroundViewModel(
         viewModelScope.launch {
             userPreferencesManager.userName.collect { userName ->
                 myUsername = userName
+                _uiState.value = _uiState.value.copy(
+                    userName = userName ?: "NO-USERNAME"
+                )
             }
         }
         viewModelScope.launch {
             userPreferencesManager.fcmToken.collect { fcmToken ->
                 myUserUuid = fcmToken
+                _uiState.value = _uiState.value.copy(
+                    userUuid = fcmToken ?: "NO-USERID"
+                )
+            }
+        }
+        viewModelScope.launch {
+            bluetoothManager.isBluetoothEnabled().collect { isEnabled ->
+                _uiState.value = _uiState.value.copy(
+                    isBluetoothEnabled = isEnabled
+                )
+                checkBluetoothStatus()
             }
         }
     }
 
 
     private fun checkBluetoothStatus() {
-        val isEnabled = bluetoothManager.isBluetoothEnabled()
         val hasPermissions = bluetoothManager.requestBluetoothPermissions()
         _uiState.value = _uiState.value.copy(
-            isBluetoothEnabled = isEnabled,
-            hasPermissions = hasPermissions
+            hasPermissions = hasPermissions,
+            lastCheck = "${Clock.System.now()} - isEnabled:${_uiState.value.isBluetoothEnabled} - hasPermissions:$hasPermissions"
         )
     }
 

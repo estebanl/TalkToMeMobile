@@ -1,5 +1,7 @@
 package com.estebanl.talktomeappmobile.ui.viewmodel
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
@@ -7,6 +9,7 @@ import com.estebanl.talktomeappmobile.data.network.models.BeaconUserResponse
 import com.estebanl.talktomeappmobile.data.repository.MockBeaconRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -155,17 +158,19 @@ class UsersAroundViewModelExampleTest {
 
         override fun startScanning() = flowOf(mockDevices)
         override fun stopScanning() {}
-        override fun isBluetoothEnabled() = true
+        override fun isBluetoothEnabled() = flowOf(true)
         override fun requestBluetoothPermissions() = true
         override fun openBluetoothPermissionsSettings() {}
         override fun startAdvertising(username: String, userUuid: String) {}
         override fun stopAdvertising() {}
     }
 
-    class MockUserPreferencesManager : UserPreferencesManager(null!!) {
+    class MockUserPreferencesManager : UserPreferencesManager(object : DataStore<Preferences> {
+        override val data = emptyFlow<Preferences>()
+        override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences = throw NotImplementedError()
+    }) {
         override val userName = flowOf("test_user")
         override val authToken = flowOf("test-token")
         override val fcmToken = flowOf("test-fcm-token")
     }
 }
-

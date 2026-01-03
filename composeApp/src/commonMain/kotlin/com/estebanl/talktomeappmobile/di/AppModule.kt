@@ -5,6 +5,8 @@ import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
 import com.estebanl.talktomeappmobile.data.network.api.*
 import com.estebanl.talktomeappmobile.data.repository.BeaconRepository
+import com.estebanl.talktomeappmobile.data.repository.BeaconRepositoryInterface
+import com.estebanl.talktomeappmobile.data.repository.MockBeaconRepository
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
@@ -31,7 +33,8 @@ fun appModule() = module {
     single { UserPreferencesManager(get()) }
     single { UserRepository(get(), get()) }
     single { ProfileRepository(get(), get()) }
-    single { BeaconRepository(get(), get()) }
+    //single { BeaconRepository(get(), get()) }
+    single<BeaconRepositoryInterface> { MockBeaconRepository() }
 
     viewModelOf(::RegisterViewModel)
     viewModelOf(::LoginViewModel)

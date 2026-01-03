@@ -249,8 +249,25 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         // Scanning is stopped via flow cancellation
     }
 
-    override fun isBluetoothEnabled(): Boolean {
-        return bluetoothAdapter?.isEnabled == true
+    override fun isBluetoothEnabled(): Flow<Boolean> = callbackFlow {
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action == BluetoothAdapter.ACTION_STATE_CHANGED) {
+                    val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
+                    trySend(state == BluetoothAdapter.STATE_ON)
+                }
+            }
+        }
+
+        val filter = android.content.IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
+        context.registerReceiver(receiver, filter)
+
+        // Emit initial state
+        trySend(bluetoothAdapter?.isEnabled == true)
+
+        awaitClose {
+            context.unregisterReceiver(receiver)
+        }
     }
 
     override fun requestBluetoothPermissions(): Boolean {

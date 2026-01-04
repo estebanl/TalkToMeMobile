@@ -3,6 +3,7 @@ package com.estebanl.talktomeappmobile.data.repository
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
+import com.estebanl.talktomeappmobile.data.network.models.LoginRequest
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel.Companion.generateRandomFcmToken
 import kotlinx.coroutines.flow.firstOrNull
@@ -56,18 +57,17 @@ class UserRepository(
 
     suspend fun login(email: String, password: String): Result<AuthenticationResponseModel> {
         return try {
-            val credentials = UserCredentialsModel(
-                email = email,
-                userName = email,
+            val loginRequest = LoginRequest(
+                identifier = email,
                 password = password
             )
-            val response = userApiService.login(credentials)
+            val response = userApiService.login(loginRequest)
 
             if (response.isSuccess && response.data != null) {
                 val authData = response.data
                 preferencesManager.saveUserSession(
                     authToken = authData.token ?: "",
-                    userId = authData.userKey ?: "",
+                    userId = authData.userName ?: email,
                     email = authData.emailUser ?: email,
                     userName = authData.userName ?: email
                 )

@@ -16,7 +16,7 @@ class UserApiService(private val client: HttpClient) {
         }.body()
     }
 
-    suspend fun login(credentials: UserCredentialsModel): CustomResponse<AuthenticationResponseModel> {
+    suspend fun login(credentials: LoginRequest): CustomResponse<AuthenticationResponseModel> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_LOGIN}") {
             contentType(ContentType.Application.Json)
             setBody(credentials)

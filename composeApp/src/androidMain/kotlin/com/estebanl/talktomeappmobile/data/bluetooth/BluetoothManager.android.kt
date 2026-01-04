@@ -36,10 +36,14 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     private val discoveredDevices = mutableMapOf<String, AppBluetoothDevice>()
 
     init {
-        // Set up the BeaconManager to detect iBeacons
-        // iBeacon layout: m:2-3=0215,i:4-19,i:20-21,i:22-23,p:24-24
         beaconManager.beaconParsers.clear()
         beaconManager.beaconParsers.add(BeaconParser().setBeaconLayout("m:2-3=0215,i:4-19,i:20-21,i:22-23,p:24-24"))
+
+        beaconManager.setEnableScheduledScanJobs(false)
+        beaconManager.foregroundScanPeriod = 1100L
+        beaconManager.foregroundBetweenScanPeriod = 0L
+
+        Log.d("BluetoothManager", "BeaconManager initialized - Parsers: ${beaconManager.beaconParsers.size}")
     }
 
     @SuppressLint("MissingPermission")
@@ -93,10 +97,29 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
             return@callbackFlow
         }
 
+        if (bluetoothAdapter?.isEnabled != true) {
+            Log.e("BluetoothManager", "Bluetooth is not enabled")
+            trySend(emptyList())
+            close()
+            return@callbackFlow
+        }
+
+        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? android.location.LocationManager
+        val isLocationEnabled = locationManager?.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) == true ||
+                locationManager?.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER) == true
+
+        if (!isLocationEnabled) {
+            Log.e("BluetoothManager", "Location services are disabled. Beacons require location services.")
+            trySend(emptyList())
+            close()
+            return@callbackFlow
+        }
+
         discoveredDevices.clear()
         trySend(emptyList())
 
-        Log.d("BluetoothManager", "Starting iBeacon scan")
+        Log.d("BluetoothManager", "Starting iBeacon scan - Bluetooth: ON, Location: ON, Permissions: OK")
+        Log.d("BluetoothManager", "Looking for beacons with UUID: ${BluetoothManager.IBEACON_UUID}")
 
         val region = Region("all-beacons-region", null, null, null)
 
@@ -105,23 +128,10 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
             if (beacons.isNotEmpty()) {
                 Log.d("BluetoothManager", "Did range beacons: ${beacons.size}")
                 beacons.forEach { beacon ->
-                    Log.d("BluetoothManager", "Beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}")
-
-                    // Reconstruct user UUID from Major/Minor if possible, or just use what we have
-                    // Note: BeaconDataEncoder.decodeUserUuid(major, minor) would be needed if we want to get back the user UUID
-                    // For now, we'll just create a device with the info we have.
-                    // Assuming we can map back or just use the beacon info.
-
-                    // Since the original implementation seemed to rely on parsing, we need to adapt.
-                    // The original implementation didn't show decoding logic in the snippet, but BeaconDataEncoder was used for encoding.
-
-                    // Let's assume we want to expose these devices.
-                    // We need to map Beacon to AppBluetoothDevice.
-                    // AppBluetoothDevice likely needs a name and address/ID.
-
+                    Log.d("BluetoothManager", "Beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}, RSSI=${beacon.rssi}, Distance=${beacon.distance}m")
 
                     val device = AppBluetoothDevice(
-                        name = "User ${beacon.id2}:${beacon.id3}", // Placeholder
+                        name = "User ${beacon.id2}:${beacon.id3}",
                         address = beacon.bluetoothAddress,
                         rssi = beacon.rssi,
                         major = beacon.id2.toInt(),
@@ -129,10 +139,6 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
                         proximityUUID = beacon.id1.toString(),
                         measuredPower = beacon.txPower
                     )
-
-                    // I need to know what AppBluetoothDevice looks like.
-                    // I'll assume it has name, address, rssi for now.
-                    // If I get errors, I'll fix them.
 
                     discoveredDevices[device.address] = device
                 }
@@ -142,6 +148,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
         beaconManager.addRangeNotifier(rangeNotifier)
         beaconManager.startRangingBeacons(region)
+        Log.d("BluetoothManager", "Beacon ranging started for region: ${region.uniqueId}")
 
         awaitClose {
             Log.d("BluetoothManager", "Stopping scan")
@@ -152,8 +159,6 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
     @SuppressLint("MissingPermission")
     override fun stopScanning() {
-        //Started iBeacon advertising: UUID=E2C56DB5-DFFB-48D2-B060-D0F5A71096E0, Major=57855, Minor=25066
-        // Scanning is stopped via flow cancellation
     }
 
     override fun isBluetoothEnabled(): Flow<Boolean> = callbackFlow {

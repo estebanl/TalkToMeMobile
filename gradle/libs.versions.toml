@@ -23,6 +23,7 @@ navigationCompose = "2.9.1"
 datastore = "1.2.0"
 okio = "3.16.4"
 coil = "3.0.4"
+altbeacon = "2.20.6"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -62,6 +63,7 @@ androidx-datastore-preferences = { module = "androidx.datastore:datastore-prefer
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+altbeacon = { module = "org.altbeacon:android-beacon-library", version.ref = "altbeacon" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

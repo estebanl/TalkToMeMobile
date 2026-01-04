@@ -38,6 +38,7 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.ktor.client.android)
             implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.altbeacon)
         }
         androidInstrumentedTest.dependencies {
             implementation(libs.junit)

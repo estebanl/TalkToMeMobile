@@ -12,16 +12,14 @@ import platform.Foundation.*
 import platform.darwin.NSObject
 
 
-
-
 class IosBluetoothManager : BluetoothManager {
     private val discoveredDevices = mutableMapOf<String, BluetoothDevice>()
 
     private var locationManager: CLLocationManager? = null
     private var beaconRegion: CLBeaconRegion? = null
 
-    private var peripheralDelegate: PeripheralManagerDelegate = PeripheralManagerDelegate(5,6)
-    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(peripheralDelegate, null)
+    private var peripheralDelegate: PeripheralManagerDelegate? = null
+    private var peripheralManager: CBPeripheralManager? = null
 
     init {
         initializeLocationManager()
@@ -101,12 +99,8 @@ class IosBluetoothManager : BluetoothManager {
                 trySend(peripheral.state == CBManagerStatePoweredOn)
             }
         }
-
-        val manager = CBPeripheralManager(delegate, null)
-
-        awaitClose {
-            // Keep the manager and delegate alive until flow is closed
-        }
+        CBPeripheralManager(delegate, null)
+        awaitClose {/* Keep the manager and delegate alive until flow is closed */ }
     }
 
     override fun requestBluetoothPermissions(): Boolean {
@@ -116,9 +110,7 @@ class IosBluetoothManager : BluetoothManager {
     }
 
     override fun openBluetoothPermissionsSettings() {
-        platform.UIKit.UIApplication.sharedApplication.openURL(
-            platform.Foundation.NSURL.URLWithString("app-settings:")!!
-        )
+        platform.UIKit.UIApplication.sharedApplication.openURL(NSURL.URLWithString("app-settings:")!!)
     }
 
     override fun startAdvertising(username: String, userUuid: String) {
@@ -129,8 +121,8 @@ class IosBluetoothManager : BluetoothManager {
 
     override fun stopAdvertising() {
         peripheralManager?.stopAdvertisingBeaconRegion()
-        //peripheralManager = null
-        //peripheralDelegate = null
+        peripheralManager = null
+        peripheralDelegate = null
     }
 
     private class PeripheralManagerDelegate(
@@ -159,7 +151,7 @@ class IosBluetoothManager : BluetoothManager {
             if (error != null) {
                 println("Error starting beacon advertising: ${error.localizedDescription}")
             } else {
-                println("iBeacon advertising started successfully")
+                println("iBeacon advertising started successfully ${peripheral}")
             }
         }
     }
@@ -167,9 +159,5 @@ class IosBluetoothManager : BluetoothManager {
 
 private fun CBPeripheralManager.stopAdvertisingBeaconRegion() {
     this.stopAdvertising()
-}
-
-actual fun createBluetoothManager(): BluetoothManager {
-    return IosBluetoothManager()
 }
 

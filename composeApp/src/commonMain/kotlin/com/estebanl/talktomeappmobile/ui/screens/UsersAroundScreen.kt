@@ -5,9 +5,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
@@ -34,7 +34,6 @@ fun UsersAroundScreen(
 
     LaunchedEffect(Unit) {
         viewModel.refreshPermissionStatus()
-        viewModel.startScanning()
     }
 
     DisposableEffect(Unit) {
@@ -42,6 +41,8 @@ fun UsersAroundScreen(
             viewModel.stopScanning()
         }
     }
+
+    val scrollState = rememberScrollState()
 
     Box(
         modifier = Modifier
@@ -52,6 +53,7 @@ fun UsersAroundScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp)
+                .verticalScroll(scrollState)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -104,24 +106,6 @@ fun UsersAroundScreen(
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f)
                         )
-                    )
-                }
-
-                FloatingActionButton(
-                    onClick = {
-                        if (uiState.isScanning) {
-                            viewModel.stopScanning()
-                        } else {
-                            viewModel.refreshPermissionStatus()
-                            viewModel.startScanning()
-                        }
-                    },
-                    containerColor = Color(0xFF6C63FF),
-                    contentColor = Color.White
-                ) {
-                    Icon(
-                        imageVector = if (uiState.isScanning) Icons.Default.Stop else Icons.Default.Refresh,
-                        contentDescription = if (uiState.isScanning) "Stop Scanning" else "Start Scanning"
                     )
                 }
             }
@@ -217,15 +201,38 @@ fun UsersAroundScreen(
                     )
                 }
             } else {
-                LazyColumn(
+                Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    items(uiState.devices, key = { it.address }) { device ->
+                    uiState.devices.forEach { device ->
                         BluetoothDeviceItem(device)
                     }
                 }
             }
+        }
+
+        FloatingActionButton(
+            onClick = {
+                if (uiState.isBluetoothEnabled) {
+                    if (uiState.isScanning) {
+                        viewModel.stopScanning()
+                    } else {
+                        viewModel.refreshPermissionStatus()
+                        viewModel.startScanning()
+                    }
+                }
+            },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            containerColor = if (uiState.isBluetoothEnabled) Color(0xFF6C63FF) else Color.Gray,
+            contentColor = Color.White
+        ) {
+            Icon(
+                imageVector = if (uiState.isScanning) Icons.Default.Stop else Icons.Default.Refresh,
+                contentDescription = if (uiState.isScanning) "Stop Scanning" else "Start Scanning"
+            )
         }
     }
 }
@@ -260,6 +267,13 @@ fun BluetoothDeviceItem(device: BluetoothDevice) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = device.userUuid ?: device.address,
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "$device",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f)
                         )

@@ -25,10 +25,27 @@ import org.altbeacon.beacon.BeaconTransmitter
 import org.altbeacon.beacon.RangeNotifier
 import org.altbeacon.beacon.Region
 
+/**
+ * Manages Bluetooth beacon functionality on Android.
+ *
+ * This class handles two main tasks:
+ * 1. Broadcasting: Makes this device visible as a beacon to nearby devices
+ * 2. Scanning: Detects other nearby devices that are broadcasting as beacons
+ *
+ * Uses iBeacon format with:
+ * - UUID: Shared identifier for all app users (like a "country" - identifies your entire beacon network)
+ * - Major: First part of user identification (like a "city" - identifies a group of beacons)
+ * - Minor: Second part of user identification (like a "street" - identifies a specific beacon)
+ *
+ * Think of it like an address system:
+ * - UUID = Country (same for all users of this app)
+ * - Major = City (unique part 1 of each user's ID)
+ * - Minor = Street (unique part 2 of each user's ID)
+ */
 class AndroidBluetoothManager(private val context: Context) : com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager {
     private val bluetoothAdapter: BluetoothAdapter? by lazy {
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? SystemBluetoothManager
-        manager?.getAdapter()
+        manager?.adapter
     }
 
     private val beaconManager: BeaconManager = BeaconManager.getInstanceForApplication(context)
@@ -37,6 +54,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
     init {
         beaconManager.beaconParsers.clear()
+        // iBeacon layout: m:2-3=0215 (Apple identifier), i:4-19 (UUID), i:20-21 (Major), i:22-23 (Minor), p:24-24 (Power)
         beaconManager.beaconParsers.add(BeaconParser().setBeaconLayout("m:2-3=0215,i:4-19,i:20-21,i:22-23,p:24-24"))
 
         beaconManager.setEnableScheduledScanJobs(false)
@@ -46,6 +64,10 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         Log.d("BluetoothManager", "BeaconManager initialized - Parsers: ${beaconManager.beaconParsers.size}")
     }
 
+    /**
+     * Starts broadcasting this device as a beacon.
+     * Encodes the user's UUID into Major/Minor values so other devices can identify them.
+     */
     @SuppressLint("MissingPermission")
     override fun startAdvertising(username: String, userUuid: String) {
         if (!hasPermissions()) {
@@ -81,6 +103,9 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         })
     }
 
+    /**
+     * Stops broadcasting this device as a beacon.
+     */
     @SuppressLint("MissingPermission")
     override fun stopAdvertising() {
         Log.d("BluetoothManager", "Stopping iBeacon advertising")
@@ -88,6 +113,11 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         beaconTransmitter = null
     }
 
+    /**
+     * Starts scanning for nearby beacons.
+     * Returns a Flow that emits lists of discovered devices.
+     * Requires Bluetooth and Location to be enabled.
+     */
     @SuppressLint("MissingPermission")
     override fun startScanning(): Flow<List<AppBluetoothDevice>> = callbackFlow {
         if (!hasPermissions()) {
@@ -161,6 +191,9 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     override fun stopScanning() {
     }
 
+    /**
+     * Returns a Flow that emits true when Bluetooth is enabled, false when disabled.
+     */
     override fun isBluetoothEnabled(): Flow<Boolean> = callbackFlow {
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
@@ -182,10 +215,16 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         }
     }
 
+    /**
+     * Checks if all required Bluetooth permissions are granted.
+     */
     override fun requestBluetoothPermissions(): Boolean {
         return hasPermissions()
     }
 
+    /**
+     * Opens the app settings screen where users can grant Bluetooth permissions.
+     */
     override fun openBluetoothPermissionsSettings() {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = Uri.fromParts("package", context.packageName, null)
@@ -194,6 +233,10 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         context.startActivity(intent)
     }
 
+    /**
+     * Checks if all required Bluetooth and Location permissions are granted.
+     * Different permissions are required for Android 12+ (API 31+) vs older versions.
+     */
     private fun hasPermissions(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             ContextCompat.checkSelfPermission(

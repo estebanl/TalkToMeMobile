@@ -1,6 +1,8 @@
 package com.estebanl.talktomeappmobile.data.network.models
 
 import kotlinx.serialization.Serializable
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Serializable
 data class UserCredentialsModel(
@@ -16,8 +18,12 @@ data class UserCredentialsModel(
     val whoCanTalk: List<String>? = null
 ) {
     companion object {
+        @OptIn(ExperimentalUuidApi::class)
         fun generateRandomFcmToken(): String {
-            return "FCM_" + (0..31).map { (('0'..'9') + ('a'..'f')).random() }.joinToString("")
+            val fcmId = Uuid.random().toString()
+            println("FCM ID: $fcmId")
+            return fcmId
+            //return "FCM_" + (0..31).map { (('0'..'9') + ('a'..'f')).random() }.joinToString("")
         }
     }
 }

@@ -35,10 +35,6 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     private var beaconTransmitter: BeaconTransmitter? = null
     private val discoveredDevices = mutableMapOf<String, AppBluetoothDevice>()
 
-    companion object {
-        private const val PERMISSION_REQUEST_CODE = 101
-    }
-
     init {
         // Set up the BeaconManager to detect iBeacons
         // iBeacon layout: m:2-3=0215,i:4-19,i:20-21,i:22-23,p:24-24
@@ -182,45 +178,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     }
 
     override fun requestBluetoothPermissions(): Boolean {
-        if (hasPermissions()) return true
-
-        val activity = findActivity(context)
-        if (activity == null) {
-            Log.e("BluetoothManager", "Cannot request permissions: Context is not an Activity")
-            return false
-        }
-
-        val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            arrayOf(
-                Manifest.permission.BLUETOOTH_SCAN,
-                Manifest.permission.BLUETOOTH_CONNECT,
-                Manifest.permission.BLUETOOTH_ADVERTISE,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            )
-        } else {
-            arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION
-            )
-        }
-
-        androidx.core.app.ActivityCompat.requestPermissions(
-            activity,
-            permissions,
-            PERMISSION_REQUEST_CODE
-        )
-
-        return false
-    }
-
-    private fun findActivity(context: Context): android.app.Activity? {
-        var ctx = context
-        while (ctx is android.content.ContextWrapper) {
-            if (ctx is android.app.Activity) {
-                return ctx
-            }
-            ctx = ctx.baseContext
-        }
-        return null
+        return hasPermissions()
     }
 
     override fun openBluetoothPermissionsSettings() {

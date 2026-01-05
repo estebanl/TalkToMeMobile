@@ -6,13 +6,11 @@ import com.estebanl.talktomeappmobile.data.bluetooth.BeaconDataEncoder
 import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
-import com.estebanl.talktomeappmobile.data.repository.BeaconRepository
 import com.estebanl.talktomeappmobile.data.repository.BeaconRepositoryInterface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlin.time.Clock
 
 data class PeopleUiState(
     val devices: List<BluetoothDevice> = emptyList(),
@@ -23,7 +21,6 @@ data class PeopleUiState(
     val isEnrichingData: Boolean = false,
     val userName: String = "",
     val userUuid: String = "",
-    val lastCheck: String = ""
 )
 
 class UsersAroundViewModel(
@@ -60,7 +57,6 @@ class UsersAroundViewModel(
             bluetoothManager.isBluetoothEnabled().collect { isEnabled ->
                 _uiState.value = _uiState.value.copy(
                     isBluetoothEnabled = isEnabled,
-                    lastCheck = _uiState.value.lastCheck + "\n" + "${Clock.System.now()} - isEnabled:${_uiState.value.isBluetoothEnabled} - hasPermissions:${_uiState.value.hasPermissions}"
                 )
                 checkBluetoothStatus()
             }
@@ -72,7 +68,6 @@ class UsersAroundViewModel(
         val hasPermissions = bluetoothManager.requestBluetoothPermissions()
         _uiState.value = _uiState.value.copy(
             hasPermissions = hasPermissions,
-            lastCheck = _uiState.value.lastCheck + "\n" +  "${Clock.System.now()} - isEnabled:${_uiState.value.isBluetoothEnabled} - hasPermissions:$hasPermissions"
         )
     }
 
@@ -90,7 +85,6 @@ class UsersAroundViewModel(
             _uiState.value = _uiState.value.copy(
                 error = "Bluetooth is not enabled",
                 isScanning = false,
-                lastCheck = _uiState.value.lastCheck + "\n" +  "${Clock.System.now()} - isEnabled:${_uiState.value.isBluetoothEnabled} - hasPermissions:${_uiState.value.hasPermissions}"
             )
             return
         }

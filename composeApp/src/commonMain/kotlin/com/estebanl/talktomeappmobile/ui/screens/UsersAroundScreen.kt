@@ -376,7 +376,7 @@ fun BluetoothDeviceItem(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = device.userUuid ?: device.address,
+                        text = device.userUuid ?: device.bluetoothAddress,
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f)
                         )
@@ -440,6 +440,15 @@ fun BluetoothDeviceItem(
                     label = "Class",
                     value = deviceClass,
                     color = Color(0xFF9C27B0)
+                )
+            }
+
+            device.bluetoothName?.let { bluetoothName ->
+                Spacer(modifier = Modifier.height(8.dp))
+                DeviceInfoChip(
+                    label = "Bluetooth Name",
+                    value = bluetoothName,
+                    color = Color.Green
                 )
             }
         }
@@ -602,7 +611,7 @@ fun PreviewBluetoothDeviceItem() {
             BluetoothDeviceItem(
                 device = BluetoothDevice(
                     name = "iPhone 13 Pro",
-                    address = "AA:BB:CC:DD:EE:FF",
+                    bluetoothAddress = "AA:BB:CC:DD:EE:FF",
                     rssi = -65,
                     isPaired = true,
                     deviceClass = "Phone",
@@ -623,7 +632,7 @@ fun PreviewBluetoothDeviceItemUnpaired() {
             BluetoothDeviceItem(
                 device = BluetoothDevice(
                     name = "Galaxy Watch",
-                    address = "11:22:33:44:55:66",
+                    bluetoothAddress = "11:22:33:44:55:66",
                     rssi = -85,
                     isPaired = false,
                     deviceClass = "Wearable",
@@ -645,7 +654,7 @@ fun PreviewDeviceList() {
                 devices = listOf(
                     BluetoothDevice(
                         name = "iPhone 13 Pro",
-                        address = "AA:BB:CC:DD:EE:FF",
+                        bluetoothAddress = "AA:BB:CC:DD:EE:FF",
                         rssi = -65,
                         isPaired = true,
                         deviceClass = "Phone",
@@ -653,7 +662,7 @@ fun PreviewDeviceList() {
                     ),
                     BluetoothDevice(
                         name = "Galaxy Watch",
-                        address = "11:22:33:44:55:66",
+                        bluetoothAddress = "11:22:33:44:55:66",
                         rssi = -85,
                         isPaired = false,
                         deviceClass = "Wearable",
@@ -687,7 +696,7 @@ fun PreviewUsersAroundContent() {
             devices = listOf(
                 BluetoothDevice(
                     name = "iPhone 13 Pro",
-                    address = "AA:BB:CC:DD:EE:FF",
+                    bluetoothAddress = "AA:BB:CC:DD:EE:FF",
                     rssi = -65,
                     isPaired = true,
                     deviceClass = "Phone",
@@ -697,7 +706,7 @@ fun PreviewUsersAroundContent() {
                 ),
                 BluetoothDevice(
                     name = "Galaxy Watch",
-                    address = "11:22:33:44:55:66",
+                    bluetoothAddress = "11:22:33:44:55:66",
                     rssi = -85,
                     isPaired = false,
                     deviceClass = "Wearable",

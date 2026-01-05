@@ -54,7 +54,7 @@ class UsersAroundViewModelExampleTest {
 
         val discoveredDevice = BluetoothDevice(
             name = "TalkToMe User",
-            address = "AA:BB:CC:DD:EE:FF",
+            bluetoothAddress = "AA:BB:CC:DD:EE:FF",
             rssi = -65,
             isPaired = false,
             major = 12345,

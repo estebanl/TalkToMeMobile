@@ -53,7 +53,7 @@ class IosBluetoothManager : BluetoothManager {
                     if (!discoveredDevices.containsKey(address)) {
                         val device = BluetoothDevice(
                             name = "TalkToMe User",
-                            address = address,
+                            bluetoothAddress = address,
                             rssi = clBeacon.rssi.toInt(),
                             isPaired = false,
                             username = null,

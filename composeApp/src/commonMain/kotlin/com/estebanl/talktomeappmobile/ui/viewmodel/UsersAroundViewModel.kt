@@ -118,7 +118,7 @@ class UsersAroundViewModel(
                     println("Discovered devices: $devices")
 
                     val mergedDevices = devices.map { device ->
-                        enrichedDevices[device.address] ?: device
+                        enrichedDevices[device.bluetoothAddress] ?: device
                     }
 
                     _uiState.value = _uiState.value.copy(
@@ -160,17 +160,17 @@ class UsersAroundViewModel(
                             isEnriched = true
                         )
 
-                        enrichedDevices[device.address] = enrichedDevice
+                        enrichedDevices[device.bluetoothAddress] = enrichedDevice
 
                         val updatedDevices = _uiState.value.devices.map {
-                            if (it.address == device.address) enrichedDevice else it
+                            if (it.bluetoothAddress == device.bluetoothAddress) enrichedDevice else it
                         }
 
                         _uiState.value = _uiState.value.copy(devices = updatedDevices)
 
                         logProximityEvent(beaconUser.userName, device.rssi ?: -100, beaconHash)
                     }.onFailure { error ->
-                        println("Failed to enrich device ${device.address}: ${error.message}")
+                        println("Failed to enrich device ${device.bluetoothAddress}: ${error.message}")
                     }
                 }
             }

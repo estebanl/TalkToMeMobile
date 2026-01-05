@@ -2,8 +2,9 @@ package com.estebanl.talktomeappmobile.data.model
 
 data class BluetoothDevice(
     val name: String?,
-    val address: String,
+    val bluetoothAddress: String,
     val rssi: Int?,
+    val bluetoothName: String? = null,
     val isPaired: Boolean = false,
     val deviceClass: String? = null,
     val bondState: String? = null,

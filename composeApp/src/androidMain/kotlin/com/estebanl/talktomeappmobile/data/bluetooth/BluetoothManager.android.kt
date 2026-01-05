@@ -165,18 +165,22 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
                 Log.d(TAG, "Did range beacons: ${beacons.size}")
                 beacons.forEach { beacon ->
                     Log.d(TAG, "Beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}, RSSI=${beacon.rssi}, Distance=${beacon.distance}m")
+                    Log.d(TAG, "Full Beacon: $beacon")
 
                     val device = AppBluetoothDevice(
                         name = "User ${beacon.id2}:${beacon.id3}",
-                        address = beacon.bluetoothAddress,
+                        bluetoothAddress = beacon.bluetoothAddress,
+                        bluetoothName = beacon.bluetoothName,
                         rssi = beacon.rssi,
                         major = beacon.id2.toInt(),
                         minor = beacon.id3.toInt(),
                         proximityUUID = beacon.id1.toString(),
-                        measuredPower = beacon.txPower
+                        measuredPower = beacon.txPower,
+                        distance = "${beacon.distance}"
                     )
+                    Log.d(TAG, "Device: $device")
 
-                    discoveredDevices[device.address] = device
+                    discoveredDevices[device.bluetoothAddress] = device
                 }
                 trySend(discoveredDevices.values.toList())
             }

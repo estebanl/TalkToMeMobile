@@ -43,6 +43,11 @@ import com.estebanl.talktomeappmobile.data.model.BluetoothDevice as AppBluetooth
  * - Minor = Street (unique part 2 of each user's ID)
  */
 class AndroidBluetoothManager(private val context: Context) : com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager {
+
+    companion object {
+        const val TAG = "BluetoothManager"
+    }
+
     private val bluetoothAdapter: BluetoothAdapter? by lazy {
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? SystemBluetoothManager
         manager?.adapter
@@ -61,7 +66,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         beaconManager.foregroundScanPeriod = 1100L
         beaconManager.foregroundBetweenScanPeriod = 0L
 
-        Log.d("BluetoothManager", "BeaconManager initialized - Parsers: ${beaconManager.beaconParsers.size}")
+        Log.d(TAG, "BeaconManager initialized - Parsers: ${beaconManager.beaconParsers.size}")
     }
 
     /**
@@ -71,11 +76,11 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     @SuppressLint("MissingPermission")
     override fun startAdvertising(username: String, userUuid: String) {
         if (!hasPermissions()) {
-            Log.e("BluetoothManager", "No permissions for advertising")
+            Log.e(TAG, "No permissions for advertising")
             return
         }
 
-        Log.d("BluetoothManager", "Starting iBeacon advertising for user: $username")
+        Log.d(TAG, "Starting iBeacon advertising for user: $username")
 
         val (major, minor) = BeaconDataEncoder.encodeUserUuid(userUuid)
 
@@ -94,12 +99,12 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
         beaconTransmitter?.startAdvertising(beacon, object : AdvertiseCallback() {
             override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
-                Log.d("BluetoothManager", "iBeacon advertising started successfully")
-                Log.d("BluetoothManager", "UUID: ${BluetoothManager.IBEACON_UUID}, Major: $major, Minor: $minor")
+                Log.d(TAG, "iBeacon advertising started successfully")
+                Log.d(TAG, "UUID: ${BluetoothManager.IBEACON_UUID}, Major: $major, Minor: $minor")
             }
 
             override fun onStartFailure(errorCode: Int) {
-                Log.e("BluetoothManager", "iBeacon advertising failed: $errorCode")
+                Log.e(TAG, "iBeacon advertising failed: $errorCode")
             }
         })
     }
@@ -109,7 +114,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
      */
     @SuppressLint("MissingPermission")
     override fun stopAdvertising() {
-        Log.d("BluetoothManager", "Stopping iBeacon advertising")
+        Log.d(TAG, "Stopping iBeacon advertising")
         beaconTransmitter?.stopAdvertising()
         beaconTransmitter = null
     }
@@ -122,14 +127,14 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     @SuppressLint("MissingPermission")
     override fun startScanning(): Flow<List<AppBluetoothDevice>> = callbackFlow {
         if (!hasPermissions()) {
-            Log.e("BluetoothManager", "No permissions for scanning")
+            Log.e(TAG, "No permissions for scanning")
             trySend(emptyList())
             close()
             return@callbackFlow
         }
 
         if (bluetoothAdapter?.isEnabled != true) {
-            Log.e("BluetoothManager", "Bluetooth is not enabled")
+            Log.e(TAG, "Bluetooth is not enabled")
             trySend(emptyList())
             close()
             return@callbackFlow
@@ -140,7 +145,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
                 locationManager?.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER) == true
 
         if (!isLocationEnabled) {
-            Log.e("BluetoothManager", "Location services are disabled. Beacons require location services.")
+            Log.e(TAG, "Location services are disabled. Beacons require location services.")
             trySend(emptyList())
             close()
             return@callbackFlow
@@ -149,17 +154,17 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         discoveredDevices.clear()
         trySend(emptyList())
 
-        Log.d("BluetoothManager", "Starting iBeacon scan - Bluetooth: ON, Location: ON, Permissions: OK")
-        Log.d("BluetoothManager", "Looking for beacons with UUID: ${BluetoothManager.IBEACON_UUID}")
+        Log.d(TAG, "Starting iBeacon scan - Bluetooth: ON, Location: ON, Permissions: OK")
+        Log.d(TAG, "Looking for beacons with UUID: ${BluetoothManager.IBEACON_UUID}")
 
         val region = Region("all-beacons-region", null, null, null)
 
         val rangeNotifier = RangeNotifier { beacons, _ ->
-            Log.d("BluetoothManager", "Range notifier called with ${beacons.size} beacons")
+            Log.d(TAG, "Range notifier called with ${beacons.size} beacons")
             if (beacons.isNotEmpty()) {
-                Log.d("BluetoothManager", "Did range beacons: ${beacons.size}")
+                Log.d(TAG, "Did range beacons: ${beacons.size}")
                 beacons.forEach { beacon ->
-                    Log.d("BluetoothManager", "Beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}, RSSI=${beacon.rssi}, Distance=${beacon.distance}m")
+                    Log.d(TAG, "Beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}, RSSI=${beacon.rssi}, Distance=${beacon.distance}m")
 
                     val device = AppBluetoothDevice(
                         name = "User ${beacon.id2}:${beacon.id3}",
@@ -179,10 +184,10 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
         beaconManager.addRangeNotifier(rangeNotifier)
         beaconManager.startRangingBeacons(region)
-        Log.d("BluetoothManager", "Beacon ranging started for region: ${region.uniqueId}")
+        Log.d(TAG, "Beacon ranging started for region: ${region.uniqueId}")
 
         awaitClose {
-            Log.d("BluetoothManager", "Stopping scan")
+            Log.d(TAG, "Stopping scan")
             beaconManager.stopRangingBeacons(region)
             beaconManager.removeRangeNotifier(rangeNotifier)
         }

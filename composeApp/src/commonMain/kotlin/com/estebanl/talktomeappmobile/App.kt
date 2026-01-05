@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -50,7 +51,7 @@ fun App() {
         val bottomNavItems = listOf(
             BottomNavItem(
                 route = PeopleRoute(),
-                label = "Find People",
+                label = "People",
                 icon = Icons.Default.Search,
                 routeClass = PeopleRoute::class
             ),
@@ -98,7 +99,7 @@ fun App() {
 
                             NavigationBarItem(
                                 icon = { Icon(item.icon, contentDescription = item.label) },
-                                label = { Text(item.label) },
+                                label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
                                 selected = selected,
                                 onClick = {
                                     navController.navigate(item.route) {

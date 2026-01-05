@@ -61,7 +61,8 @@ fun UsersAroundScreen(
             }
         },
         onRequestPermissions = { viewModel.requestPermissions() },
-        onDismissError = { viewModel.clearError() }
+        onDismissError = { viewModel.clearError() },
+        onRefreshBluetoothStatus = { viewModel.refreshPermissionStatus() }
     )
 }
 
@@ -76,6 +77,7 @@ fun UsersAroundContent(
     onScanToggle: () -> Unit,
     onRequestPermissions: () -> Unit,
     onDismissError: () -> Unit,
+    onRefreshBluetoothStatus: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -94,7 +96,9 @@ fun UsersAroundContent(
             HeaderSection(
                 isBluetoothEnabled = isBluetoothEnabled,
                 userName = userName,
-                userUuid = userUuid
+                userUuid = userUuid,
+                onRefreshBluetoothStatus = onRefreshBluetoothStatus,
+                onRequestPermissions = onRequestPermissions,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -137,37 +141,60 @@ fun HeaderSection(
     isBluetoothEnabled: Boolean,
     userName: String,
     userUuid: String,
+    onRefreshBluetoothStatus: () -> Unit = {},
+    onRequestPermissions: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column {
-            Text(
-                text = "Nearby Devices",
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "Nearby Devices",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 )
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            BluetoothStatusRow(isBluetoothEnabled = isBluetoothEnabled)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Username: $userName",
-                style = MaterialTheme.typography.bodySmall.copy(
-                    color = Color.White.copy(alpha = 0.7f)
+                Spacer(modifier = Modifier.height(4.dp))
+                BluetoothStatusRow(isBluetoothEnabled = isBluetoothEnabled)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Username: $userName",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
                 )
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Userid: $userUuid",
-                style = MaterialTheme.typography.bodySmall.copy(
-                    color = Color.White.copy(alpha = 0.7f)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Userid: $userUuid",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
                 )
-            )
+            }
+        }
+
+        if (!isBluetoothEnabled) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(
+                onClick = onRequestPermissions,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF6C63FF)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = "Refresh Status",
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Check Bluetooth Status")
+            }
         }
     }
 }

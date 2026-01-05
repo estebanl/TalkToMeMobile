@@ -58,6 +58,7 @@ class UsersAroundViewModel(
                 _uiState.value = _uiState.value.copy(
                     isBluetoothEnabled = isEnabled,
                 )
+                println("Bluetooth enabled: $isEnabled")
                 checkBluetoothStatus()
             }
         }
@@ -65,6 +66,15 @@ class UsersAroundViewModel(
 
 
     private fun checkBluetoothStatus() {
+        viewModelScope.launch {
+            if (!_uiState.value.isBluetoothEnabled){
+                bluetoothManager.isBluetoothEnabled().collect { isEnabled ->
+                    _uiState.value = _uiState.value.copy(
+                        isBluetoothEnabled = isEnabled,
+                    )
+                }
+            }
+        }
         val hasPermissions = bluetoothManager.requestBluetoothPermissions()
         _uiState.value = _uiState.value.copy(
             hasPermissions = hasPermissions,

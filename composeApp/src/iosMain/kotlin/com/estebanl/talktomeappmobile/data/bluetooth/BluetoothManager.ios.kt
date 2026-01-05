@@ -52,7 +52,7 @@ class IosBluetoothManager : BluetoothManager {
 
                     if (!discoveredDevices.containsKey(address)) {
                         val device = BluetoothDevice(
-                            name = "TalkToMe User",
+                            name = clBeacon.proximity.name,
                             bluetoothAddress = address,
                             rssi = clBeacon.rssi.toInt(),
                             isPaired = false,
@@ -61,7 +61,8 @@ class IosBluetoothManager : BluetoothManager {
                             major = major,
                             minor = minor,
                             proximityUUID = clBeacon.proximityUUID.UUIDString,
-                            measuredPower = null
+                            measuredPower = null,
+                            bluetoothName = clBeacon.description
                         )
                         discoveredDevices[address] = device
                         trySend(discoveredDevices.values.toList())
@@ -93,13 +94,22 @@ class IosBluetoothManager : BluetoothManager {
         }
     }
 
+    var bluetoothStatusManage:CBPeripheralManager? = null
+
     override fun isBluetoothEnabled(): Flow<Boolean> = callbackFlow {
-        val delegate = object : NSObject(), CBPeripheralManagerDelegateProtocol {
-            override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
-                trySend(peripheral.state == CBManagerStatePoweredOn)
+
+        if (bluetoothStatusManage != null){
+            trySend(bluetoothStatusManage!!.state == CBManagerStatePoweredOn)
+        } else {
+            val delegate = object : NSObject(), CBPeripheralManagerDelegateProtocol {
+                override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
+                    val isBluetoothPoweredOn = peripheral.state == CBManagerStatePoweredOn
+                    println("Bluetooth state changed: ${peripheral.state} $isBluetoothPoweredOn")
+                    trySend(isBluetoothPoweredOn)
+                }
             }
+            bluetoothStatusManage = CBPeripheralManager(delegate, null)
         }
-        CBPeripheralManager(delegate, null)
         awaitClose {/* Keep the manager and delegate alive until flow is closed */ }
     }
 
@@ -110,7 +120,14 @@ class IosBluetoothManager : BluetoothManager {
     }
 
     override fun openBluetoothPermissionsSettings() {
-        platform.UIKit.UIApplication.sharedApplication.openURL(NSURL.URLWithString("app-settings:")!!)
+        val settingsUrl = NSURL.URLWithString("app-settings:")
+        settingsUrl?.let { url ->
+            platform.UIKit.UIApplication.sharedApplication.openURL(
+                url = url,
+                options = emptyMap<Any?, Any?>(),
+                completionHandler = null
+            )
+        }
     }
 
     override fun startAdvertising(username: String, userUuid: String) {

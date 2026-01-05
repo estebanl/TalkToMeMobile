@@ -75,7 +75,7 @@ object NavItems {
 }
 
 @Composable
-fun App() {
+fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
     MaterialTheme {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
@@ -133,6 +133,7 @@ fun App() {
                 composable<LoginRoute> {
                     LoginScreen(
                         onLoginSuccess = {
+                            onRequestBluetoothPermissions.invoke()
                             navController.navigate(PeopleRoute()) {
                                 popUpTo(LoginRoute()) { inclusive = true }
                             }

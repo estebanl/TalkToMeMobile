@@ -30,13 +30,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        requestBluetoothPermissions()
-
         setContent {
             KoinApplication(application = {
                 modules(appModule(), androidModule(applicationContext))
             }) {
-                App()
+                App(onRequestBluetoothPermissions = { requestBluetoothPermissions() })
             }
         }
     }

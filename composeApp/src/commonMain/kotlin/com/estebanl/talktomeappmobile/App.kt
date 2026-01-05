@@ -1,4 +1,3 @@
-
 package com.estebanl.talktomeappmobile
 
 import androidx.compose.foundation.layout.padding
@@ -20,6 +19,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
+import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
@@ -39,52 +39,61 @@ data class BottomNavItem<T : Any>(
     val routeClass: KClass<T>
 )
 
+object NavItems {
+    val bottomNavItems = listOf(
+        BottomNavItem(
+            route = PeopleRoute(),
+            label = "People",
+            icon = Icons.Default.Search,
+            routeClass = PeopleRoute::class
+        ),
+        BottomNavItem(
+            route = ChatRoute(),
+            label = "Chat",
+            icon = Icons.AutoMirrored.Filled.Chat,
+            routeClass = ChatRoute::class
+        ),
+        BottomNavItem(
+            route = ProfileRoute(),
+            label = "Profile",
+            icon = Icons.Default.Person,
+            routeClass = ProfileRoute::class
+        ),
+        BottomNavItem(
+            route = RankingRoute(),
+            label = "Ranking",
+            icon = Icons.Default.Star,
+            routeClass = RankingRoute::class
+        ),
+        BottomNavItem(
+            route = WalkingRoute(),
+            label = "Walking",
+            icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+            routeClass = WalkingRoute::class
+        )
+    )
+}
+
 @Composable
 fun App() {
     MaterialTheme {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
-        val isLoggedIn by preferencesManager.isLoggedIn.collectAsState(initial = false)
+        val isLoggedIn by preferencesManager.isLoggedIn.collectAsState(initial = null)
 
-        val startDestination = if (isLoggedIn) PeopleRoute() else LoginRoute()
+        if (isLoggedIn == null) {
+            LoadingScreen()
+            return@MaterialTheme
+        }
 
-        val bottomNavItems = listOf(
-            BottomNavItem(
-                route = PeopleRoute(),
-                label = "People",
-                icon = Icons.Default.Search,
-                routeClass = PeopleRoute::class
-            ),
-            BottomNavItem(
-                route = ChatRoute(),
-                label = "Chat",
-                icon = Icons.AutoMirrored.Filled.Chat,
-                routeClass = ChatRoute::class
-            ),
-            BottomNavItem(
-                route = ProfileRoute(),
-                label = "Profile",
-                icon = Icons.Default.Person,
-                routeClass = ProfileRoute::class
-            ),
-            BottomNavItem(
-                route = RankingRoute(),
-                label = "Ranking",
-                icon = Icons.Default.Star,
-                routeClass = RankingRoute::class
-            ),
-            BottomNavItem(
-                route = WalkingRoute(),
-                label = "Walking",
-                icon = Icons.AutoMirrored.Filled.DirectionsWalk,
-                routeClass = WalkingRoute::class
-            )
-        )
+        val startDestination = if (isLoggedIn == true) PeopleRoute() else LoginRoute()
+
+        val bottomNavItems = NavItems.bottomNavItems
 
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry?.destination
 
-        val showBottomBar = isLoggedIn && currentDestination?.hierarchy?.any { destination ->
+        val showBottomBar = isLoggedIn == true && currentDestination?.hierarchy?.any { destination ->
             bottomNavItems.any { item -> destination.hasRoute(item.routeClass) }
         } == true
 

@@ -9,9 +9,9 @@ plugins {
 }
 
 kotlin {
-
     compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
 
+    @Suppress("DEPRECATION")
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
@@ -117,9 +117,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-}
 
-dependencies {
-    debugImplementation(compose.uiTooling)
-    debugImplementation(libs.compose.ui.test.manifest)
+    dependencies {
+        debugImplementation(compose.uiTooling)
+        debugImplementation(libs.compose.ui.test.manifest)
+    }
 }

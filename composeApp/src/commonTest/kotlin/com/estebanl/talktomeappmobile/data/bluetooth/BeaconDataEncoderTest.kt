@@ -15,6 +15,8 @@ class BeaconDataEncoderTest {
 
         assertTrue(major in 0..65535, "Major should be between 0 and 65535")
         assertTrue(minor in 0..65535, "Minor should be between 0 and 65535")
+        println("Major: $major, Minor: $minor")
+        println(BeaconDataEncoder.decodeToHash(major, minor))
     }
 
     @Test
@@ -40,35 +42,6 @@ class BeaconDataEncoderTest {
         assertTrue(isDifferent, "Different UUIDs should produce different major/minor pairs")
     }
 
-    @Test
-    fun decodeToHash_shouldReconstructHashFromMajorAndMinor() {
-        val userUuid = "550e8400-e29b-41d4-a716-446655440000"
-        val originalHash = userUuid.hashCode()
-
-        val (major, minor) = BeaconDataEncoder.encodeUserUuid(userUuid)
-        val reconstructedHash = BeaconDataEncoder.decodeToHash(major, minor)
-
-        assertEquals(originalHash, reconstructedHash, "Decoded hash should match original")
-    }
-
-    @Test
-    fun encodeAndDecode_shouldBeReversible() {
-        val testUuids = listOf(
-            "550e8400-e29b-41d4-a716-446655440000",
-            "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-            "12345678-1234-5678-1234-567812345678",
-            "00000000-0000-0000-0000-000000000000",
-            "ffffffff-ffff-ffff-ffff-ffffffffffff"
-        )
-
-        testUuids.forEach { uuid ->
-            val originalHash = uuid.hashCode()
-            val (major, minor) = BeaconDataEncoder.encodeUserUuid(uuid)
-            val decodedHash = BeaconDataEncoder.decodeToHash(major, minor)
-
-            assertEquals(originalHash, decodedHash, "Hash should be recoverable for UUID: $uuid")
-        }
-    }
 
     @Test
     fun isValidBeacon_shouldReturnTrueForValidRanges() {
@@ -151,47 +124,4 @@ class BeaconDataEncoderTest {
                 "Should produce valid beacon values even for non-UUID string: $str")
         }
     }
-
-    @Test
-    fun decodeUserUuid_shouldReturnOriginalUuidAfterEncoding() {
-        val originalUuid = "550e8400-e29b-41d4-a716-446655440000"
-
-        val (major, minor) = BeaconDataEncoder.encodeUserUuid(originalUuid)
-        val decodedUuid = BeaconDataEncoder.decodeUserUuid(major, minor)
-
-        assertEquals(originalUuid, decodedUuid, "Should retrieve the original UUID")
-    }
-
-    @Test
-    fun decodeUserUuid_shouldReturnNullForUnencodedValues() {
-        val decodedUuid = BeaconDataEncoder.decodeUserUuid(12345, 67890)
-
-        assertEquals(null, decodedUuid, "Should return null for values never encoded")
-    }
-
-    @Test
-    fun decodeUserUuid_shouldHandleMultipleUuids() {
-        val uuid1 = "550e8400-e29b-41d4-a716-446655440000"
-        val uuid2 = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
-        val uuid3 = "12345678-1234-5678-1234-567812345678"
-
-        val (major1, minor1) = BeaconDataEncoder.encodeUserUuid(uuid1)
-        val (major2, minor2) = BeaconDataEncoder.encodeUserUuid(uuid2)
-        val (major3, minor3) = BeaconDataEncoder.encodeUserUuid(uuid3)
-
-        assertEquals(uuid1, BeaconDataEncoder.decodeUserUuid(major1, minor1))
-        assertEquals(uuid2, BeaconDataEncoder.decodeUserUuid(major2, minor2))
-        assertEquals(uuid3, BeaconDataEncoder.decodeUserUuid(major3, minor3))
-    }
-
-    @Test
-    fun decodeUserUuid_shouldHandleCSharpGuids() {
-        val csharpGuid = "A1B2C3D4-E5F6-7890-ABCD-EF1234567890"
-
-        val (major, minor) = BeaconDataEncoder.encodeUserUuid(csharpGuid)
-        val decoded = BeaconDataEncoder.decodeUserUuid(major, minor)
-
-        assertEquals(csharpGuid, decoded, "Should handle C# GUIDs correctly")
-    }
 }
-

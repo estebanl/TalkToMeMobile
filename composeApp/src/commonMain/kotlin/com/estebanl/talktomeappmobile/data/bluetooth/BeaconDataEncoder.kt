@@ -1,10 +1,11 @@
 package com.estebanl.talktomeappmobile.data.bluetooth
+import okio.ByteString.Companion.encodeUtf8
 
 /**
  * Converts user UUIDs/GUIDs into beacon-compatible Major and Minor values.
  *
  * Since beacons use Major (16 bits) and Minor (16 bits) to identify devices,
- * and a full GUID is 128 bits, this encoder uses a hash function to compress
+ * and a full GUID is 128 bits, this encoder uses a SHA256 hash function to compress
  * the GUID into 32 bits total.
  *
  * ## Two Ways to Identify Users:
@@ -25,12 +26,10 @@ package com.estebanl.talktomeappmobile.data.bluetooth
  */
 object BeaconDataEncoder {
 
-    private val uuidCache = mutableMapOf<Int, String>()
-
     /**
      * Converts a user UUID/GUID string into Major and Minor values.
      *
-     * The hash of the UUID is split into:
+     * The SHA256 hash of the UUID is truncated to 32 bits and split into:
      * - Major: Upper 16 bits of the hash (0-65535)
      * - Minor: Lower 16 bits of the hash (0-65535)
      *
@@ -39,27 +38,17 @@ object BeaconDataEncoder {
      * Example: User GUID from C# API → Major: 12345, Minor: 67890
      */
     fun encodeUserUuid(userUuid: String): Pair<Int, Int> {
-        val hash = userUuid.hashCode()
-        val major = (hash shr 16) and 0xFFFF
-        val minor = hash and 0xFFFF
 
-        uuidCache[hash] = userUuid
-
-        return Pair(major, minor)
-    }
-
-    /**
-     * Retrieves the original UUID/GUID from Major and Minor values.
-     *
-     * This looks up the UUID in the cache using the reconstructed hash.
-     * Returns null if the UUID was never encoded in this session.
-     *
-     * Note: The cache is in-memory only. If the app restarts, previously
-     * encoded UUIDs will not be retrievable unless re-encoded.
-     */
-    fun decodeUserUuid(major: Int, minor: Int): String? {
-        val hash = decodeToHash(major, minor)
-        return uuidCache[hash]
+        val hash = userUuid.encodeUtf8().sha256()
+        val b = hash.toByteArray()
+        // compose big-endian 32-bit unsigned value
+        val value = ((b[0].toInt() and 0xFF) shl 24) or
+                ((b[1].toInt() and 0xFF) shl 16) or
+                ((b[2].toInt() and 0xFF) shl 8)  or
+                (b[3].toInt() and 0xFF)
+        val major = (value ushr 16) and 0xFFFF
+        val minor = value and 0xFFFF
+        return major to minor
     }
 
     /**
@@ -86,4 +75,3 @@ object BeaconDataEncoder {
         return major in 0..65535 && minor in 0..65535
     }
 }
-

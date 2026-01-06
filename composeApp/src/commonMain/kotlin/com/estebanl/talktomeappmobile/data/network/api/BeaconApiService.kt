@@ -12,11 +12,9 @@ class BeaconApiService(private val client: HttpClient) {
     suspend fun getUserByBeaconHash(
         beaconHash: Int,
         rssi: Int,
-        discoveringUserName: String,
-        token: String
+        discoveringUserName: String
     ): CustomResponse<BeaconUserResponse> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.BEACON_GET_USER_BY_HASH}") {
-            header("Authorization", "Bearer $token")
             contentType(ContentType.Application.Json)
             setBody(BeaconDiscoveryRequest(
                 beaconHash = beaconHash,
@@ -28,11 +26,9 @@ class BeaconApiService(private val client: HttpClient) {
 
     suspend fun getNearbyUsers(
         userName: String,
-        beaconHashes: List<Int>,
-        token: String
+        beaconHashes: List<Int>
     ): CustomResponse<NearbyUsersResponse> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.BEACON_GET_NEARBY_USERS}") {
-            header("Authorization", "Bearer $token")
             contentType(ContentType.Application.Json)
             setBody(NearbyUsersRequest(
                 userName = userName,
@@ -46,11 +42,9 @@ class BeaconApiService(private val client: HttpClient) {
         discoveredUserName: String,
         rssi: Int,
         beaconHash: Int,
-        timestamp: String,
-        token: String
+        timestamp: String
     ): CustomResponse<ProximityEventResponse> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.BEACON_LOG_PROXIMITY_EVENT}") {
-            header("Authorization", "Bearer $token")
             contentType(ContentType.Application.Json)
             setBody(ProximityEventRequest(
                 discoveringUserName = discoveringUserName,

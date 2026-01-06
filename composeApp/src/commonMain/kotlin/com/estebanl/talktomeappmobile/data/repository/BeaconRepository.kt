@@ -18,18 +18,16 @@ class BeaconRepository(
 
     override suspend fun getUserByBeaconHash(beaconHash: Int, rssi: Int): Result<BeaconUserResponse> {
         return try {
-            val token = preferencesManager.authToken.firstOrNull() ?: ""
             val userName = preferencesManager.userName.firstOrNull() ?: ""
 
-            if (token.isEmpty() || userName.isEmpty()) {
+            if (userName.isEmpty()) {
                 return Result.failure(Exception("User not authenticated"))
             }
 
             val response = beaconApiService.getUserByBeaconHash(
                 beaconHash = beaconHash,
                 rssi = rssi,
-                discoveringUserName = userName,
-                token = token
+                discoveringUserName = userName
             )
 
             if (response.isSuccess && response.data != null) {
@@ -45,17 +43,15 @@ class BeaconRepository(
 
     override suspend fun getNearbyUsers(beaconHashes: List<Int>): Result<List<BeaconUserResponse>> {
         return try {
-            val token = preferencesManager.authToken.firstOrNull() ?: ""
             val userName = preferencesManager.userName.firstOrNull() ?: ""
 
-            if (token.isEmpty() || userName.isEmpty()) {
+            if (userName.isEmpty()) {
                 return Result.failure(Exception("User not authenticated"))
             }
 
             val response = beaconApiService.getNearbyUsers(
                 userName = userName,
-                beaconHashes = beaconHashes,
-                token = token
+                beaconHashes = beaconHashes
             )
 
             if (response.isSuccess && response.data != null) {
@@ -75,10 +71,9 @@ class BeaconRepository(
         beaconHash: Int
     ): Result<Boolean> {
         return try {
-            val token = preferencesManager.authToken.firstOrNull() ?: ""
             val discoveringUserName = preferencesManager.userName.firstOrNull() ?: ""
 
-            if (token.isEmpty() || discoveringUserName.isEmpty()) {
+            if (discoveringUserName.isEmpty()) {
                 return Result.failure(Exception("User not authenticated"))
             }
 
@@ -89,8 +84,7 @@ class BeaconRepository(
                 discoveredUserName = discoveredUserName,
                 rssi = rssi,
                 beaconHash = beaconHash,
-                timestamp = timestamp,
-                token = token
+                timestamp = timestamp
             )
 
             if (response.isSuccess && response.data != null) {

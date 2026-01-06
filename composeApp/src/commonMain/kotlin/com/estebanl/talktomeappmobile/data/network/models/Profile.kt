@@ -19,7 +19,8 @@ data class ProfileResponse(
     val photos: List<Photo>? = null,
     val photosCounter: Int = 0,
     val description: String? = null,
-    val userUserName: String? = null
+    val userName: String? = null,
+    val hashId: Long? = null,
 )
 
 @Serializable

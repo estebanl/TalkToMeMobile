@@ -46,7 +46,12 @@ data class AuthenticationResponseModel(
     val userName: String? = null,
     val refreshToken: String? = null,
     val emailUser: String? = null,
-    val genderId: String? = null
+    val genderId: String? = null,
+    val fcmToken: String? = null,
+    val name: String? = null,
+    val surName: String? = null,
+    val hashId: Long? = null,
+    val userid: String? = null
 )
 
 @Serializable

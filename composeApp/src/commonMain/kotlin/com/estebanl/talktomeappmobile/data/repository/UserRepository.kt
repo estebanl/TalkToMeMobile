@@ -5,8 +5,6 @@ import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
 import com.estebanl.talktomeappmobile.data.network.models.LoginRequest
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
-import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel.Companion.generateRandomFcmToken
-import kotlinx.coroutines.flow.firstOrNull
 
 class UserRepository(
     private val userApiService: UserApiService,
@@ -63,23 +61,21 @@ class UserRepository(
             )
             val response = userApiService.login(loginRequest)
 
-            if (response.isSuccess && response.data != null) {
+            if (response.isSuccess && response.data != null && response.data.token != null) {
                 val authData = response.data
                 preferencesManager.saveUserSession(
-                    authToken = authData.token ?: "",
-                    userId = authData.userName ?: email,
+                    userId = authData.userid ?: email,
                     email = authData.emailUser ?: email,
                     userName = authData.userName ?: email,
+                    authToken = authData.token,
                     refreshToken = authData.refreshToken,
-                    tokenExpiration = authData.expiration
+                    tokenExpiration = authData.expiration,
+                    genderId = authData.genderId,
+                    name = authData.name,
+                    surName = authData.surName,
+                    hashId = authData.hashId,
+                    fcmToken = authData.fcmToken
                 )
-
-                val currentFcmToken = preferencesManager.fcmToken.firstOrNull()
-                if (currentFcmToken.isNullOrBlank()) {
-                    val newFcmToken = generateRandomFcmToken()
-                    preferencesManager.saveFcmToken(newFcmToken)
-                }
-
                 Result.success(authData)
             } else {
                 println(response)

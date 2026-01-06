@@ -12,12 +12,7 @@ class ProfileRepository(
 
     suspend fun getProfileByUsername(username: String): Result<ProfileResponse> {
         return try {
-            val token = preferencesManager.authToken.firstOrNull()
-            if (token.isNullOrBlank()) {
-                return Result.failure(Exception("Authentication token not found"))
-            }
-
-            val response = profileApiService.getProfileByUsername(username, token)
+            val response = profileApiService.getProfileByUsername(username)
 
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)

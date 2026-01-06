@@ -19,6 +19,10 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
         private val USER_NAME = stringPreferencesKey("user_name")
         private val IS_LOGGED_IN = booleanPreferencesKey("is_logged_in")
         private val FCM_TOKEN = stringPreferencesKey("fcm_token")
+        private val GENDER_ID = stringPreferencesKey("gender_id")
+        private val NAME = stringPreferencesKey("name")
+        private val SURNAME = stringPreferencesKey("surname")
+        private val HASH_ID = stringPreferencesKey("hash_id")
     }
 
     open val authToken: Flow<String?> = dataStore.data.map { preferences ->
@@ -51,6 +55,22 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
 
     open val fcmToken: Flow<String?> = dataStore.data.map { preferences ->
         preferences[FCM_TOKEN]
+    }
+
+    val genderId: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[GENDER_ID]
+    }
+
+    val name: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[NAME]
+    }
+
+    val surName: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[SURNAME]
+    }
+
+    val hashId: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[HASH_ID]
     }
 
     suspend fun saveAuthToken(token: String) {
@@ -107,7 +127,12 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
         email: String,
         userName: String,
         refreshToken: String? = null,
-        tokenExpiration: String? = null
+        tokenExpiration: String? = null,
+        genderId: String? = null,
+        name: String? = null,
+        surName: String? = null,
+        hashId: Long? = null,
+        fcmToken: String? = null
     ) {
         dataStore.edit { preferences ->
             preferences[AUTH_TOKEN] = authToken
@@ -117,6 +142,11 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
             preferences[IS_LOGGED_IN] = true
             refreshToken?.let { preferences[REFRESH_TOKEN] = it }
             tokenExpiration?.let { preferences[TOKEN_EXPIRATION] = it }
+            genderId?.let { preferences[GENDER_ID] = it }
+            name?.let { preferences[NAME] = it }
+            surName?.let { preferences[SURNAME] = it }
+            hashId?.let { preferences[HASH_ID] = it.toString() }
+            fcmToken?.let { preferences[FCM_TOKEN] = it }
         }
     }
 
@@ -128,6 +158,10 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
             preferences.remove(USER_ID)
             preferences.remove(USER_EMAIL)
             preferences.remove(USER_NAME)
+            preferences.remove(GENDER_ID)
+            preferences.remove(NAME)
+            preferences.remove(SURNAME)
+            preferences.remove(HASH_ID)
             preferences[IS_LOGGED_IN] = false
         }
     }

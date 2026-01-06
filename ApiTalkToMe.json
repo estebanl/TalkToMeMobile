@@ -1205,6 +1205,26 @@
           "genderId": {
             "type": "string",
             "nullable": true
+          },
+          "fcmToken": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "surName": {
+            "type": "string",
+            "nullable": true
+          },
+          "hashId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userid": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false

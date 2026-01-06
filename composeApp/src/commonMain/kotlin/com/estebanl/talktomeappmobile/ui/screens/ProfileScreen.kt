@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -53,6 +54,9 @@ fun ProfileScreen(
                         text = uiState.error ?: "Unknown error",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    Button(onClick = { viewModel.loadProfile() }) {
+                        Text("Retry")
+                    }
                 }
             }
 
@@ -67,7 +71,7 @@ fun ProfileScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     Text(
-                        text = profile.userUserName ?: "Unknown User",
+                        text = profile.userName ?: "Unknown User",
                         style = MaterialTheme.typography.headlineLarge
                     )
 

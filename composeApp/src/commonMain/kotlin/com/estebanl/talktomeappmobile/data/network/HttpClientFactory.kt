@@ -23,5 +23,25 @@ object HttpClientFactory {
             }
         }
     }
-}
 
+    fun createWithAuth(tokenManager: TokenManager): HttpClient {
+        return HttpClient {
+            install(ContentNegotiation) {
+                json(Json {
+                    prettyPrint = true
+                    isLenient = true
+                    ignoreUnknownKeys = true
+                })
+            }
+
+            install(Logging) {
+                logger = Logger.DEFAULT
+                level = LogLevel.ALL
+            }
+
+            install(AuthInterceptorPlugin) {
+                this.tokenManager = tokenManager
+            }
+        }
+    }
+}

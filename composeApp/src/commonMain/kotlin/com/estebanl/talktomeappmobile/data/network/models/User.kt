@@ -35,6 +35,11 @@ data class LoginRequest(
 )
 
 @Serializable
+data class RefreshTokenRequest(
+    val refreshToken: String?
+)
+
+@Serializable
 data class AuthenticationResponseModel(
     val token: String? = null,
     val expiration: String? = null,

@@ -3,8 +3,8 @@ package com.estebanl.talktomeappmobile.di
 import com.estebanl.talktomeappmobile.Greeting
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
+import com.estebanl.talktomeappmobile.data.network.TokenManager
 import com.estebanl.talktomeappmobile.data.network.api.*
-import com.estebanl.talktomeappmobile.data.repository.BeaconRepository
 import com.estebanl.talktomeappmobile.data.repository.BeaconRepositoryInterface
 import com.estebanl.talktomeappmobile.data.repository.MockBeaconRepository
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
@@ -21,16 +21,20 @@ import org.koin.dsl.module
 fun appModule() = module {
     singleOf(::Greeting)
 
-    single { HttpClientFactory.create() }
+    single(qualifier = org.koin.core.qualifier.named("authClient")) { HttpClientFactory.create() }
+    single(qualifier = org.koin.core.qualifier.named("apiClient")) {
+        HttpClientFactory.createWithAuth(get())
+    }
 
-    single { UserApiService(get()) }
-    single { ProfileApiService(get()) }
-    single { FirebaseApiService(get()) }
-    single { GenderApiService(get()) }
-    single { WalkingViewApiService(get()) }
-    single { BeaconApiService(get()) }
+    single { UserApiService(get(qualifier = org.koin.core.qualifier.named("authClient"))) }
+    single { ProfileApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
+    single { FirebaseApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
+    single { GenderApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
+    single { WalkingViewApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
+    single { BeaconApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
 
     single { UserPreferencesManager(get()) }
+    single { TokenManager(get(), get()) }
     single { UserRepository(get(), get()) }
     single { ProfileRepository(get(), get()) }
     //single { BeaconRepository(get(), get()) }

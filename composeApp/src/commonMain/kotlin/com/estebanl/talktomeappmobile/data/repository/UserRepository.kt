@@ -69,7 +69,9 @@ class UserRepository(
                     authToken = authData.token ?: "",
                     userId = authData.userName ?: email,
                     email = authData.emailUser ?: email,
-                    userName = authData.userName ?: email
+                    userName = authData.userName ?: email,
+                    refreshToken = authData.refreshToken,
+                    tokenExpiration = authData.expiration
                 )
 
                 val currentFcmToken = preferencesManager.fcmToken.firstOrNull()
@@ -81,32 +83,12 @@ class UserRepository(
                 Result.success(authData)
             } else {
                 println(response)
-                return fakeUserSession()
-                //Result.failure(Exception(response.message ?: "Login failed"))
+                Result.failure(Exception(response.message ?: "Login failed"))
             }
         } catch (e: Exception) {
             println(e)
-            return fakeUserSession()
-            //Result.failure(e)
+            Result.failure(e)
         }
-    }
-
-    suspend fun fakeUserSession(): Result<AuthenticationResponseModel> {
-        val newFcmToken = generateRandomFcmToken()
-        val authData = AuthenticationResponseModel(
-            token = newFcmToken,
-            userName = "tidbits.bout-9k@icloud.com",
-            emailUser = "tidbits.bout-9k@icloud.com",
-            refreshToken = "fake"
-        )
-        preferencesManager.saveUserSession(
-            authToken = authData.token ?: "",
-            userId = authData.userName ?: "",
-            email = authData.emailUser ?:"",
-            userName = authData.userName ?: ""
-        )
-        preferencesManager.saveFcmToken(newFcmToken)
-        return Result.success(authData)
     }
 
     suspend fun verifyEmail(email: String, code: String): Result<String> {

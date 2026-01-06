@@ -488,6 +488,45 @@
         }
       }
     },
+    "/api/profile/getProfilesByHashIds": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetProfilesByHashIdsModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponseListCustomResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseCustomResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/profile/addPhotoToProfile": {
       "post": {
         "tags": [
@@ -704,6 +743,45 @@
           },
           "204": {
             "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectCustomResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user/refresh-token": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthenticationResponseModelCustomResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
@@ -1347,6 +1425,26 @@
         },
         "additionalProperties": false
       },
+      "GetProfilesByHashIdsModel": {
+        "required": [
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "userGenderId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "GetProfilesByUserNamesModel": {
         "type": "object",
         "properties": {
@@ -1655,9 +1753,13 @@
             "type": "string",
             "nullable": true
           },
-          "userUserName": {
+          "userName": {
             "type": "string",
             "nullable": true
+          },
+          "hashId": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "additionalProperties": false
@@ -1746,6 +1848,16 @@
           },
           "data": {
             "$ref": "#/components/schemas/RankingAllUserDTO"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1930,6 +2042,15 @@
             "type": "string",
             "nullable": true,
             "readOnly": true
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "userIdHash": {
+            "type": "integer",
+            "format": "int64"
           },
           "email": {
             "maxLength": 150,

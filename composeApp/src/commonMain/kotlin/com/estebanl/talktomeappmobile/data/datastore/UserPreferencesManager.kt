@@ -12,6 +12,8 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
 
     companion object {
         private val AUTH_TOKEN = stringPreferencesKey("auth_token")
+        private val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        private val TOKEN_EXPIRATION = stringPreferencesKey("token_expiration")
         private val USER_ID = stringPreferencesKey("user_id")
         private val USER_EMAIL = stringPreferencesKey("user_email")
         private val USER_NAME = stringPreferencesKey("user_name")
@@ -21,6 +23,14 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
 
     open val authToken: Flow<String?> = dataStore.data.map { preferences ->
         preferences[AUTH_TOKEN]
+    }
+
+    open val refreshToken: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[REFRESH_TOKEN]
+    }
+
+    open val tokenExpiration: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[TOKEN_EXPIRATION]
     }
 
     val userId: Flow<String?> = dataStore.data.map { preferences ->
@@ -46,6 +56,18 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
     suspend fun saveAuthToken(token: String) {
         dataStore.edit { preferences ->
             preferences[AUTH_TOKEN] = token
+        }
+    }
+
+    suspend fun saveRefreshToken(token: String) {
+        dataStore.edit { preferences ->
+            preferences[REFRESH_TOKEN] = token
+        }
+    }
+
+    suspend fun saveTokenExpiration(expiration: String) {
+        dataStore.edit { preferences ->
+            preferences[TOKEN_EXPIRATION] = expiration
         }
     }
 
@@ -83,7 +105,9 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
         authToken: String,
         userId: String,
         email: String,
-        userName: String
+        userName: String,
+        refreshToken: String? = null,
+        tokenExpiration: String? = null
     ) {
         dataStore.edit { preferences ->
             preferences[AUTH_TOKEN] = authToken
@@ -91,12 +115,16 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
             preferences[USER_EMAIL] = email
             preferences[USER_NAME] = userName
             preferences[IS_LOGGED_IN] = true
+            refreshToken?.let { preferences[REFRESH_TOKEN] = it }
+            tokenExpiration?.let { preferences[TOKEN_EXPIRATION] = it }
         }
     }
 
     suspend fun clearUserSession() {
         dataStore.edit { preferences ->
             preferences.remove(AUTH_TOKEN)
+            preferences.remove(REFRESH_TOKEN)
+            preferences.remove(TOKEN_EXPIRATION)
             preferences.remove(USER_ID)
             preferences.remove(USER_EMAIL)
             preferences.remove(USER_NAME)

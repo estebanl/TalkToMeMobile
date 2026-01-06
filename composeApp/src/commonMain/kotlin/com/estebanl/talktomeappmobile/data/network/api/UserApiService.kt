@@ -23,6 +23,13 @@ class UserApiService(private val client: HttpClient) {
         }.body()
     }
 
+    suspend fun refreshToken(request: RefreshTokenRequest): CustomResponse<AuthenticationResponseModel> {
+        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_REFRESH_TOKEN}") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
     suspend fun verifyEmail(email: String, code: String): CustomResponse<String> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_VERIFY_EMAIL}") {
             parameter("email", email)

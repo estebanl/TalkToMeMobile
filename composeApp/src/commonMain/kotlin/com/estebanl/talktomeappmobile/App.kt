@@ -169,7 +169,13 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                     ChatScreen()
                 }
                 composable<ProfileRoute> {
-                    ProfileScreen()
+                    ProfileScreen(
+                        onLogout = {
+                            navController.navigate(LoginRoute()) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    )
                 }
                 composable<RankingRoute> {
                     RankingScreen()

@@ -27,7 +27,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ProfileScreen(
-    viewModel: ProfileViewModel = koinViewModel()
+    viewModel: ProfileViewModel = koinViewModel(),
+    onLogout: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -150,6 +151,16 @@ fun ProfileScreen(
                                 }
                             }
                         }
+                    }
+
+                    Button(
+                        onClick = {
+                            viewModel.logout()
+                            onLogout()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Logout")
                     }
                 }
             }

@@ -2,6 +2,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +17,8 @@ data class ProfileUiState(
 )
 
 class ProfileViewModel(
-    private val profileRepository: ProfileRepository
+    private val profileRepository: ProfileRepository,
+    private val preferencesManager: UserPreferencesManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -51,6 +53,16 @@ class ProfileViewModel(
 
     fun clearError() {
         _uiState.value = _uiState.value.copy(error = null)
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            try {
+                preferencesManager.clearUserSession()
+            } catch (e: Exception) {
+                println("Error during logout: ${e.message}")
+            }
+        }
     }
 }
 

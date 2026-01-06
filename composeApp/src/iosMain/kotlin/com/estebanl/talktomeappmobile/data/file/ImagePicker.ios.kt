@@ -1,40 +1,24 @@
+@file:OptIn(kotlinx.cinterop.BetaInteropApi::class)
+
 package com.estebanl.talktomeappmobile.data.file
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.refTo
 import kotlinx.coroutines.suspendCancellableCoroutine
-import platform.Foundation.NSData
-import platform.Photos.*
+import platform.Foundation.*
+import platform.PhotosUI.*
 import platform.UIKit.UIApplication
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageJPEGRepresentation
-import platform.UIKit.UIImagePickerController
-import platform.UIKit.UIImagePickerControllerDelegateProtocol
-import platform.UIKit.UIImagePickerControllerSourceType
-import platform.UIKit.UINavigationControllerDelegateProtocol
 import platform.UIKit.UIViewController
 import platform.darwin.NSObject
 import platform.posix.memcpy
 import kotlin.coroutines.resume
 
-private suspend fun requestPhotoLibraryPermission(): Boolean = suspendCancellableCoroutine { cont ->
-    val status = PHPhotoLibrary.authorizationStatus()
-    if (status == PHAuthorizationStatusAuthorized) {
-        cont.resume(true)
-    } else if (status == PHAuthorizationStatusNotDetermined) {
-        PHPhotoLibrary.requestAuthorization { newStatus ->
-            cont.resume(newStatus == PHAuthorizationStatusAuthorized)
-        }
-    } else {
-        cont.resume(false)
-    }
-}
-
 actual class ImagePicker {
-    actual suspend fun pickImage(): FileData? {
-        val isAuthorized = requestPhotoLibraryPermission()
-        if (!isAuthorized) return null
+    private var pickerDelegate: PHPickerViewControllerDelegateProtocol? = null
 
+    actual suspend fun pickImage(): FileData? {
         return suspendCancellableCoroutine { continuation ->
             val rootViewController = getRootViewController()
             if (rootViewController == null) {
@@ -42,38 +26,65 @@ actual class ImagePicker {
                 return@suspendCancellableCoroutine
             }
 
-            val imagePickerController = UIImagePickerController()
-            imagePickerController.sourceType = UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypePhotoLibrary
+            val configuration = PHPickerConfiguration()
+            configuration.selectionLimit = 1
+            configuration.filter = PHPickerFilter.imagesFilter
 
-            val delegate = object : NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
-                override fun imagePickerController(picker: UIImagePickerController, didFinishPickingMediaWithInfo: Map<Any?, *>) {
+            val picker = PHPickerViewController(configuration)
+
+            val delegate = object : NSObject(), PHPickerViewControllerDelegateProtocol {
+                override fun picker(picker: PHPickerViewController, didFinishPicking: List<*>) {
                     picker.dismissViewControllerAnimated(true, null)
-                    val image = didFinishPickingMediaWithInfo["UIImagePickerControllerOriginalImage"] as? UIImage
-                    if (image != null) {
-                        val data = UIImageJPEGRepresentation(image, 0.8) ?: return
-                        val byteArray = data.toByteArray()
-                        val fileData = FileData(
-                            fileName = "image.jpg",
-                            mimeType = "image/jpeg",
-                            data = byteArray
-                        )
-                        continuation.resume(fileData)
+
+                    @Suppress("UNCHECKED_CAST")
+                    val results = didFinishPicking as? List<PHPickerResult>
+                    val result = results?.firstOrNull()
+
+                    if (result != null) {
+                        val itemProvider = result.itemProvider
+                        if (itemProvider.hasItemConformingToTypeIdentifier("public.image")) {
+                            itemProvider.loadFileRepresentationForTypeIdentifier("public.image") { url, error ->
+                                if (error != null || url == null) {
+                                    continuation.resume(null)
+                                    return@loadFileRepresentationForTypeIdentifier
+                                }
+
+                                val imageData = NSData.create(contentsOfFile = url.path ?: "")
+                                val image = if (imageData != null) UIImage.imageWithData(imageData) else null
+
+                                if (image != null) {
+                                    val data = UIImageJPEGRepresentation(image, 0.8)
+                                    if (data != null) {
+                                        val byteArray = data.toByteArray()
+                                        val fileData = FileData(
+                                            fileName = "image.jpg",
+                                            mimeType = "image/jpeg",
+                                            data = byteArray
+                                        )
+                                        continuation.resume(fileData)
+                                    } else {
+                                        continuation.resume(null)
+                                    }
+                                } else {
+                                    continuation.resume(null)
+                                }
+                            }
+                        } else {
+                            continuation.resume(null)
+                        }
                     } else {
                         continuation.resume(null)
                     }
                 }
-
-                override fun imagePickerControllerDidCancel(picker: UIImagePickerController) {
-                    picker.dismissViewControllerAnimated(true, null)
-                    continuation.resume(null)
-                }
             }
 
-            imagePickerController.delegate = delegate
-            rootViewController.presentViewController(imagePickerController, animated = true, completion = null)
+            pickerDelegate = delegate
+            picker.delegate = delegate
+            rootViewController.presentViewController(picker, animated = true, completion = null)
 
             continuation.invokeOnCancellation {
-                imagePickerController.dismissViewControllerAnimated(true, null)
+                picker.dismissViewControllerAnimated(true, null)
+                pickerDelegate = null
             }
         }
     }

@@ -26,7 +26,8 @@ data class ProfileResponse(
 @Serializable
 data class AddPhotoToProfileModel(
     val userName: String,
-    val photo: String
+    val userEmail: String,
+    val description: String? = null
 )
 
 @Serializable

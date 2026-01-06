@@ -5,6 +5,7 @@ import com.estebanl.talktomeappmobile.data.network.models.*
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
+import io.ktor.client.request.forms.*
 import io.ktor.http.*
 
 class ProfileApiService(private val client: HttpClient) {
@@ -25,6 +26,27 @@ class ProfileApiService(private val client: HttpClient) {
             contentType(ContentType.Application.Json)
             setBody(model)
         }.body()
+    }
+
+    suspend fun addPhotoToProfile(
+        userName: String,
+        userEmail: String,
+        photoData: ByteArray,
+        photoFileName: String,
+        description: String? = null
+    ): CustomResponse<ProfileResponse> {
+        return client.submitFormWithBinaryData(
+            url = "${ApiConstants.BASE_URL}${ApiConstants.Endpoints.PROFILE_ADD_PHOTO}",
+            formData = formData {
+                append("userName", userName)
+                append("userEmail", userEmail)
+                description?.let { append("description", it) }
+                append("photo", photoData, Headers.build {
+                    append(HttpHeaders.ContentType, "image/*")
+                    append(HttpHeaders.ContentDisposition, "filename=\"$photoFileName\"")
+                })
+            }
+        ).body()
     }
 }
 

@@ -13,7 +13,10 @@ import kotlinx.coroutines.launch
 data class ProfileUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val profile: ProfileResponse? = null
+    val profile: ProfileResponse? = null,
+    val isUploading: Boolean = false,
+    val uploadSuccess: Boolean = false,
+    val uploadError: String? = null
 )
 
 class ProfileViewModel(
@@ -30,25 +33,60 @@ class ProfileViewModel(
 
     fun loadProfile() {
         viewModelScope.launch {
-            _uiState.value = ProfileUiState(isLoading = true)
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
             val result = profileRepository.getCurrentUserProfile()
 
             result.fold(
                 onSuccess = { profile ->
-                    _uiState.value = ProfileUiState(
+                    _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         profile = profile
                     )
                 },
                 onFailure = { exception ->
-                    _uiState.value = ProfileUiState(
+                    _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         error = exception.message ?: "Failed to load profile"
                     )
                 }
             )
         }
+    }
+
+    fun uploadPhoto(photoData: ByteArray, fileName: String, description: String? = null) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isUploading = true,
+                uploadError = null,
+                uploadSuccess = false
+            )
+
+            val result = profileRepository.uploadPhoto(photoData, fileName, description)
+
+            result.fold(
+                onSuccess = { profile ->
+                    _uiState.value = _uiState.value.copy(
+                        isUploading = false,
+                        uploadSuccess = true,
+                        profile = profile
+                    )
+                },
+                onFailure = { exception ->
+                    _uiState.value = _uiState.value.copy(
+                        isUploading = false,
+                        uploadError = exception.message ?: "Failed to upload photo"
+                    )
+                }
+            )
+        }
+    }
+
+    fun clearUploadStatus() {
+        _uiState.value = _uiState.value.copy(
+            uploadSuccess = false,
+            uploadError = null
+        )
     }
 
     fun clearError() {

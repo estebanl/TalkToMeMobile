@@ -23,7 +23,7 @@ import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
-import com.estebanl.talktomeappmobile.ui.screens.ProfileScreen
+import com.estebanl.talktomeappmobile.ui.screens.PlatformProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 import com.estebanl.talktomeappmobile.ui.screens.UsersAroundScreen
@@ -169,7 +169,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                     ChatScreen()
                 }
                 composable<ProfileRoute> {
-                    ProfileScreen(
+                    PlatformProfileScreen(
                         onLogout = {
                             navController.navigate(LoginRoute()) {
                                 popUpTo(0) { inclusive = true }

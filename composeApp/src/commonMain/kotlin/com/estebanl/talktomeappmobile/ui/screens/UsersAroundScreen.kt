@@ -62,7 +62,10 @@ fun UsersAroundScreen(
         },
         onRequestPermissions = { viewModel.requestPermissions() },
         onDismissError = { viewModel.clearError() },
-        onRefreshBluetoothStatus = { viewModel.refreshPermissionStatus() }
+        hashId = uiState.hashId ?: 0,
+        localHashId = uiState.localHashId ?: 0,
+        minor = uiState.minor ?: 0,
+        major = uiState.major ?: 0
     )
 }
 
@@ -74,10 +77,13 @@ fun UsersAroundContent(
     error: String?,
     userName: String,
     userUuid: String,
+    hashId: Long,
+    localHashId: Long,
+    minor: Int,
+    major: Int,
     onScanToggle: () -> Unit,
     onRequestPermissions: () -> Unit,
     onDismissError: () -> Unit,
-    onRefreshBluetoothStatus: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -97,8 +103,11 @@ fun UsersAroundContent(
                 isBluetoothEnabled = isBluetoothEnabled,
                 userName = userName,
                 userUuid = userUuid,
-                onRefreshBluetoothStatus = onRefreshBluetoothStatus,
                 onRequestPermissions = onRequestPermissions,
+                hashId = hashId,
+                localHashId = localHashId,
+                minor = minor,
+                major = major
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -141,9 +150,12 @@ fun HeaderSection(
     isBluetoothEnabled: Boolean,
     userName: String,
     userUuid: String,
-    onRefreshBluetoothStatus: () -> Unit = {},
     onRequestPermissions: () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    hashId: Long,
+    localHashId: Long,
+    minor: Int,
+    major: Int
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -171,6 +183,20 @@ fun HeaderSection(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Userid: $userUuid",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "HashId: $hashId \n  LocalHashId: $localHashId",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Minor: $minor - Major: $major",
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = Color.White.copy(alpha = 0.7f)
                     )
@@ -524,7 +550,11 @@ fun PreviewHeaderSection() {
             HeaderSection(
                 isBluetoothEnabled = true,
                 userName = "JohnDoe",
-                userUuid = "123e4567-e89b-12d3-a456-426614174000"
+                userUuid = "123e4567-e89b-12d3-a456-426614174000",
+                hashId = 123456789,
+                localHashId = 987654321,
+                minor = 1,
+                major = 2
             )
         }
     }
@@ -538,7 +568,11 @@ fun PreviewHeaderSectionBluetoothOff() {
             HeaderSection(
                 isBluetoothEnabled = false,
                 userName = "JohnDoe",
-                userUuid = "123e4567-e89b-12d3-a456-426614174000"
+                userUuid = "123e4567-e89b-12d3-a456-426614174000",
+                hashId = 123456789,
+                localHashId = 987654321,
+                minor = 1,
+                major = 2
             )
         }
     }
@@ -747,7 +781,11 @@ fun PreviewUsersAroundContent() {
             userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
-            onDismissError = {}
+            onDismissError = {},
+            hashId = 123456789,
+            localHashId = 987654321,
+            minor = 1,
+            major = 2
         )
     }
 }
@@ -765,7 +803,11 @@ fun PreviewUsersAroundContentScanning() {
             userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
-            onDismissError = {}
+            onDismissError = {},
+            hashId = 123456789,
+            localHashId = 987654321,
+            minor = 1,
+            major = 2
         )
     }
 }
@@ -783,7 +825,11 @@ fun PreviewUsersAroundContentEmpty() {
             userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
-            onDismissError = {}
+            onDismissError = {},
+            hashId = 123456789,
+            localHashId = 987654321,
+            minor = 1,
+            major = 2
         )
     }
 }

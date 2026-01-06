@@ -50,14 +50,14 @@ class MockBeaconRepository : BeaconRepositoryInterface {
     val logProximityEventCalls: List<LogProximityEventCall>
         get() = _logProximityEventCalls.toList()
 
-    override suspend fun getUserByBeaconHash(beaconHash: Int, rssi: Int): Result<BeaconUserResponse> {
+    override suspend fun getUserByBeaconHash(beaconHash: Long, rssi: Int): Result<BeaconUserResponse> {
         _getUserByHashCalls.add(GetUserByHashCall(beaconHash, rssi))
 
         return mockGetUserByHashResult
             ?: Result.success(createDefaultBeaconUserResponse(beaconHash))
     }
 
-    override suspend fun getNearbyUsers(beaconHashes: List<Int>): Result<List<BeaconUserResponse>> {
+    override suspend fun getNearbyUsers(beaconHashes: List<Long>): Result<List<BeaconUserResponse>> {
         _getNearbyUsersCalls.add(GetNearbyUsersCall(beaconHashes))
 
         return mockGetNearbyUsersResult
@@ -67,7 +67,7 @@ class MockBeaconRepository : BeaconRepositoryInterface {
     override suspend fun logProximityEvent(
         discoveredUserName: String,
         rssi: Int,
-        beaconHash: Int
+        beaconHash: Long
     ): Result<Boolean> {
         _logProximityEventCalls.add(LogProximityEventCall(discoveredUserName, rssi, beaconHash))
 
@@ -88,7 +88,7 @@ class MockBeaconRepository : BeaconRepositoryInterface {
         return getUserByHashCallCount == times
     }
 
-    fun verifyGetUserByHashCalledWith(beaconHash: Int, rssi: Int): Boolean {
+    fun verifyGetUserByHashCalledWith(beaconHash: Long, rssi: Int): Boolean {
         return _getUserByHashCalls.any { it.beaconHash == beaconHash && it.rssi == rssi }
     }
 
@@ -103,7 +103,7 @@ class MockBeaconRepository : BeaconRepositoryInterface {
     fun verifyLogProximityEventCalledWith(
         discoveredUserName: String,
         rssi: Int,
-        beaconHash: Int
+        beaconHash: Long
     ): Boolean {
         return _logProximityEventCalls.any {
             it.discoveredUserName == discoveredUserName &&
@@ -112,7 +112,7 @@ class MockBeaconRepository : BeaconRepositoryInterface {
         }
     }
 
-    private fun createDefaultBeaconUserResponse(beaconHash: Int): BeaconUserResponse {
+    private fun createDefaultBeaconUserResponse(beaconHash: Long): BeaconUserResponse {
         return BeaconUserResponse(
             userName = "mock_user_$beaconHash",
             userUuid = "mock-uuid-$beaconHash",
@@ -125,18 +125,18 @@ class MockBeaconRepository : BeaconRepositoryInterface {
     }
 
     data class GetUserByHashCall(
-        val beaconHash: Int,
+        val beaconHash: Long,
         val rssi: Int
     )
 
     data class GetNearbyUsersCall(
-        val beaconHashes: List<Int>
+        val beaconHashes: List<Long>
     )
 
     data class LogProximityEventCall(
         val discoveredUserName: String,
         val rssi: Int,
-        val beaconHash: Int
+        val beaconHash: Long
     )
 }
 

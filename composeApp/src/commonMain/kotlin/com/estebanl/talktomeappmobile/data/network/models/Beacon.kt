@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class BeaconDiscoveryRequest(
-    val beaconHash: Int,
+    val beaconHash: Long,
     val rssi: Int,
     val discoveringUserName: String
 )
@@ -25,7 +25,7 @@ data class ProximityEventRequest(
     val discoveringUserName: String,
     val discoveredUserName: String,
     val rssi: Int,
-    val beaconHash: Int,
+    val beaconHash: Long,
     val timestamp: String
 )
 
@@ -39,7 +39,7 @@ data class ProximityEventResponse(
 @Serializable
 data class NearbyUsersRequest(
     val userName: String,
-    val beaconHashes: List<Int>
+    val beaconHashes: List<Long>
 )
 
 @Serializable

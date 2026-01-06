@@ -10,7 +10,7 @@ import io.ktor.http.*
 class BeaconApiService(private val client: HttpClient) {
 
     suspend fun getUserByBeaconHash(
-        beaconHash: Int,
+        beaconHash: Long,
         rssi: Int,
         discoveringUserName: String
     ): CustomResponse<BeaconUserResponse> {
@@ -26,7 +26,7 @@ class BeaconApiService(private val client: HttpClient) {
 
     suspend fun getNearbyUsers(
         userName: String,
-        beaconHashes: List<Int>
+        beaconHashes: List<Long>
     ): CustomResponse<NearbyUsersResponse> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.BEACON_GET_NEARBY_USERS}") {
             contentType(ContentType.Application.Json)
@@ -41,7 +41,7 @@ class BeaconApiService(private val client: HttpClient) {
         discoveringUserName: String,
         discoveredUserName: String,
         rssi: Int,
-        beaconHash: Int,
+        beaconHash: Long,
         timestamp: String
     ): CustomResponse<ProximityEventResponse> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.BEACON_LOG_PROXIMITY_EVENT}") {

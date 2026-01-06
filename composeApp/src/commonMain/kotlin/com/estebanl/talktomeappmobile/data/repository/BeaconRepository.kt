@@ -6,9 +6,9 @@ import com.estebanl.talktomeappmobile.data.network.models.BeaconUserResponse
 import kotlinx.coroutines.flow.firstOrNull
 
 interface BeaconRepositoryInterface {
-    suspend fun getUserByBeaconHash(beaconHash: Int, rssi: Int): Result<BeaconUserResponse>
-    suspend fun getNearbyUsers(beaconHashes: List<Int>): Result<List<BeaconUserResponse>>
-    suspend fun logProximityEvent(discoveredUserName: String, rssi: Int, beaconHash: Int): Result<Boolean>
+    suspend fun getUserByBeaconHash(beaconHash: Long, rssi: Int): Result<BeaconUserResponse>
+    suspend fun getNearbyUsers(beaconHashes: List<Long>): Result<List<BeaconUserResponse>>
+    suspend fun logProximityEvent(discoveredUserName: String, rssi: Int, beaconHash: Long): Result<Boolean>
 }
 
 class BeaconRepository(
@@ -16,7 +16,7 @@ class BeaconRepository(
     private val preferencesManager: UserPreferencesManager
 ) : BeaconRepositoryInterface {
 
-    override suspend fun getUserByBeaconHash(beaconHash: Int, rssi: Int): Result<BeaconUserResponse> {
+    override suspend fun getUserByBeaconHash(beaconHash: Long, rssi: Int): Result<BeaconUserResponse> {
         return try {
             val userName = preferencesManager.userName.firstOrNull() ?: ""
 
@@ -41,7 +41,7 @@ class BeaconRepository(
         }
     }
 
-    override suspend fun getNearbyUsers(beaconHashes: List<Int>): Result<List<BeaconUserResponse>> {
+    override suspend fun getNearbyUsers(beaconHashes: List<Long>): Result<List<BeaconUserResponse>> {
         return try {
             val userName = preferencesManager.userName.firstOrNull() ?: ""
 
@@ -68,7 +68,7 @@ class BeaconRepository(
     override suspend fun logProximityEvent(
         discoveredUserName: String,
         rssi: Int,
-        beaconHash: Int
+        beaconHash: Long
     ): Result<Boolean> {
         return try {
             val discoveringUserName = preferencesManager.userName.firstOrNull() ?: ""

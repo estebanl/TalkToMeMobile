@@ -60,8 +60,8 @@ object BeaconDataEncoder {
      *
      * Returns: The original hash that can be compared with other UUID hashes
      */
-    fun decodeToHash(major: Int, minor: Int): Int {
-        return (major shl 16) or minor
+    fun decodeToHash(major: Int, minor: Int): Long {
+        return ((major shl 16) or minor).toLong()
     }
 
     /**

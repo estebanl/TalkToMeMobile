@@ -21,6 +21,10 @@ data class PeopleUiState(
     val isEnrichingData: Boolean = false,
     val userName: String = "",
     val userUuid: String = "",
+    val hashId: Long? = null,
+    val major: Int? = null,
+    val minor: Int? = null,
+    val localHashId: Long? = null,
 )
 
 class UsersAroundViewModel(
@@ -37,19 +41,28 @@ class UsersAroundViewModel(
     private val enrichedDevices = mutableMapOf<String, BluetoothDevice>()
 
     init {
+
         viewModelScope.launch {
-            userPreferencesManager.userName.collect { userName ->
-                myUsername = userName
+            userPreferencesManager.beaconData.collect {
+                myUsername = it.userName
+                val userId = it.userId
+                if (userId.isNullOrEmpty()){
+                    _uiState.value = _uiState.value.copy(
+                        error = "User information not available",
+                        isScanning = false
+                    )
+                    return@collect
+                }
+                myUserUuid = userId
+
+                val (major, minor) = BeaconDataEncoder.encodeUserUuid(userId)
                 _uiState.value = _uiState.value.copy(
-                    userName = userName ?: "NO-USERNAME"
-                )
-            }
-        }
-        viewModelScope.launch {
-            userPreferencesManager.fcmToken.collect { fcmToken ->
-                myUserUuid = fcmToken
-                _uiState.value = _uiState.value.copy(
-                    userUuid = fcmToken ?: "NO-USERID"
+                    userUuid = userId,
+                    userName = it.userName ?: "NO-USERNAME",
+                    hashId = it.hashId,
+                    major = major,
+                    minor = minor,
+                    localHashId = BeaconDataEncoder.decodeToHash(major, minor)
                 )
             }
         }
@@ -189,7 +202,7 @@ class UsersAroundViewModel(
         }
     }
 
-    private fun logProximityEvent(discoveredUserName: String, rssi: Int, beaconHash: Int) {
+    private fun logProximityEvent(discoveredUserName: String, rssi: Int, beaconHash: Long) {
         viewModelScope.launch {
             beaconRepository.logProximityEvent(
                 discoveredUserName = discoveredUserName,

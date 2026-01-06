@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import com.estebanl.talktomeappmobile.data.model.UserBeaconData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -71,6 +72,15 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
 
     val hashId: Flow<String?> = dataStore.data.map { preferences ->
         preferences[HASH_ID]
+    }
+
+    val beaconData: Flow<(UserBeaconData)> = dataStore.data.map { preferences ->
+        val userId = preferences[USER_ID]
+        val hashId = preferences[HASH_ID]
+        val fcmToken = preferences[FCM_TOKEN]
+        val email = preferences[USER_EMAIL]
+        val userName = preferences[USER_NAME]
+        UserBeaconData(userId, hashId?.toLongOrNull(),fcmToken,email,userName)
     }
 
     suspend fun saveAuthToken(token: String) {

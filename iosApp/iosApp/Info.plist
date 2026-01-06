@@ -12,5 +12,7 @@
 	<string>This app needs location access to detect nearby users using iBeacon technology</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>This app needs location access to detect nearby users using iBeacon technology</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app needs access to your photo library to select and upload images.</string>
 </dict>
 </plist>

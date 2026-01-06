@@ -97,7 +97,7 @@ class MockBeaconRepositoryTest {
     @Test
     fun `getNearbyUsers returns default success with multiple users`() = runTest {
         val mockRepo = MockBeaconRepository()
-        val hashes = listOf(12345, 67890, 11111)
+        val hashes = listOf(12345L, 67890, 11111)
 
         val result = mockRepo.getNearbyUsers(hashes)
 

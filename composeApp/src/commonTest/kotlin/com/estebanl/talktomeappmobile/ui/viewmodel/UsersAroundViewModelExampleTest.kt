@@ -126,7 +126,7 @@ class UsersAroundViewModelExampleTest {
 
         mockBeaconRepository.mockGetNearbyUsersResult = Result.success(expectedUsers)
 
-        val hashes = listOf(12345, 67890)
+        val hashes = listOf(12345L, 67890)
         val result = mockBeaconRepository.getNearbyUsers(hashes)
 
         assertEquals(true, result.isSuccess)

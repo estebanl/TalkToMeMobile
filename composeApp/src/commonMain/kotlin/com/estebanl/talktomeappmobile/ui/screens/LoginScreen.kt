@@ -32,7 +32,7 @@ fun LoginScreen(
     onNavigateToRegister: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf(testingData().email) }
-    var password by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("P@ssw0rd!") }
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
 

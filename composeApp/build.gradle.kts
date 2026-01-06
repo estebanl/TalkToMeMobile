@@ -27,6 +27,7 @@ kotlin {
             baseName = "ComposeApp"
             isStatic = true
             freeCompilerArgs += "-Xbinary=bundleId=com.talktome.app"
+            linkerOpts += listOf("-framework", "Photos")
         }
     }
     

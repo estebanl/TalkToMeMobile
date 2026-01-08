@@ -8,10 +8,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
 import androidx.core.content.ContextCompat
 import com.estebanl.talktomeappmobile.di.androidModule
 import com.estebanl.talktomeappmobile.di.appModule
+import com.estebanl.talktomeappmobile.firebase.FirebaseInitializer
 import org.koin.compose.KoinApplication
+import org.koin.compose.koinInject
 
 class MainActivity : ComponentActivity() {
 
@@ -34,6 +37,12 @@ class MainActivity : ComponentActivity() {
             KoinApplication(application = {
                 modules(appModule(), androidModule(applicationContext))
             }) {
+                // Initialize Firebase
+                val firebaseInitializer = koinInject<FirebaseInitializer>()
+                LaunchedEffect(Unit) {
+                    firebaseInitializer.initialize()
+                }
+                
                 App(onRequestBluetoothPermissions = { requestBluetoothPermissions() })
             }
         }

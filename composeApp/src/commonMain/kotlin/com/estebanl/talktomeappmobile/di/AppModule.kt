@@ -4,7 +4,12 @@ import com.estebanl.talktomeappmobile.Greeting
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
 import com.estebanl.talktomeappmobile.data.network.TokenManager
-import com.estebanl.talktomeappmobile.data.network.api.*
+import com.estebanl.talktomeappmobile.data.network.api.BeaconApiService
+import com.estebanl.talktomeappmobile.data.network.api.FirebaseApiService
+import com.estebanl.talktomeappmobile.data.network.api.GenderApiService
+import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
+import com.estebanl.talktomeappmobile.data.network.api.UserApiService
+import com.estebanl.talktomeappmobile.data.network.api.WalkingViewApiService
 import com.estebanl.talktomeappmobile.data.repository.BeaconRepositoryInterface
 import com.estebanl.talktomeappmobile.data.repository.MockBeaconRepository
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
@@ -12,8 +17,8 @@ import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.LoginViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
-import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
+import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module

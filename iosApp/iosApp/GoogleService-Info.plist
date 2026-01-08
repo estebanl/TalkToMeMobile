@@ -3,23 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>216258266430-cupdk0l93oceg120c3en6jv0qs0opmu4.apps.googleusercontent.com</string>
+	<string>974843699848-6g3la60aci53iqonvod68ie5bo9h72ug.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.216258266430-cupdk0l93oceg120c3en6jv0qs0opmu4</string>
-	<key>ANDROID_CLIENT_ID</key>
-	<string>216258266430-6ep8c2uacdni1i4rp09n1a2cgr4v3f7c.apps.googleusercontent.com</string>
+	<string>com.googleusercontent.apps.974843699848-6g3la60aci53iqonvod68ie5bo9h72ug</string>
 	<key>API_KEY</key>
-	<string>AIzaSyDLuBTXlvVMVvlEPV781HhUcdVKO0X_I-U</string>
+	<string>AIzaSyAd0p9JD09csKtS2hyfANIOZm9XEEYeJ5w</string>
 	<key>GCM_SENDER_ID</key>
-	<string>216258266430</string>
+	<string>974843699848</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.estebanl.phrasal-verbs</string>
+	<string>com.estebanl.notifications</string>
 	<key>PROJECT_ID</key>
-	<string>phrasal-verbs-app</string>
+	<string>estebanl</string>
 	<key>STORAGE_BUCKET</key>
-	<string>phrasal-verbs-app.firebasestorage.app</string>
+	<string>estebanl.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -31,8 +29,8 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:216258266430:ios:58ba64cca933ea7283186f</string>
+	<string>1:974843699848:ios:fb823be77e23719086753d</string>
 	<key>DATABASE_URL</key>
-	<string>https://phrasal-verbs-app.firebaseio.com</string>
+	<string>https://estebanl.firebaseio.com</string>
 </dict>
 </plist>

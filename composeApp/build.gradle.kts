@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinxSerialization)
+    alias(libs.plugins.googleServices)
 }
 
 kotlin {
@@ -28,6 +29,8 @@ kotlin {
             isStatic = true
             freeCompilerArgs += "-Xbinary=bundleId=com.talktome.app"
             linkerOpts += listOf("-framework", "Photos")
+            // Firebase frameworks will be linked via CocoaPods or manually
+            // linkerOpts += listOf("-framework", "FirebaseCore", "-framework", "FirebaseMessaging")
         }
     }
     
@@ -78,6 +81,8 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
             implementation(libs.okio)
+            implementation(libs.firebase.app)
+            implementation(libs.firebase.messaging)
         }
         iosMain.dependencies {
             implementation(libs.koin.core)
@@ -97,7 +102,7 @@ android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.estebanl.talktomeappmobile"
+        applicationId = "mobile.android.talktome"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

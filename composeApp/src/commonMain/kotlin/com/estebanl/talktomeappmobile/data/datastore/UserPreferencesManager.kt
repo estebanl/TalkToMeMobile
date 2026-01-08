@@ -80,7 +80,8 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
         val fcmToken = preferences[FCM_TOKEN]
         val email = preferences[USER_EMAIL]
         val userName = preferences[USER_NAME]
-        UserBeaconData(userId, hashId?.toLongOrNull(),fcmToken,email,userName)
+        val genderId = preferences[GENDER_ID]
+        UserBeaconData(userId, hashId?.toLongOrNull(),fcmToken,email,userName,genderId)
     }
 
     suspend fun saveAuthToken(token: String) {

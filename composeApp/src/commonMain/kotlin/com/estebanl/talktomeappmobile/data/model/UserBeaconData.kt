@@ -5,5 +5,6 @@ data class UserBeaconData(
     val hashId: Long?,
     val fcmToken: String?,
     val email: String?,
-    val userName: String?
+    val userName: String?,
+    val genderId: String?
 )

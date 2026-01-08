@@ -17,6 +17,7 @@ object ApiConstants {
 
         const val PROFILE_GET_BY_USERNAME = "/api/profile/getProfileByUsername"
         const val PROFILE_GET_BY_USERNAMES = "/api/profile/getProfilesByUserNames"
+        const val PROFILE_GET_BY_HASH_IDS = "/api/profile/getProfilesByHashIds"
         const val PROFILE_ADD_PHOTO = "/api/profile/addPhotoToProfile"
         const val PROFILE_UPDATE_PHOTO = "/api/profile/addOrUpdatePhotoProfile"
         const val PROFILE_UPDATE_PHOTO_DAY = "/api/profile/addOrUpdatePhotoOfTheDay"

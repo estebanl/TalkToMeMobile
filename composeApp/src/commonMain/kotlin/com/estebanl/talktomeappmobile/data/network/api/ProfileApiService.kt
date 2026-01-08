@@ -21,6 +21,13 @@ class ProfileApiService(private val client: HttpClient) {
         }.body()
     }
 
+    suspend fun getProfilesByHashIds(model: GetProfilesByHashIdsModel): CustomResponse<List<ProfileResponse>> {
+        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.PROFILE_GET_BY_HASH_IDS}") {
+            contentType(ContentType.Application.Json)
+            setBody(model)
+        }.body()
+    }
+
     suspend fun updateWhoCanTalk(model: UpdateWhoCanTalkProfileModel): CustomResponse<Any> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.PROFILE_UPDATE_WHO_CAN_TALK}") {
             contentType(ContentType.Application.Json)

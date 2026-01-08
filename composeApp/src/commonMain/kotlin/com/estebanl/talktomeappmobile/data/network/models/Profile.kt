@@ -7,7 +7,7 @@ data class Photo(
     val id: String,
     val photoUrl: String? = null,
     val description: String? = null,
-    val profileId: String
+    val profileId: String? = null
 )
 
 @Serializable
@@ -39,6 +39,12 @@ data class AddOrUpdatePhotoToProfileModel(
 @Serializable
 data class GetProfilesByUserNamesModel(
     val userNames: List<String>
+)
+
+@Serializable
+data class GetProfilesByHashIdsModel(
+    val ids: List<Long>,
+    val userGenderId: String? = null
 )
 
 @Serializable

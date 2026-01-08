@@ -2,6 +2,7 @@ package com.estebanl.talktomeappmobile.data.repository
 
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
+import com.estebanl.talktomeappmobile.data.network.models.GetProfilesByHashIdsModel
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -19,6 +20,29 @@ class ProfileRepository(
             } else {
                 println(response)
                 Result.failure(Exception(response.message ?: "Failed to fetch profile"))
+            }
+        } catch (e: Exception) {
+            println(e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getProfilesByHashIds(
+        hashIds: List<Long>,
+        userGenderId: String? = null
+    ): Result<List<ProfileResponse>> {
+        return try {
+            val model = GetProfilesByHashIdsModel(
+                ids = hashIds,
+                userGenderId = userGenderId
+            )
+            val response = profileApiService.getProfilesByHashIds(model)
+
+            if (response.isSuccess && response.data != null) {
+                Result.success(response.data)
+            } else {
+                println(response)
+                Result.failure(Exception(response.message ?: "Failed to fetch profiles"))
             }
         } catch (e: Exception) {
             println(e)

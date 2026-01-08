@@ -52,17 +52,16 @@ class IosBluetoothManager : BluetoothManager {
 
                     if (!discoveredDevices.containsKey(address)) {
                         val device = BluetoothDevice(
-                            name = clBeacon.proximity.name,
+                            name = "IOS beacon $address",
                             bluetoothAddress = address,
                             rssi = clBeacon.rssi.toInt(),
                             isPaired = false,
-                            username = null,
                             userUuid = hash.toString(),
                             major = major,
                             minor = minor,
                             proximityUUID = clBeacon.proximityUUID.UUIDString,
                             measuredPower = null,
-                            bluetoothName = clBeacon.description
+                            bluetoothName = null,
                         )
                         discoveredDevices[address] = device
                         trySend(discoveredDevices.values.toList())

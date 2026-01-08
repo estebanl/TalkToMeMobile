@@ -21,6 +21,9 @@ import org.koin.dsl.module
 fun appModule() = module {
     singleOf(::Greeting)
 
+    // Logger binding (platform-specific implementation)
+    single<com.estebanl.talktomeappmobile.logging.Logger> { com.estebanl.talktomeappmobile.logging.platformLogger() }
+
     single(qualifier = org.koin.core.qualifier.named("authClient")) { HttpClientFactory.create() }
     single(qualifier = org.koin.core.qualifier.named("apiClient")) {
         HttpClientFactory.createWithAuth(get())
@@ -34,7 +37,7 @@ fun appModule() = module {
     single { BeaconApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
 
     single { UserPreferencesManager(get()) }
-    single { TokenManager(get(), get()) }
+    single { TokenManager(get(), get(), get()) }
     single { UserRepository(get(), get()) }
     single { ProfileRepository(get(), get()) }
     //single { BeaconRepository(get(), get()) }

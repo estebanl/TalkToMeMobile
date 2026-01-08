@@ -7,11 +7,13 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Instant
+import com.estebanl.talktomeappmobile.logging.Logger
 
 
 class TokenManager(
     private val preferencesManager: UserPreferencesManager,
-    private val userApiService: UserApiService
+    private val userApiService: UserApiService,
+    private val logger: Logger
 ) {
     private val refreshMutex = Mutex()
 
@@ -43,7 +45,7 @@ class TokenManager(
             val millisUntilExpiration = expirationMillis - currentTimeMillis
             millisUntilExpiration < bufferMillis
         } catch (e: Exception) {
-            println("Error parsing expiration date: ${e.message}")
+            logger.w("TokenManager", "Error parsing expiration date: ${e.message}", e)
             false
         }
     }
@@ -58,7 +60,7 @@ class TokenManager(
 
         val refreshToken = preferencesManager.refreshToken.firstOrNull()
         if (refreshToken.isNullOrBlank()) {
-            println("No refresh token available")
+            logger.w("TokenManager", "No refresh token available")
             return null
         }
 
@@ -73,12 +75,12 @@ class TokenManager(
                 authData.expiration?.let { preferencesManager.saveTokenExpiration(it) }
                 authData.token
             } else {
-                println("Token refresh failed: ${response.message}")
+                logger.e("TokenManager", "Token refresh failed: ${response.message}")
                 preferencesManager.clearUserSession()
                 null
             }
         } catch (e: Exception) {
-            println("Error refreshing token: ${e.message}")
+            logger.e("TokenManager", "Error refreshing token: ${e.message}", e)
             preferencesManager.clearUserSession()
             null
         }

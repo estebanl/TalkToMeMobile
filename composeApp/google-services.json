@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "547903435256",
+    "firebase_url": "https://talktomeapp-4d11c-default-rtdb.firebaseio.com",
+    "project_id": "talktomeapp-4d11c",
+    "storage_bucket": "talktomeapp-4d11c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:547903435256:android:aba73725e2fc5e9a07a60d",
+        "android_client_info": {
+          "package_name": "mobile.android.talktome"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQD86luTR3BWyvtX96BFYC0tjutokjD4Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

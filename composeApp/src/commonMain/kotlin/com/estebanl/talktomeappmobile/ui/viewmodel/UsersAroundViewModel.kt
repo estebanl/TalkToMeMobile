@@ -76,6 +76,15 @@ class UsersAroundViewModel(
                 checkBluetoothStatus()
             }
         }
+        viewModelScope.launch {
+            bluetoothManager.hasPermissions.collect { hasPerms ->
+                _uiState.value = _uiState.value.copy(
+                    hasPermissions = hasPerms,
+                )
+                println("Permissions changed: $hasPerms")
+                checkBluetoothStatus()
+            }
+        }
     }
 
 

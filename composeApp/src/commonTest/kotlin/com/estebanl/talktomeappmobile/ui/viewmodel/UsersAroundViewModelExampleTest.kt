@@ -9,6 +9,8 @@ import com.estebanl.talktomeappmobile.data.network.models.BeaconUserResponse
 import com.estebanl.talktomeappmobile.data.repository.MockBeaconRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -159,6 +161,7 @@ class UsersAroundViewModelExampleTest {
         override fun startScanning() = flowOf(mockDevices)
         override fun stopScanning() {}
         override fun isBluetoothEnabled() = flowOf(true)
+        override val hasPermissions: StateFlow<Boolean> = MutableStateFlow(true)
         override fun requestBluetoothPermissions() = true
         override fun openBluetoothPermissionsSettings() {}
         override fun startAdvertising(username: String, userUuid: String) {}

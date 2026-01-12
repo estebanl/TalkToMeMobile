@@ -2,11 +2,13 @@ package com.estebanl.talktomeappmobile.data.bluetooth
 
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 interface BluetoothManager {
     fun startScanning(): Flow<List<BluetoothDevice>>
     fun stopScanning()
     fun isBluetoothEnabled(): Flow<Boolean>
+    val hasPermissions: StateFlow<Boolean>
     fun requestBluetoothPermissions(): Boolean
     fun openBluetoothPermissionsSettings()
     fun startAdvertising(username: String, userUuid: String)

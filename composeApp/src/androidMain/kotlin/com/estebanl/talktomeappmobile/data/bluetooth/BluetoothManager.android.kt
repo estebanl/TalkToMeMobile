@@ -1,7 +1,6 @@
 package com.estebanl.talktomeappmobile.data.bluetooth
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.le.AdvertiseCallback
 import android.bluetooth.le.AdvertiseSettings
@@ -15,6 +14,8 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import org.altbeacon.beacon.Beacon
 import org.altbeacon.beacon.BeaconManager
@@ -57,6 +58,9 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     private var beaconTransmitter: BeaconTransmitter? = null
     private val discoveredDevices = mutableMapOf<String, AppBluetoothDevice>()
 
+    private val _hasPermissions = MutableStateFlow(checkPermissions())
+    override val hasPermissions: StateFlow<Boolean> = _hasPermissions
+
     init {
         beaconManager.beaconParsers.clear()
         // iBeacon layout: m:2-3=0215 (Apple identifier), i:4-19 (UUID), i:20-21 (Major), i:22-23 (Minor), p:24-24 (Power)
@@ -75,9 +79,8 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
      * Starts broadcasting this device as a beacon.
      * Encodes the user's UUID into Major/Minor values so other devices can identify them.
      */
-    @SuppressLint("MissingPermission")
     override fun startAdvertising(username: String, userUuid: String) {
-        if (!hasPermissions()) {
+        if (!hasPermissions.value) {
             Log.e(TAG, "No permissions for advertising")
             return
         }
@@ -126,7 +129,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
      * Requires Bluetooth and Location to be enabled.
      */
     override fun startScanning(): Flow<List<AppBluetoothDevice>> = callbackFlow {
-        if (!hasPermissions()) {
+        if (!hasPermissions.value) {
             Log.e(TAG, "No permissions for scanning")
             trySend(emptyList())
             close()
@@ -205,7 +208,6 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         }
     }
 
-    @SuppressLint("MissingPermission")
     override fun stopScanning() {
         Log.d(TAG, "Stopping beacon scanning")
         // Stop the background scanning service
@@ -241,7 +243,8 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
      * Checks if all required Bluetooth permissions are granted.
      */
     override fun requestBluetoothPermissions(): Boolean {
-        return hasPermissions()
+        _hasPermissions.value = checkPermissions()
+        return hasPermissions.value
     }
 
     /**
@@ -259,7 +262,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
      * Checks if all required Bluetooth and Location permissions are granted.
      * Different permissions are required for Android 12+ (API 31+) vs older versions.
      */
-    private fun hasPermissions(): Boolean {
+    private fun checkPermissions(): Boolean {
         val basePermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&

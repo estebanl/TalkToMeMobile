@@ -6,6 +6,8 @@ import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import platform.CoreBluetooth.*
 import platform.CoreLocation.*
 import platform.Foundation.*
@@ -20,6 +22,9 @@ class IosBluetoothManager : BluetoothManager {
 
     private var peripheralDelegate: PeripheralManagerDelegate? = null
     private var peripheralManager: CBPeripheralManager? = null
+
+    private val _hasPermissions = MutableStateFlow(checkPermissions())
+    override val hasPermissions: StateFlow<Boolean> = _hasPermissions
 
     init {
         initializeLocationManager()
@@ -114,8 +119,8 @@ class IosBluetoothManager : BluetoothManager {
 
     override fun requestBluetoothPermissions(): Boolean {
         locationManager?.requestWhenInUseAuthorization()
-        return locationManager?.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse ||
-               locationManager?.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
+        _hasPermissions.value = checkPermissions()
+        return hasPermissions.value
     }
 
     override fun openBluetoothPermissionsSettings() {
@@ -139,6 +144,11 @@ class IosBluetoothManager : BluetoothManager {
         peripheralManager?.stopAdvertisingBeaconRegion()
         peripheralManager = null
         peripheralDelegate = null
+    }
+
+    private fun checkPermissions(): Boolean {
+        return locationManager?.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse ||
+               locationManager?.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
     }
 
     private class PeripheralManagerDelegate(
@@ -176,4 +186,3 @@ class IosBluetoothManager : BluetoothManager {
 private fun CBPeripheralManager.stopAdvertisingBeaconRegion() {
     this.stopAdvertising()
 }
-

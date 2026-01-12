@@ -61,6 +61,9 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     private val _hasPermissions = MutableStateFlow(checkPermissions())
     override val hasPermissions: StateFlow<Boolean> = _hasPermissions
 
+    private val _isAdvertising = MutableStateFlow(false)
+    override val isAdvertising: StateFlow<Boolean> = _isAdvertising
+
     init {
         beaconManager.beaconParsers.clear()
         // iBeacon layout: m:2-3=0215 (Apple identifier), i:4-19 (UUID), i:20-21 (Major), i:22-23 (Minor), p:24-24 (Power)
@@ -106,10 +109,12 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
             override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
                 Log.d(TAG, "iBeacon advertising started successfully")
                 Log.d(TAG, "UUID: ${BluetoothManager.IBEACON_UUID}, Major: $major, Minor: $minor")
+                _isAdvertising.value = true
             }
 
             override fun onStartFailure(errorCode: Int) {
                 Log.e(TAG, "iBeacon advertising failed: $errorCode")
+                _isAdvertising.value = false
             }
         })
     }
@@ -121,6 +126,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         Log.d(TAG, "Stopping iBeacon advertising")
         beaconTransmitter?.stopAdvertising()
         beaconTransmitter = null
+        _isAdvertising.value = false
     }
 
     /**

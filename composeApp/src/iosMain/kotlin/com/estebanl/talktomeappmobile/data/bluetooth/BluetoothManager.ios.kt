@@ -26,6 +26,9 @@ class IosBluetoothManager : BluetoothManager {
     private val _hasPermissions = MutableStateFlow(checkPermissions())
     override val hasPermissions: StateFlow<Boolean> = _hasPermissions
 
+    private val _isAdvertising = MutableStateFlow(false)
+    override val isAdvertising: StateFlow<Boolean> = _isAdvertising
+
     init {
         initializeLocationManager()
     }
@@ -144,6 +147,7 @@ class IosBluetoothManager : BluetoothManager {
         peripheralManager?.stopAdvertisingBeaconRegion()
         peripheralManager = null
         peripheralDelegate = null
+        _isAdvertising.value = false
     }
 
     private fun checkPermissions(): Boolean {
@@ -151,7 +155,7 @@ class IosBluetoothManager : BluetoothManager {
                locationManager?.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
     }
 
-    private class PeripheralManagerDelegate(
+    private inner class PeripheralManagerDelegate(
         private val major: Int,
         private val minor: Int
     ) : NSObject(), CBPeripheralManagerDelegateProtocol {
@@ -176,8 +180,10 @@ class IosBluetoothManager : BluetoothManager {
         override fun peripheralManagerDidStartAdvertising(peripheral: CBPeripheralManager, error: NSError?) {
             if (error != null) {
                 println("Error starting beacon advertising: ${error.localizedDescription}")
+                _isAdvertising.value = false
             } else {
                 println("iBeacon advertising started successfully ${peripheral}")
+                _isAdvertising.value = true
             }
         }
     }

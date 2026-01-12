@@ -6,7 +6,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @Serializable
-data class UserCredentialsModel(
+data class RegisterUserRequest(
     val email: String,
     val password: String,
     val userName: String? = null,
@@ -18,7 +18,7 @@ data class UserCredentialsModel(
     val profileDescription: String? = null,
     val whoCanTalk: List<String>? = null
 ) {
-    companion object {
+    companion object Companion {
         @OptIn(ExperimentalUuidApi::class)
         fun generateRandomFcmToken(): String {
             val fcmId = Uuid.random().toString()

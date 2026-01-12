@@ -1,12 +1,14 @@
 ### GET request to example server
-GET https://examples.http-client.intellij.net/get
-    ?generated-in=Android Studio
+
+GET {{url}}/api/user
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
 
 ###
 
 
 ### Login example
-POST https://bluetoothchat.azurewebsites.net/api/user/login
+POST {{url}}/api/user/login
 Content-Type: application/json
 
 {
@@ -18,7 +20,7 @@ Content-Type: application/json
 
 
 ### Reset password example
-POST https://bluetoothchat.azurewebsites.net/api/auth/reset-password
+POST {{url}}/api/auth/reset-password
 Content-Type: application/json
 
 {

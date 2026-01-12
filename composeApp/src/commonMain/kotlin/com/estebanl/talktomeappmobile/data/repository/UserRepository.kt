@@ -4,7 +4,7 @@ import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
 import com.estebanl.talktomeappmobile.data.network.models.LoginRequest
-import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
+import com.estebanl.talktomeappmobile.data.network.models.RegisterUserRequest
 import com.estebanl.talktomeappmobile.data.network.models.UserResponse
 import com.estebanl.talktomeappmobile.logging.Logger
 
@@ -32,7 +32,7 @@ class UserRepository(
         return try {
             val whoCanTalkList = whoCanTalk?.takeIf { it.isNotEmpty() }
 
-            val request = UserCredentialsModel(
+            val request = RegisterUserRequest(
                 email = email,
                 password = password,
                 userName = userName,

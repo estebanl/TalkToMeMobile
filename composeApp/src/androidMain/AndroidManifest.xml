@@ -8,6 +8,13 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- ACCESS_BACKGROUND_LOCATION is required for continuous beacon scanning in the background,
+         which is critical for the app's core functionality of discovering nearby users even when
+         the app is not in the foreground. This provides the user benefit of seamless proximity-based
+         user discovery without needing to keep the app open. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -31,6 +38,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- BeaconScanService uses foregroundServiceType="location" to enable continuous beacon scanning
+             in the background. This is critical for the app's core functionality of proximity-based user
+             discovery, allowing users to find nearby people even when the app is not actively in use.
+             The service displays a persistent notification to inform users of ongoing scanning. -->
+        <service
+            android:name=".data.bluetooth.BeaconScanService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
     </application>
 
 </manifest>

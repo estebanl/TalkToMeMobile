@@ -65,6 +65,8 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         beaconManager.setEnableScheduledScanJobs(false)
         beaconManager.foregroundScanPeriod = 1100L
         beaconManager.foregroundBetweenScanPeriod = 0L
+        beaconManager.backgroundScanPeriod = 1100L
+        beaconManager.backgroundBetweenScanPeriod = 30000L  // 30 seconds
 
         Log.d(TAG, "BeaconManager initialized - Parsers: ${beaconManager.beaconParsers.size}")
     }
@@ -157,6 +159,14 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         Log.d(TAG, "Starting iBeacon scan - Bluetooth: ON, Location: ON, Permissions: OK")
         Log.d(TAG, "Looking for beacons with UUID: ${BluetoothManager.IBEACON_UUID}")
 
+        // Start the background scanning service
+        val serviceIntent = Intent(context, BeaconScanService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.startForegroundService(serviceIntent)
+        } else {
+            context.startService(serviceIntent)
+        }
+
         val region = Region("all-beacons-region", null, null, null)
 
         val rangeNotifier = RangeNotifier { beacons, _ ->
@@ -199,6 +209,10 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
 
     @SuppressLint("MissingPermission")
     override fun stopScanning() {
+        Log.d(TAG, "Stopping beacon scanning")
+        // Stop the background scanning service
+        val serviceIntent = Intent(context, BeaconScanService::class.java)
+        context.stopService(serviceIntent)
     }
 
     /**
@@ -248,7 +262,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
      * Different permissions are required for Android 12+ (API 31+) vs older versions.
      */
     private fun hasPermissions(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val basePermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_ADVERTISE) == PackageManager.PERMISSION_GRANTED &&
@@ -258,5 +272,13 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
             ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_ADMIN) == PackageManager.PERMISSION_GRANTED &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         }
+
+        val backgroundLocation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true  // Not required for older versions
+        }
+
+        return basePermissions && backgroundLocation
     }
 }

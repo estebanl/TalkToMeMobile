@@ -1,0 +1,28 @@
+### GET request to example server
+GET https://examples.http-client.intellij.net/get
+    ?generated-in=Android Studio
+
+###
+
+
+### Login example
+POST https://bluetoothchat.azurewebsites.net/api/user/login
+Content-Type: application/json
+
+{
+    "username": "tidbits.bout-9k@icloud.com",
+    "password": "P@ssw0rd!"
+}
+
+###
+
+
+### Reset password example
+POST https://bluetoothchat.azurewebsites.net/api/auth/reset-password
+Content-Type: application/json
+
+{
+    "email": "tidbits.bout-9k@icloud.com"
+}
+
+###

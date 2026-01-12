@@ -63,7 +63,8 @@ class UserRepository(
         return try {
             val loginRequest = LoginRequest(
                 identifier = email,
-                password = password
+                password = password,
+                username = email
             )
             val response = userApiService.login(loginRequest)
 

@@ -32,7 +32,8 @@ data class UserCredentialsModel(
 @Serializable
 data class LoginRequest(
     val identifier: String,
-    val password: String? = null
+    val password: String? = null,
+    var username: String? = null
 )
 
 @Serializable

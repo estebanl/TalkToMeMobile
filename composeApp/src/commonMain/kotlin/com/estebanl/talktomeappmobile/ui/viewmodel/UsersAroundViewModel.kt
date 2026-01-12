@@ -7,6 +7,7 @@ import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
+import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +32,7 @@ class UsersAroundViewModel(
     private val bluetoothManager: BluetoothManager,
     private val userPreferencesManager: UserPreferencesManager,
     private val profileRepository: ProfileRepository,
+    private val logger: Logger,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PeopleUiState())
@@ -81,8 +83,7 @@ class UsersAroundViewModel(
                 _uiState.value = _uiState.value.copy(
                     hasPermissions = hasPerms,
                 )
-                println("Permissions changed: $hasPerms")
-                checkBluetoothStatus()
+                logger.d("UsersAroundViewModel","Permissions changed: $hasPerms")
             }
         }
     }

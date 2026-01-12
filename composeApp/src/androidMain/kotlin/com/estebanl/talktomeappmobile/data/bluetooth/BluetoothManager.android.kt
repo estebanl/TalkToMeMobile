@@ -279,7 +279,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
         } else {
             true  // Not required for older versions
         }
-
+        Log.d(TAG, "Base permissions: $basePermissions, Background location: $backgroundLocation")
         return basePermissions && backgroundLocation
     }
 }

@@ -235,10 +235,10 @@ class RegisterViewModel(
             )
 
             result.fold(
-                onSuccess = { message ->
+                onSuccess = { _ ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        successMessage = message
+                        successMessage = "Registration successful"
                     )
                 },
                 onFailure = { error ->

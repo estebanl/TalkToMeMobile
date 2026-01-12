@@ -1,5 +1,6 @@
 package com.estebanl.talktomeappmobile.data.network.models
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -75,4 +76,28 @@ data class RankingAllUserDTO(
     val ranking: Int
 )
 
-
+@Serializable
+data class UserResponse(
+    @SerialName("id")
+    val id: String = "",
+    @SerialName("email")
+    val email: String = "",
+    @SerialName("name")
+    val name: String = "",
+    @SerialName("surname")
+    val surname: String = "",
+    @SerialName("password")
+    val password: String? = null,
+    @SerialName("birthday")
+    val birthday: String? = null,
+    @SerialName("gender")
+    val gender: String? = null,
+    @SerialName("about")
+    val about: String? = null,
+    @SerialName("profilePhotoUrl")
+    val profilePhotoUrl: String? = null,
+    @SerialName("fcmToken")
+    val fcmToken: String? = null,
+    @SerialName("userIdHash")
+    val userIdHash: Long,
+)

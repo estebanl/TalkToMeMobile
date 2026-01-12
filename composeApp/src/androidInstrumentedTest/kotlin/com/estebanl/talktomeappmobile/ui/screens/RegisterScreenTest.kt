@@ -1,29 +1,46 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.*
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.filter
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.test.platform.app.InstrumentationRegistry
+import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.ApiConstants
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.CustomResponse
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
+import com.estebanl.talktomeappmobile.data.network.models.UserResponse
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
-import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.test.platform.app.InstrumentationRegistry
-import java.io.File
+import com.estebanl.talktomeappmobile.logging.Logger
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
-import io.ktor.client.*
-import io.ktor.client.engine.mock.*
-import io.ktor.client.plugins.contentnegotiation.*
-import io.ktor.client.request.*
-import io.ktor.http.*
-import io.ktor.serialization.kotlinx.json.*
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockRequestHandleScope
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.respondError
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.HttpResponseData
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 
 class RegisterScreenTest {
 
@@ -33,6 +50,13 @@ class RegisterScreenTest {
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
+    }
+
+    private val testLogger = object : Logger {
+        override fun d(tag: String, message: String) {}
+        override fun i(tag: String, message: String) {}
+        override fun w(tag: String, message: String, t: Throwable?) {}
+        override fun e(tag: String, message: String, t: Throwable?) {}
     }
 
     private fun createTestPreferencesManager(): UserPreferencesManager {
@@ -82,7 +106,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -133,7 +157,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -174,7 +198,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -219,7 +243,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -264,7 +288,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -312,7 +336,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -362,7 +386,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -408,8 +432,16 @@ class RegisterScreenTest {
                     )
                 }
                 ApiConstants.Endpoints.USER_REGISTER -> {
-                    val response = CustomResponse<String>(
-                        data = "User registered successfully",
+                    val response = CustomResponse(
+                        data = UserResponse(
+                            id = "123",
+                            email = "test@example.com",
+                            name = "John",
+                            surname = "Doe",
+                            birthday = "1990-01-01",
+                            gender = "Male",
+                            userIdHash = 123L
+                        ),
                         success = true,
                         message = "Registration successful"
                     )
@@ -424,7 +456,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -482,7 +514,7 @@ class RegisterScreenTest {
                     )
                 }
                 ApiConstants.Endpoints.USER_REGISTER -> {
-                    val response = CustomResponse<String>(
+                    val response = CustomResponse<UserResponse>(
                         data = null,
                         success = false,
                         message = "Email already exists"
@@ -498,7 +530,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -561,7 +593,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {
@@ -601,7 +633,7 @@ class RegisterScreenTest {
         }
 
         val userApiService = UserApiService(mockClient)
-        val userRepository = UserRepository(userApiService, createTestPreferencesManager())
+        val userRepository = UserRepository(userApiService, createTestPreferencesManager(), testLogger)
         val viewModel = RegisterViewModel(userRepository)
 
         composeTestRule.setContent {

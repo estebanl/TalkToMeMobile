@@ -9,7 +9,7 @@ import io.ktor.http.*
 
 class UserApiService(private val client: HttpClient) {
 
-    suspend fun register(request: UserCredentialsModel): CustomResponse<String> {
+    suspend fun register(request: UserCredentialsModel): CustomResponse<UserResponse> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_REGISTER}") {
             contentType(ContentType.Application.Json)
             setBody(request)
@@ -71,4 +71,3 @@ class UserApiService(private val client: HttpClient) {
         return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.GENDER_GET_ALL}").body()
     }
 }
-

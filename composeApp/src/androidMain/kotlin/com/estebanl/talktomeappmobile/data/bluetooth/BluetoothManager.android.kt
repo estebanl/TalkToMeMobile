@@ -114,7 +114,6 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     /**
      * Stops broadcasting this device as a beacon.
      */
-    @SuppressLint("MissingPermission")
     override fun stopAdvertising() {
         Log.d(TAG, "Stopping iBeacon advertising")
         beaconTransmitter?.stopAdvertising()
@@ -126,7 +125,6 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
      * Returns a Flow that emits lists of discovered devices.
      * Requires Bluetooth and Location to be enabled.
      */
-    @SuppressLint("MissingPermission")
     override fun startScanning(): Flow<List<AppBluetoothDevice>> = callbackFlow {
         if (!hasPermissions()) {
             Log.e(TAG, "No permissions for scanning")

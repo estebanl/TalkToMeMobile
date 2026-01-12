@@ -5,6 +5,7 @@ import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
 import com.estebanl.talktomeappmobile.data.network.models.LoginRequest
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
+import com.estebanl.talktomeappmobile.data.network.models.UserResponse
 import com.estebanl.talktomeappmobile.logging.Logger
 
 class UserRepository(
@@ -27,7 +28,7 @@ class UserRepository(
         fcmToken: String,
         profileDescription: String? = null,
         whoCanTalk: List<String>? = null
-    ): Result<String> {
+    ): Result<UserResponse> {
         return try {
             val whoCanTalkList = whoCanTalk?.takeIf { it.isNotEmpty() }
 
@@ -45,9 +46,9 @@ class UserRepository(
             )
             val response = userApiService.register(request)
 
-            if (response.isSuccess) {
+            if (response.isSuccess && response.data != null) {
                 preferencesManager.saveFcmToken(fcmToken)
-                Result.success(response.message ?: "Registration successful")
+                Result.success(response.data)
             } else {
                 logger.e(TAG, "Registration failed: $response")
                 Result.failure(Exception(response.message ?: "Registration failed"))

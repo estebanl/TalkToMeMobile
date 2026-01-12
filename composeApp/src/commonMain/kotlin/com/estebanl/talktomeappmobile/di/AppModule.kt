@@ -43,7 +43,7 @@ fun appModule() = module {
 
     single { UserPreferencesManager(get()) }
     single { TokenManager(get(), get(), get()) }
-    single { UserRepository(get(), get()) }
+    single { UserRepository(get(), get(), get()) }
     single { ProfileRepository(get(), get()) }
     //single { BeaconRepository(get(), get()) }
     single<BeaconRepositoryInterface> { MockBeaconRepository() }

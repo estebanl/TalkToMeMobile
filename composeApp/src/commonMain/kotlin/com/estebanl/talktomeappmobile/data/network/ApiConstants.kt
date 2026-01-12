@@ -1,7 +1,7 @@
 package com.estebanl.talktomeappmobile.data.network
 
 object ApiConstants {
-    const val BASE_URL = "https://talk2me-api.grayplant-6958582b.eastus.azurecontainerapps.io"
+    const val BASE_URL = "https://bluetoothchat.azurewebsites.net"
 
     object Endpoints {
         const val USER_REGISTER = "/api/user/register"

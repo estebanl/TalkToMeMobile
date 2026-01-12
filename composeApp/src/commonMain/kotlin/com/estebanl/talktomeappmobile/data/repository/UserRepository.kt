@@ -5,11 +5,16 @@ import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
 import com.estebanl.talktomeappmobile.data.network.models.LoginRequest
 import com.estebanl.talktomeappmobile.data.network.models.UserCredentialsModel
+import com.estebanl.talktomeappmobile.logging.Logger
 
 class UserRepository(
     private val userApiService: UserApiService,
-    private val preferencesManager: UserPreferencesManager
+    private val preferencesManager: UserPreferencesManager,
+    private val logger: Logger,
 ) {
+    companion object {
+        private const val TAG = "UserRepository"
+    }
 
     suspend fun register(
         email: String,
@@ -44,11 +49,11 @@ class UserRepository(
                 preferencesManager.saveFcmToken(fcmToken)
                 Result.success(response.message ?: "Registration successful")
             } else {
-                println(response)
+                logger.e(TAG, "Registration failed: $response")
                 Result.failure(Exception(response.message ?: "Registration failed"))
             }
         } catch (e: Exception) {
-            println(e)
+            logger.e(TAG, "Registration error", e)
             Result.failure(e)
         }
     }
@@ -78,11 +83,11 @@ class UserRepository(
                 )
                 Result.success(authData)
             } else {
-                println(response)
+                logger.e(TAG, "Login failed: $response")
                 Result.failure(Exception(response.message ?: "Login failed"))
             }
         } catch (e: Exception) {
-            println(e)
+            logger.e(TAG, "Login error", e)
             Result.failure(e)
         }
     }
@@ -94,7 +99,7 @@ class UserRepository(
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
             } else {
-                println(response)
+                logger.e(TAG, "Verification failed: $response")
                 Result.failure(Exception(response.message ?: "Verification failed"))
             }
         } catch (e: Exception) {
@@ -109,11 +114,11 @@ class UserRepository(
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
             } else {
-                println(response)
+                logger.e(TAG, "Failed to fetch genders: $response")
                 Result.failure(Exception(response.message ?: "Failed to fetch genders"))
             }
         } catch (e: Exception) {
-            println(e)
+            logger.e(TAG, "Error fetching genders", e)
             Result.failure(e)
         }
     }
@@ -130,4 +135,3 @@ class UserRepository(
         return isLoggedIn
     }
 }
-

@@ -4,12 +4,17 @@ import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
 import com.estebanl.talktomeappmobile.data.network.models.GetProfilesByHashIdsModel
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
+import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.firstOrNull
 
 class ProfileRepository(
     private val profileApiService: ProfileApiService,
-    private val preferencesManager: UserPreferencesManager
+    private val preferencesManager: UserPreferencesManager,
+    private val logger: Logger,
 ) {
+    companion object {
+        private const val TAG = "ProfileRepository"
+    }
 
     suspend fun getProfileByUsername(username: String): Result<ProfileResponse> {
         return try {
@@ -18,11 +23,11 @@ class ProfileRepository(
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
             } else {
-                println(response)
+                logger.e(TAG, "Failed to fetch profile: $response")
                 Result.failure(Exception(response.message ?: "Failed to fetch profile"))
             }
         } catch (e: Exception) {
-            println(e)
+            logger.e(TAG, "Error fetching profile", e)
             Result.failure(e)
         }
     }
@@ -41,25 +46,28 @@ class ProfileRepository(
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
             } else {
-                println(response)
+                logger.e(TAG, "Failed to fetch profiles: $response")
                 Result.failure(Exception(response.message ?: "Failed to fetch profiles"))
             }
         } catch (e: Exception) {
-            println(e)
+            logger.e(TAG, "Error fetching profiles", e)
             Result.failure(e)
         }
     }
 
     suspend fun getCurrentUserProfile(): Result<ProfileResponse> {
         return try {
-            val username = preferencesManager.userName.firstOrNull()
-            if (username.isNullOrBlank()) {
-                return Result.failure(Exception("Username not found"))
+            val response = profileApiService.getUser()
+
+            if (response.isSuccess && response.data != null) {
+                Result.success(response.data)
+            } else {
+                logger.e(TAG, "Failed to fetch user: $response")
+                Result.failure(Exception(response.message ?: "Failed to fetch user"))
             }
 
-            getProfileByUsername(username)
         } catch (e: Exception) {
-            println(e)
+            logger.e(TAG, "Error fetching user", e)
             Result.failure(e)
         }
     }
@@ -88,11 +96,11 @@ class ProfileRepository(
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
             } else {
-                println(response)
+                logger.e(TAG, "Failed to upload photo: $response")
                 Result.failure(Exception(response.message ?: "Failed to upload photo"))
             }
         } catch (e: Exception) {
-            println(e)
+            logger.e(TAG, "Error uploading photo", e)
             Result.failure(e)
         }
     }

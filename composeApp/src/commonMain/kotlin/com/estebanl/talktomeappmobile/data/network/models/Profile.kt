@@ -13,14 +13,22 @@ data class Photo(
 @Serializable
 data class ProfileResponse(
     val id: String,
-    val creationDate: String,
-    val profilePhoto: String? = null,
+    val email: String,
+    val name: String,
+    val surname: String,
+    val genderId: String?,
+    val genderName: String?,
+    val birthday: String?,
+    val displayedBirthday: String?,
+    val creationDate: String? = null,
+    val profilePhotoUrl: String? = null,
     val photoOfTheDay: String? = null,
     val photos: List<Photo>? = null,
     val photosCounter: Int = 0,
-    val description: String? = null,
+    val about: String? = null,
     val userName: String? = null,
-    val hashId: Long? = null,
+    val userIdHash: Long? = null,
+    val fcmToken: String? = null,
 )
 
 @Serializable

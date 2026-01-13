@@ -4,6 +4,7 @@ object ApiConstants {
     const val BASE_URL = "https://bluetoothchat.azurewebsites.net"
 
     object Endpoints {
+        const val USER = "/api/user"
         const val USER_REGISTER = "/api/user/register"
         const val USER_LOGIN = "/api/user/login"
         const val USER_REFRESH_TOKEN = "/api/user/refresh-token"

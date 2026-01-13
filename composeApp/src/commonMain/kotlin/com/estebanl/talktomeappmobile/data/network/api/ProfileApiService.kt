@@ -10,6 +10,10 @@ import io.ktor.http.*
 
 class ProfileApiService(private val client: HttpClient) {
 
+    suspend fun getUser(): CustomResponse<ProfileResponse> {
+        return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER}").body()
+    }
+
     suspend fun getProfileByUsername(username: String): CustomResponse<ProfileResponse> {
         return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.PROFILE_GET_BY_USERNAME}/$username").body()
     }

@@ -176,8 +176,8 @@ class UsersAroundViewModel(
                             val enrichedDevice = device.copy(
                                 username = beaconUser.userName,
                                 fullName = beaconUser.userName ?: "",
-                                profilePhoto = beaconUser.profilePhoto,
-                                description = beaconUser.description,
+                                profilePhoto = beaconUser.profilePhotoUrl,
+                                description = beaconUser.about,
                                 distance = null,
                                 isEnriched = true
                             )

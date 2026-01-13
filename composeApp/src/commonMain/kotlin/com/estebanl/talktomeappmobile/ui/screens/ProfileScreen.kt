@@ -132,7 +132,7 @@ fun ProfileScreen(
                                 val model = if (selectedPhotoData != null) {
                                     selectedPhotoData!!.first
                                 } else {
-                                    profile.profilePhoto
+                                    profile.profilePhotoUrl
                                 }
 
                                 AsyncImage(
@@ -173,7 +173,40 @@ fun ProfileScreen(
                             OutlinedTextField(
                                 value = profile.userName ?: "",
                                 onValueChange = {},
+                                label = { Text("Username") },
+                                modifier = Modifier.fillMaxWidth(),
+                                readOnly = true,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        }
+
+                        item {
+                            OutlinedTextField(
+                                value = profile.name,
+                                onValueChange = {},
                                 label = { Text("Name") },
+                                modifier = Modifier.fillMaxWidth(),
+                                readOnly = true,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        }
+
+                        item {
+                            OutlinedTextField(
+                                value = profile.surname ?: "",
+                                onValueChange = {},
+                                label = { Text("Surname") },
+                                modifier = Modifier.fillMaxWidth(),
+                                readOnly = true,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        }
+
+                        item {
+                            OutlinedTextField(
+                                value = profile.email,
+                                onValueChange = {},
+                                label = { Text("Email") },
                                 modifier = Modifier.fillMaxWidth(),
                                 readOnly = true,
                                 shape = RoundedCornerShape(12.dp)
@@ -191,7 +224,20 @@ fun ProfileScreen(
                             )
                         }
 
-                        profile.creationDate.let { date ->
+                        profile.userIdHash?.let { hash ->
+                            item {
+                                OutlinedTextField(
+                                    value = hash.toString(),
+                                    onValueChange = {},
+                                    label = { Text("User ID Hash") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    readOnly = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        profile.creationDate?.let { date ->
                             item {
                                 OutlinedTextField(
                                     value = date,
@@ -204,12 +250,115 @@ fun ProfileScreen(
                             }
                         }
 
-                        profile.description?.let { desc ->
+                        profile.birthday?.let { birthday ->
                             item {
                                 OutlinedTextField(
-                                    value = desc,
+                                    value = birthday,
                                     onValueChange = {},
-                                    label = { Text("Description") },
+                                    label = { Text("Birthday") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    readOnly = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        profile.displayedBirthday?.let { dBirthday ->
+                            item {
+                                OutlinedTextField(
+                                    value = dBirthday,
+                                    onValueChange = {},
+                                    label = { Text("Displayed Birthday") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    readOnly = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        profile.genderId?.let { gId ->
+                            item {
+                                OutlinedTextField(
+                                    value = gId,
+                                    onValueChange = {},
+                                    label = { Text("Gender ID") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    readOnly = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        profile.genderName?.let { gName ->
+                            item {
+                                OutlinedTextField(
+                                    value = gName,
+                                    onValueChange = {},
+                                    label = { Text("Gender") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    readOnly = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        profile.about?.let { about ->
+                            item {
+                                OutlinedTextField(
+                                    value = about,
+                                    onValueChange = {},
+                                    label = { Text("About") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    readOnly = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        // Profile photo URLs and counters
+                        profile.profilePhotoUrl?.let { url ->
+                            item {
+                                OutlinedTextField(
+                                    value = url,
+                                    onValueChange = {},
+                                    label = { Text("Profile Photo URL") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    readOnly = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        profile.photoOfTheDay?.let { pod ->
+                            item {
+                                OutlinedTextField(
+                                    value = pod,
+                                    onValueChange = {},
+                                    label = { Text("Photo of the Day") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    readOnly = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                            }
+                        }
+
+                        item {
+                            OutlinedTextField(
+                                value = profile.photosCounter.toString(),
+                                onValueChange = {},
+                                label = { Text("Photos Counter") },
+                                modifier = Modifier.fillMaxWidth(),
+                                readOnly = true,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                        }
+
+                        profile.fcmToken?.let { token ->
+                            item {
+                                OutlinedTextField(
+                                    value = token,
+                                    onValueChange = {},
+                                    label = { Text("FCM Token") },
                                     modifier = Modifier.fillMaxWidth(),
                                     readOnly = true,
                                     shape = RoundedCornerShape(12.dp)

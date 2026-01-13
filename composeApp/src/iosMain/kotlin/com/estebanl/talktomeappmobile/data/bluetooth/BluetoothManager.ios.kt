@@ -120,7 +120,7 @@ class IosBluetoothManager : BluetoothManager {
         awaitClose {/* Keep the manager and delegate alive until flow is closed */ }
     }
 
-    override fun requestBluetoothPermissions(): Boolean {
+    override fun checkBluetoothPermissions(): Boolean {
         locationManager?.requestWhenInUseAuthorization()
         _hasPermissions.value = checkPermissions()
         return hasPermissions.value
@@ -137,8 +137,8 @@ class IosBluetoothManager : BluetoothManager {
         }
     }
 
-    override fun startAdvertising(username: String, userUuid: String) {
-        val (major, minor) = BeaconDataEncoder.encodeUserUuid(userUuid)
+    override fun startAdvertising(userId: String) {
+        val (major, minor) = BeaconDataEncoder.encodeUserUuid(userId)
         peripheralDelegate = PeripheralManagerDelegate(major, minor)
         peripheralManager = CBPeripheralManager(peripheralDelegate, null)
     }

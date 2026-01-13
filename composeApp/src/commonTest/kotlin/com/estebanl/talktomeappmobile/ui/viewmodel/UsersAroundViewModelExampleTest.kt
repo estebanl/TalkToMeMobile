@@ -163,9 +163,9 @@ class UsersAroundViewModelExampleTest {
         override fun isBluetoothEnabled() = flowOf(true)
         override val hasPermissions: StateFlow<Boolean> = MutableStateFlow(true)
         override val isAdvertising: StateFlow<Boolean> = MutableStateFlow(false)
-        override fun requestBluetoothPermissions() = true
+        override fun checkBluetoothPermissions() = true
         override fun openBluetoothPermissionsSettings() {}
-        override fun startAdvertising(username: String, userUuid: String) {}
+        override fun startAdvertising(userId: String) {}
         override fun stopAdvertising() {}
     }
 

@@ -74,4 +74,9 @@ object BeaconDataEncoder {
     fun isValidBeacon(major: Int, minor: Int): Boolean {
         return major in 0..65535 && minor in 0..65535
     }
+
+    fun getUserHashId(userId: String): Long {
+        val (major, minor) = encodeUserUuid(userId)
+        return decodeToHash(major, minor)
+    }
 }

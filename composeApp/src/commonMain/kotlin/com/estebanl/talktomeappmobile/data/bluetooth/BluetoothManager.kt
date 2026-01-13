@@ -10,9 +10,9 @@ interface BluetoothManager {
     fun isBluetoothEnabled(): Flow<Boolean>
     val hasPermissions: StateFlow<Boolean>
     val isAdvertising: StateFlow<Boolean>
-    fun requestBluetoothPermissions(): Boolean
+    fun checkBluetoothPermissions(): Boolean
     fun openBluetoothPermissionsSettings()
-    fun startAdvertising(username: String, userUuid: String)
+    fun startAdvertising(userId: String)
     fun stopAdvertising()
 
     companion object {

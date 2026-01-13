@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -33,8 +35,14 @@ fun UsersAroundScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME){
+        println("UsersAroundScreen: ON_RESUME")
+        viewModel.checkPermissions()
+    }
+
     LaunchedEffect(Unit) {
-        viewModel.refreshPermissionStatus()
+        //viewModel.refreshPermissionStatus()
+        //viewModel.startScanning()
     }
 
     DisposableEffect(Unit) {
@@ -49,13 +57,12 @@ fun UsersAroundScreen(
         isBluetoothEnabled = uiState.isBluetoothEnabled,
         error = uiState.error,
         userName = uiState.userName,
-        userUuid = uiState.userUuid,
+        userUuid = uiState.userId,
         onScanToggle = {
             if (uiState.isBluetoothEnabled) {
                 if (uiState.isScanning) {
                     viewModel.stopScanning()
                 } else {
-                    viewModel.refreshPermissionStatus()
                     viewModel.startScanning()
                 }
             }

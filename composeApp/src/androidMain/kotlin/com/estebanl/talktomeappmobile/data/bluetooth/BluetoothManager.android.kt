@@ -82,15 +82,21 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
      * Starts broadcasting this device as a beacon.
      * Encodes the user's UUID into Major/Minor values so other devices can identify them.
      */
-    override fun startAdvertising(username: String, userUuid: String) {
+    override fun startAdvertising(userId: String) {
+
+        if (isAdvertising.value){
+            Log.e(TAG, "Already advertising")
+            return
+        }
+
         if (!hasPermissions.value) {
             Log.e(TAG, "No permissions for advertising")
             return
         }
 
-        Log.d(TAG, "Starting iBeacon advertising for user: $username")
+        Log.d(TAG, "Starting iBeacon advertising for user: $userId")
 
-        val (major, minor) = BeaconDataEncoder.encodeUserUuid(userUuid)
+        val (major, minor) = BeaconDataEncoder.encodeUserUuid(userId)
 
         val beacon = Beacon.Builder()
             .setBluetoothName("TalkToMe User")
@@ -248,7 +254,7 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     /**
      * Checks if all required Bluetooth permissions are granted.
      */
-    override fun requestBluetoothPermissions(): Boolean {
+    override fun checkBluetoothPermissions(): Boolean {
         _hasPermissions.value = checkPermissions()
         return hasPermissions.value
     }

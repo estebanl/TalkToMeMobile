@@ -26,10 +26,12 @@ data class ProfileResponse(
     val photos: List<Photo>? = null,
     val photosCounter: Int = 0,
     val about: String? = null,
-    val userName: String? = null,
+    val username: String? = null,
     val userIdHash: Long? = null,
     val fcmToken: String? = null,
-)
+) {
+    val fullName: String get() = "$name $surname"
+}
 
 @Serializable
 data class AddPhotoToProfileModel(
@@ -51,7 +53,7 @@ data class GetProfilesByUserNamesModel(
 
 @Serializable
 data class GetProfilesByHashIdsModel(
-    val ids: List<Long>,
+    val hashes: List<Long>,
     val userGenderId: String? = null
 )
 

@@ -38,7 +38,7 @@ class ProfileRepository(
     ): Result<List<ProfileResponse>> {
         return try {
             val model = GetProfilesByHashIdsModel(
-                ids = hashIds,
+                hashes = hashIds,
                 userGenderId = userGenderId
             )
             val response = profileApiService.getProfilesByHashIds(model)

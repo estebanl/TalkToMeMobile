@@ -174,8 +174,8 @@ class UsersAroundViewModel(
                         val beaconUser = profiles.firstOrNull()
                         if (beaconUser != null) {
                             val enrichedDevice = device.copy(
-                                username = beaconUser.userName,
-                                fullName = beaconUser.userName ?: "",
+                                username = beaconUser.username,
+                                fullName = beaconUser.fullName,
                                 profilePhoto = beaconUser.profilePhotoUrl,
                                 description = beaconUser.about,
                                 distance = null,

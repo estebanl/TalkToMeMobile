@@ -18,6 +18,17 @@ Content-Type: application/json
 
 ###
 
+### Reset password example
+POST {{url}}/api/UsersByHashes
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "hashes": [-952742358,130493521]
+}
+
+###
+
 
 ### Reset password example
 POST {{url}}/api/auth/reset-password

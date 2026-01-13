@@ -428,7 +428,7 @@ fun BluetoothDeviceItem(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = device.name ?: "Unknown Device",
+                        text = device.fullName ?: device.name ?: "Unknown Device",
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             color = Color.White

@@ -193,7 +193,7 @@ fun ProfileScreen(
 
                         item {
                             OutlinedTextField(
-                                value = profile.surname ?: "",
+                                value = profile.surname,
                                 onValueChange = {},
                                 label = { Text("Surname") },
                                 modifier = Modifier.fillMaxWidth(),

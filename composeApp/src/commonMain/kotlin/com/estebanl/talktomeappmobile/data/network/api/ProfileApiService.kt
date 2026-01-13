@@ -26,7 +26,7 @@ class ProfileApiService(private val client: HttpClient) {
     }
 
     suspend fun getProfilesByHashIds(model: GetProfilesByHashIdsModel): CustomResponse<List<ProfileResponse>> {
-        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.PROFILE_GET_BY_HASH_IDS}") {
+        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_BY_HASH_IDS}") {
             contentType(ContentType.Application.Json)
             setBody(model)
         }.body()

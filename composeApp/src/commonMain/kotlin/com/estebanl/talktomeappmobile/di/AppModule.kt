@@ -4,14 +4,11 @@ import com.estebanl.talktomeappmobile.Greeting
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
 import com.estebanl.talktomeappmobile.data.network.TokenManager
-import com.estebanl.talktomeappmobile.data.network.api.BeaconApiService
 import com.estebanl.talktomeappmobile.data.network.api.FirebaseApiService
 import com.estebanl.talktomeappmobile.data.network.api.GenderApiService
 import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.api.WalkingViewApiService
-import com.estebanl.talktomeappmobile.data.repository.BeaconRepositoryInterface
-import com.estebanl.talktomeappmobile.data.repository.MockBeaconRepository
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
@@ -39,14 +36,11 @@ fun appModule() = module {
     single { FirebaseApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
     single { GenderApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
     single { WalkingViewApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
-    single { BeaconApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
 
     single { UserPreferencesManager(get()) }
     single { TokenManager(get(), get(), get()) }
     single { UserRepository(get(), get(), get()) }
     single { ProfileRepository(get(), get(),get()) }
-    //single { BeaconRepository(get(), get()) }
-    single<BeaconRepositoryInterface> { MockBeaconRepository() }
 
     viewModelOf(::RegisterViewModel)
     viewModelOf(::LoginViewModel)

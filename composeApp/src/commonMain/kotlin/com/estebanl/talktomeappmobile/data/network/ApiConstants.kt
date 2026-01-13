@@ -5,6 +5,7 @@ object ApiConstants {
 
     object Endpoints {
         const val USER = "/api/user"
+        const val USER_BY_HASH_IDS = "/api/UsersByHashes"
         const val USER_REGISTER = "/api/user/register"
         const val USER_LOGIN = "/api/user/login"
         const val USER_REFRESH_TOKEN = "/api/user/refresh-token"
@@ -18,13 +19,11 @@ object ApiConstants {
 
         const val PROFILE_GET_BY_USERNAME = "/api/profile/getProfileByUsername"
         const val PROFILE_GET_BY_USERNAMES = "/api/profile/getProfilesByUserNames"
-        const val PROFILE_GET_BY_HASH_IDS = "/api/profile/getProfilesByHashIds"
         const val PROFILE_ADD_PHOTO = "/api/profile/addPhotoToProfile"
         const val PROFILE_UPDATE_PHOTO = "/api/profile/addOrUpdatePhotoProfile"
         const val PROFILE_UPDATE_PHOTO_DAY = "/api/profile/addOrUpdatePhotoOfTheDay"
         const val PROFILE_UPDATE_WHO_CAN_TALK = "/api/profile/UpdateWhoCanTalkProfile"
 
-        const val BEACON_GET_USER_BY_HASH = "/api/beacon/getUserByHash"
         const val BEACON_GET_NEARBY_USERS = "/api/beacon/getNearbyUsers"
         const val BEACON_LOG_PROXIMITY_EVENT = "/api/beacon/logProximityEvent"
 

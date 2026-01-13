@@ -161,7 +161,7 @@ class UsersAroundViewModel(
             _uiState.value = _uiState.value.copy(isEnrichingData = true)
 
             devices.forEach { device ->
-                if (!device.isEnriched && device.major != null && device.minor != null) {
+                if (BluetoothManager.isTalkToMeBeacon(device.proximityUUID) && !device.isEnriched && device.major != null && device.minor != null) {
                     val beaconHash = BeaconDataEncoder.decodeToHash(device.major, device.minor)
 
                     val result = profileRepository.getProfilesByHashIds(

@@ -16,9 +16,13 @@ import platform.darwin.NSObject
 
 class IosBluetoothManager : BluetoothManager {
     private val discoveredDevices = mutableMapOf<String, BluetoothDevice>()
+    private val discoveredDevices2 = mutableMapOf<String, BluetoothDevice>()
 
-    private var locationManager: CLLocationManager? = null
-    private var beaconRegion: CLBeaconRegion? = null
+    private var locationManager: CLLocationManager = CLLocationManager()
+    private var beaconRegion: CLBeaconRegion = CLBeaconRegion(
+        proximityUUID = NSUUID(BluetoothManager.IBEACON_UUID),
+        identifier = BluetoothManager.IBEACON_IDENTIFIER
+    )
 
     private var peripheralDelegate: PeripheralManagerDelegate? = null
     private var peripheralManager: CBPeripheralManager? = null
@@ -29,24 +33,22 @@ class IosBluetoothManager : BluetoothManager {
     private val _isAdvertising = MutableStateFlow(false)
     override val isAdvertising: StateFlow<Boolean> = _isAdvertising
 
+    private val _discoveredDevicesFlow = MutableStateFlow<List<BluetoothDevice>>(emptyList())
+    override val discoveredDevicesFlow: StateFlow<List<BluetoothDevice>> = _discoveredDevicesFlow
+
+    private var scanningDelegate: NSObject? = null
+
     init {
         initializeLocationManager()
     }
 
     private fun initializeLocationManager() {
-        locationManager = CLLocationManager()
-        locationManager?.requestWhenInUseAuthorization()
+        locationManager.requestWhenInUseAuthorization()
     }
 
     override fun startScanning(): Flow<List<BluetoothDevice>> = callbackFlow {
         discoveredDevices.clear()
         trySend(emptyList())
-
-        val uuid = NSUUID(BluetoothManager.IBEACON_UUID)
-        beaconRegion = CLBeaconRegion(
-            proximityUUID = uuid,
-            identifier = BluetoothManager.IBEACON_IDENTIFIER
-        )
 
         val delegate = object : NSObject(), CLLocationManagerDelegateProtocol {
             override fun locationManager(manager: CLLocationManager, didRangeBeacons: List<*>, inRegion: CLBeaconRegion) {
@@ -82,23 +84,76 @@ class IosBluetoothManager : BluetoothManager {
             }
         }
 
-        locationManager?.delegate = delegate
-        beaconRegion?.let { region ->
-            locationManager?.startRangingBeaconsInRegion(region)
+        locationManager.delegate = delegate
+        beaconRegion.let { region ->
+            locationManager.startRangingBeaconsInRegion(region)
         }
 
         awaitClose {
-            beaconRegion?.let { region ->
-                locationManager?.stopRangingBeaconsInRegion(region)
+            beaconRegion.let { region ->
+                locationManager.stopRangingBeaconsInRegion(region)
             }
-            locationManager?.delegate = null
+            locationManager.delegate = null
         }
     }
 
     override fun stopScanning() {
-        beaconRegion?.let { region ->
-            locationManager?.stopRangingBeaconsInRegion(region)
+        beaconRegion.let { region ->
+            locationManager.stopRangingBeaconsInRegion(region)
         }
+    }
+
+    override fun startScanning2() {
+        discoveredDevices2.clear()
+        _discoveredDevicesFlow.value = emptyList()
+
+        val delegate = object : NSObject(), CLLocationManagerDelegateProtocol {
+            override fun locationManager(manager: CLLocationManager, didRangeBeacons: List<*>, inRegion: CLBeaconRegion) {
+                didRangeBeacons.forEach { beacon ->
+                    val clBeacon = beacon as CLBeacon
+                    val major = clBeacon.major.intValue
+                    val minor = clBeacon.minor.intValue
+
+                    val hash = BeaconDataEncoder.decodeToHash(major, minor)
+                    val address = "${clBeacon.proximityUUID.UUIDString}-$major-$minor"
+
+                    if (!discoveredDevices2.containsKey(address)) {
+                        val device = BluetoothDevice(
+                            name = "IOS beacon $address",
+                            bluetoothAddress = address,
+                            rssi = clBeacon.rssi.toInt(),
+                            isPaired = false,
+                            userUuid = hash.toString(),
+                            major = major,
+                            minor = minor,
+                            proximityUUID = clBeacon.proximityUUID.UUIDString,
+                            measuredPower = null,
+                            bluetoothName = null,
+                        )
+                        discoveredDevices2[address] = device
+                        _discoveredDevicesFlow.value = discoveredDevices2.values.toList()
+                    }
+                }
+            }
+
+            override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) {
+                println("Location manager failed: ${didFailWithError.localizedDescription}")
+            }
+        }
+
+        scanningDelegate = delegate
+        locationManager.delegate = delegate
+        beaconRegion.let { region ->
+            locationManager.startRangingBeaconsInRegion(region)
+        }
+    }
+
+    override fun stopScanning2() {
+        beaconRegion.let { region ->
+            locationManager.stopRangingBeaconsInRegion(region)
+        }
+        locationManager.delegate = null
+        scanningDelegate = null
     }
 
     var bluetoothStatusManage:CBPeripheralManager? = null
@@ -121,7 +176,7 @@ class IosBluetoothManager : BluetoothManager {
     }
 
     override fun checkBluetoothPermissions(): Boolean {
-        locationManager?.requestWhenInUseAuthorization()
+        locationManager.requestWhenInUseAuthorization()
         _hasPermissions.value = checkPermissions()
         return hasPermissions.value
     }
@@ -151,8 +206,8 @@ class IosBluetoothManager : BluetoothManager {
     }
 
     private fun checkPermissions(): Boolean {
-        return locationManager?.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse ||
-               locationManager?.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
+        return locationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse ||
+               locationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
     }
 
     private inner class PeripheralManagerDelegate(

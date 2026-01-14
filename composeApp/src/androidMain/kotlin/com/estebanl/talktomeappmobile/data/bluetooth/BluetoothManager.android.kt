@@ -57,12 +57,19 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     private val beaconManager: BeaconManager = BeaconManager.getInstanceForApplication(context)
     private var beaconTransmitter: BeaconTransmitter? = null
     private val discoveredDevices = mutableMapOf<String, AppBluetoothDevice>()
+    private val discoveredDevices2 = mutableMapOf<String, AppBluetoothDevice>()
 
     private val _hasPermissions = MutableStateFlow(checkPermissions())
     override val hasPermissions: StateFlow<Boolean> = _hasPermissions
 
     private val _isAdvertising = MutableStateFlow(false)
     override val isAdvertising: StateFlow<Boolean> = _isAdvertising
+
+    private val _discoveredDevicesFlow = MutableStateFlow<List<AppBluetoothDevice>>(emptyList())
+    override val discoveredDevicesFlow: StateFlow<List<AppBluetoothDevice>> = _discoveredDevicesFlow
+
+    private var activeRegion: Region = Region("all-beacons-region-2", null, null, null)
+    private var activeRangeNotifier: RangeNotifier? = null
 
     init {
         beaconManager.beaconParsers.clear()
@@ -223,6 +230,92 @@ class AndroidBluetoothManager(private val context: Context) : com.estebanl.talkt
     override fun stopScanning() {
         Log.d(TAG, "Stopping beacon scanning")
         // Stop the background scanning service
+        val serviceIntent = Intent(context, BeaconScanService::class.java)
+        context.stopService(serviceIntent)
+    }
+
+    override fun startScanning2() {
+        if (!hasPermissions.value) {
+            Log.e(TAG, "No permissions for scanning")
+            _discoveredDevicesFlow.value = emptyList()
+            return
+        }
+
+        if (bluetoothAdapter?.isEnabled != true) {
+            Log.e(TAG, "Bluetooth is not enabled")
+            _discoveredDevicesFlow.value = emptyList()
+            return
+        }
+
+        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? android.location.LocationManager
+        val isLocationEnabled = locationManager?.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) == true ||
+                locationManager?.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER) == true
+
+        if (!isLocationEnabled) {
+            Log.e(TAG, "Location services are disabled. Beacons require location services.")
+            _discoveredDevicesFlow.value = emptyList()
+            return
+        }
+
+        discoveredDevices2.clear()
+        _discoveredDevicesFlow.value = emptyList()
+
+        Log.d(TAG, "Starting iBeacon scan - Bluetooth: ON, Location: ON, Permissions: OK")
+        Log.d(TAG, "Looking for beacons with UUID: ${BluetoothManager.IBEACON_UUID}")
+
+        val serviceIntent = Intent(context, BeaconScanService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.startForegroundService(serviceIntent)
+        } else {
+            context.startService(serviceIntent)
+        }
+
+        val rangeNotifier = RangeNotifier { beacons, _ ->
+            Log.d(TAG, "Range notifier called with ${beacons.size} beacons")
+            if (beacons.isNotEmpty()) {
+                Log.d(TAG, "Did range beacons: ${beacons.size}")
+                beacons.forEach { beacon ->
+                    Log.d(TAG, "Beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}, RSSI=${beacon.rssi}, Distance=${beacon.distance}m")
+                    Log.d(TAG, "Full Beacon: $beacon")
+
+                    val device = AppBluetoothDevice(
+                        name = "User ${beacon.id2}:${beacon.id3}",
+                        bluetoothAddress = beacon.bluetoothAddress,
+                        bluetoothName = beacon.bluetoothName,
+                        rssi = beacon.rssi,
+                        major = beacon.id2.toInt(),
+                        minor = beacon.id3.toInt(),
+                        proximityUUID = beacon.id1.toString(),
+                        measuredPower = beacon.txPower,
+                        distance = "${beacon.distance}"
+                    )
+                    Log.d(TAG, "Device: $device")
+
+                    discoveredDevices2[device.bluetoothAddress] = device
+                }
+                _discoveredDevicesFlow.value = discoveredDevices2.values.toList()
+            }
+        }
+
+        activeRangeNotifier = rangeNotifier
+        beaconManager.addRangeNotifier(rangeNotifier)
+        beaconManager.startRangingBeacons(activeRegion)
+        Log.d(TAG, "Beacon ranging started for region: ${activeRegion.uniqueId}")
+    }
+
+    override fun stopScanning2() {
+        Log.d(TAG, "Stopping beacon scanning (startScanning2)")
+
+        activeRegion.let { region ->
+            beaconManager.stopRangingBeacons(region)
+        }
+
+        activeRangeNotifier?.let { notifier ->
+            beaconManager.removeRangeNotifier(notifier)
+        }
+
+        activeRangeNotifier = null
+
         val serviceIntent = Intent(context, BeaconScanService::class.java)
         context.stopService(serviceIntent)
     }

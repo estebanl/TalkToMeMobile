@@ -98,6 +98,14 @@ class UsersAroundViewModel(
                 startAdvertising()
             }
         }
+
+        viewModelScope.launch {
+            bluetoothManager.discoveredDevicesFlow.collect { devices ->
+                logger.d("UsersAroundViewModel", "Discovered devices: ${devices.size}")
+                _uiState.value = _uiState.value.copy(devices = devices)
+                enrichDevicesWithUserData(devices)
+            }
+        }
     }
 
 
@@ -133,20 +141,7 @@ class UsersAroundViewModel(
 
         viewModelScope.launch {
             try {
-                bluetoothManager.startScanning().collect { devices ->
-                    println("Discovered devices: $devices")
-
-                    val mergedDevices = devices.map { device ->
-                        enrichedDevices[device.bluetoothAddress] ?: device
-                    }
-
-                    _uiState.value = _uiState.value.copy(
-                        devices = mergedDevices,
-                        isScanning = true
-                    )
-
-                    enrichDevicesWithUserData(devices)
-                }
+                bluetoothManager.startScanning2()
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isScanning = false,
@@ -206,7 +201,7 @@ class UsersAroundViewModel(
     }
 
     fun stopScanning() {
-        bluetoothManager.stopScanning()
+        bluetoothManager.stopScanning2()
         bluetoothManager.stopAdvertising()
         _uiState.value = _uiState.value.copy(isScanning = false)
     }

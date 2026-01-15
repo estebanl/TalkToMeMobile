@@ -6,7 +6,7 @@ import platform.CoreLocation.CLBeaconRegion
 import platform.Foundation.NSUUID
 
 
-class IOSBluetoothAdvertiser(private val delegate:CustomPeripheralDelegate) : IBluetoothAdvertiser {
+class IOSBluetoothAdvertiser(private val delegate: CustomPeripheralDelegate) : IBluetoothAdvertiser {
 
     override val isAdvertising: StateFlow<Boolean> = delegate.isAdvertising
 

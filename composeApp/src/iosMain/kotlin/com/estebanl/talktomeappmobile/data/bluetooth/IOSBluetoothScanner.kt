@@ -32,7 +32,7 @@ class IOSBluetoothScanner(private val locationManager: CLLocationManager) : IBlu
 
                 val major = clBeacon.major.intValue
                 val minor = clBeacon.minor.intValue
-                if (major <= 0 || minor <= 0) return
+                if (major <= 0 || minor <= 0) return@forEach
                 val hash = BeaconDataEncoder.decodeToHash(major, minor)
 
                 if (!discoveredDevices.containsKey(hash)) {

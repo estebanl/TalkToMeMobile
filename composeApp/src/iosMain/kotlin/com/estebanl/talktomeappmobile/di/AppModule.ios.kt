@@ -2,14 +2,22 @@ package com.estebanl.talktomeappmobile.di
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
-import com.estebanl.talktomeappmobile.data.bluetooth.IosBluetoothManager
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothAdvertiser
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothScanner
+import com.estebanl.talktomeappmobile.data.bluetooth.IOSBluetoothAdvertiser
+import com.estebanl.talktomeappmobile.data.bluetooth.IOSBluetoothPermissions
+import com.estebanl.talktomeappmobile.data.bluetooth.IOSBluetoothScanner
 import com.estebanl.talktomeappmobile.data.datastore.createDataStore
 import com.estebanl.talktomeappmobile.firebase.FirebaseInitializer
 import org.koin.dsl.module
+import platform.CoreLocation.CLLocationManager
 
 fun iosModule() = module {
-    single<BluetoothManager> { IosBluetoothManager() }
+    val locationManager = CLLocationManager()
+    single<IBluetoothPermissions> { IOSBluetoothPermissions(locationManager) }
+    single<IBluetoothAdvertiser> { IOSBluetoothAdvertiser() }
+    single<IBluetoothScanner> { IOSBluetoothScanner(locationManager) }
     single<DataStore<Preferences>> { createDataStore() }
     single { FirebaseInitializer() }
 }

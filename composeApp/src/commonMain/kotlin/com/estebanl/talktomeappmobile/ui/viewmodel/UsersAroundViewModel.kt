@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.bluetooth.BeaconDataEncoder
 import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothAdvertiser
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothScanner
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
@@ -31,7 +34,9 @@ data class PeopleUiState(
 )
 
 class UsersAroundViewModel(
-    private val bluetoothManager: BluetoothManager,
+    private val bluetoothPermissions: IBluetoothPermissions,
+    private val bluetoothScanner: IBluetoothScanner,
+    private val bluetoothAdvertiser: IBluetoothAdvertiser,
     private val userPreferencesManager: UserPreferencesManager,
     private val profileRepository: ProfileRepository,
     private val logger: Logger,
@@ -70,7 +75,7 @@ class UsersAroundViewModel(
             }
         }
         viewModelScope.launch {
-            bluetoothManager.isBluetoothEnabled().collect { isEnabled ->
+            bluetoothPermissions.isBluetoothEnabled.collect { isEnabled ->
                 _uiState.value = _uiState.value.copy(
                     isBluetoothEnabled = isEnabled,
                     error = if (isEnabled) null else "Bluetooth is not enabled"
@@ -80,7 +85,7 @@ class UsersAroundViewModel(
         }
 
         viewModelScope.launch {
-            bluetoothManager.hasPermissions.collect { hasPerms ->
+            bluetoothPermissions.hasPermissions.collect { hasPerms ->
                 _uiState.value = _uiState.value.copy(
                     hasPermissions = hasPerms,
                     error = if (hasPerms) null else "Bluetooth permissions not granted"
@@ -90,7 +95,7 @@ class UsersAroundViewModel(
         }
 
         viewModelScope.launch {
-            combine(bluetoothManager.isBluetoothEnabled(),bluetoothManager.hasPermissions,
+            combine(bluetoothPermissions.isBluetoothEnabled,bluetoothPermissions.hasPermissions,
                 userPreferencesManager.beaconData) { isBluetoothEnabled, hasPermissions, userData ->
                 isBluetoothEnabled && hasPermissions && !userData.userId.isNullOrEmpty()
             }.collect { isReady ->
@@ -100,7 +105,7 @@ class UsersAroundViewModel(
         }
 
         viewModelScope.launch {
-            bluetoothManager.discoveredDevicesFlow.collect { devices ->
+            bluetoothScanner.discoveredDevicesFlow.collect { devices ->
                 logger.d("UsersAroundViewModel", "Discovered devices: ${devices.size}")
                 _uiState.value = _uiState.value.copy(devices = devices)
                 enrichDevicesWithUserData(devices)
@@ -117,7 +122,7 @@ class UsersAroundViewModel(
             )
             return
         }
-        bluetoothManager.startAdvertising(_uiState.value.userId)
+        bluetoothAdvertiser.startAdvertising(_uiState.value.userId)
     }
 
     fun startScanning() {
@@ -141,7 +146,7 @@ class UsersAroundViewModel(
 
         viewModelScope.launch {
             try {
-                bluetoothManager.startScanning2()
+                bluetoothScanner.startScanning()
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isScanning = false,
@@ -201,8 +206,7 @@ class UsersAroundViewModel(
     }
 
     fun stopScanning() {
-        bluetoothManager.stopScanning2()
-        bluetoothManager.stopAdvertising()
+        bluetoothScanner.stopScanning()
         _uiState.value = _uiState.value.copy(isScanning = false)
     }
 
@@ -211,13 +215,12 @@ class UsersAroundViewModel(
     }
 
     fun requestPermissions() {
-        bluetoothManager.openBluetoothPermissionsSettings()
+        bluetoothPermissions.openPermissionsSettings()
     }
 
     fun checkPermissions() {
-        bluetoothManager.checkBluetoothPermissions()
+        bluetoothPermissions.checkPermissions()
     }
-
 
     override fun onCleared() {
         super.onCleared()

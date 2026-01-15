@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,14 +19,18 @@ import org.koin.compose.koinInject
 
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        const val TAG = "MainActivity"
+    }
+
     private val bluetoothPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val allGranted = permissions.values.all { it }
         if (allGranted) {
-            println("All Bluetooth permissions granted")
+            Log.d(TAG, "All Bluetooth permissions granted")
         } else {
-            println("Some Bluetooth permissions were not granted: ${permissions.filter { !it.value }}")
+            Log.e(TAG, "Some Bluetooth permissions were not granted: ${permissions.filter { !it.value }}")
         }
     }
 

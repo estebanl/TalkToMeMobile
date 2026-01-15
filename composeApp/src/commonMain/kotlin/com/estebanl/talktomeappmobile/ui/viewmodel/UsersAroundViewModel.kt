@@ -193,7 +193,11 @@ class UsersAroundViewModel(
                             if (it.userHashId == device.userHashId) enrichedDevice else it
                         }
                         _uiState.value = _uiState.value.copy(devices = updatedDevices)
-                        println("Failed to enrich device ${device.userHashId}: ${error.message}")
+                        logger.e(
+                            "UsersAroundViewModel",
+                            "Failed to enrich device ${device.userHashId}",
+                            error
+                        )
                     }
                 }
             }

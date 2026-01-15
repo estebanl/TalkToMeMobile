@@ -80,6 +80,7 @@ class ProfileRepository(
         description: String? = null
     ): Result<ProfilePhotoResponse> {
         return try {
+            logger.d(TAG, "Uploading photo... $photoMimeType")
             val username = preferencesManager.userName.firstOrNull()
             val userEmail = preferencesManager.userEmail.firstOrNull()
 

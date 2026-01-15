@@ -2,6 +2,7 @@ package com.estebanl.talktomeappmobile.di
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.estebanl.talktomeappmobile.data.bluetooth.CustomPeripheralDelegate
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothAdvertiser
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothScanner
@@ -15,8 +16,9 @@ import platform.CoreLocation.CLLocationManager
 
 fun iosModule() = module {
     val locationManager = CLLocationManager()
-    single<IBluetoothPermissions> { IOSBluetoothPermissions(locationManager) }
-    single<IBluetoothAdvertiser> { IOSBluetoothAdvertiser() }
+    val peripheralDelegate = CustomPeripheralDelegate()
+    single<IBluetoothPermissions> { IOSBluetoothPermissions(locationManager,peripheralDelegate) }
+    single<IBluetoothAdvertiser> { IOSBluetoothAdvertiser(peripheralDelegate) }
     single<IBluetoothScanner> { IOSBluetoothScanner(locationManager) }
     single<DataStore<Preferences>> { createDataStore() }
     single { FirebaseInitializer() }

@@ -11,6 +11,7 @@ import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.logging.Logger
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -100,6 +101,7 @@ class UsersAroundViewModel(
                 isBluetoothEnabled && hasPermissions && !userData.userId.isNullOrEmpty()
             }.collect { isReady ->
                 logger.d("UsersAroundViewModel", "isReady: $isReady")
+                delay(1000)
                 startAdvertising()
             }
         }

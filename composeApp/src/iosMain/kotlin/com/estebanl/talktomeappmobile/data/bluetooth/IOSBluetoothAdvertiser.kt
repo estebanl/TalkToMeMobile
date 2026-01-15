@@ -1,22 +1,22 @@
 package com.estebanl.talktomeappmobile.data.bluetooth
 
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import platform.CoreBluetooth.CBManagerStatePoweredOn
 import platform.CoreBluetooth.CBPeripheralManager
-import platform.CoreBluetooth.CBPeripheralManagerDelegateProtocol
 import platform.CoreLocation.CLBeaconRegion
-import platform.Foundation.NSError
 import platform.Foundation.NSUUID
-import platform.darwin.NSObject
 
-class IOSBluetoothAdvertiser() : IBluetoothAdvertiser, NSObject(), CBPeripheralManagerDelegateProtocol {
 
-    private val _isAdvertising = MutableStateFlow(false)
-    override val isAdvertising: StateFlow<Boolean> = _isAdvertising
-    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(this, null)
+class IOSBluetoothAdvertiser(private val delegate:CustomPeripheralDelegate) : IBluetoothAdvertiser {
+
+    override val isAdvertising: StateFlow<Boolean> = delegate.isAdvertising
+
+    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(delegate, null)
 
     override fun startAdvertising(userId: String) {
+        if (isAdvertising.value) return
+        if (!peripheralManager.isBluetoothPoweredOn()) return
+
+        println("IOSBluetoothAdvertiser: ${delegate.isBluetoothEnabled.value}")
         val (major, minor) = BeaconDataEncoder.encodeUserUuid(userId)
         val uuid = NSUUID(BluetoothManager.IBEACON_UUID)
         val beaconRegion = CLBeaconRegion(
@@ -35,20 +35,6 @@ class IOSBluetoothAdvertiser() : IBluetoothAdvertiser, NSObject(), CBPeripheralM
 
     override fun stopAdvertising() {
         peripheralManager.stopAdvertising()
-        _isAdvertising.value = false
-    }
-
-    override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
-        println("Peripheral manager state updated: ${peripheral.state} - Is on: ${peripheral.state == CBManagerStatePoweredOn}")
-    }
-
-    override fun peripheralManagerDidStartAdvertising(peripheral: CBPeripheralManager, error: NSError?) {
-        if (error != null) {
-            println("Error starting beacon advertising: ${error.localizedDescription}")
-            _isAdvertising.value = false
-        } else {
-            println("iBeacon advertising started successfully $peripheral")
-            _isAdvertising.value = true
-        }
+        delegate.isAdvertising.value = false
     }
 }

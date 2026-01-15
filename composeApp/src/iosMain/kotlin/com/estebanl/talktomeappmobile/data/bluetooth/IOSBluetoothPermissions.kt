@@ -2,22 +2,20 @@ package com.estebanl.talktomeappmobile.data.bluetooth
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import platform.CoreBluetooth.CBManagerStatePoweredOn
 import platform.CoreBluetooth.CBPeripheralManager
-import platform.CoreBluetooth.CBPeripheralManagerDelegateProtocol
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
 import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.Foundation.NSURL
-import platform.darwin.NSObject
 
-class IOSBluetoothPermissions(private val locationManager: CLLocationManager) : IBluetoothPermissions, NSObject(), CBPeripheralManagerDelegateProtocol {
+class IOSBluetoothPermissions(private val locationManager: CLLocationManager,private val delegate:CustomPeripheralDelegate) : IBluetoothPermissions {
 
     private val _hasPermissions = MutableStateFlow(hasRequiredPermissions())
     override val hasPermissions: StateFlow<Boolean> = _hasPermissions
 
-    private val _isBluetoothEnabled = MutableStateFlow(false)
-    override val isBluetoothEnabled: StateFlow<Boolean> = _isBluetoothEnabled
+    override val isBluetoothEnabled: StateFlow<Boolean> = delegate.isBluetoothEnabled
+
+    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(delegate, null)
 
     override fun checkBluetooth() {
     }
@@ -42,11 +40,5 @@ class IOSBluetoothPermissions(private val locationManager: CLLocationManager) : 
     private fun hasRequiredPermissions(): Boolean {
         return locationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse ||
                 locationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways
-    }
-
-    override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
-        val isBluetoothPoweredOn = peripheral.state == CBManagerStatePoweredOn
-        _isBluetoothEnabled.value = isBluetoothPoweredOn
-        println("Bluetooth state changed: ${peripheral.state} $isBluetoothPoweredOn")
     }
 }

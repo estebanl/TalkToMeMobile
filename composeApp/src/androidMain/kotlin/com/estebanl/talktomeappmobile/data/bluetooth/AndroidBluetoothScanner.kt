@@ -70,13 +70,13 @@ class AndroidBluetoothScanner(private val context: Context) : IBluetoothScanner,
         if (beacons.isNotEmpty()) {
             Log.d(TAG, "Did range beacons: ${beacons.size}")
             beacons.forEach { beacon ->
-                if (beacon == null) return
+                if (beacon == null) return@forEach
                 Log.d(TAG, "Beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}, RSSI=${beacon.rssi}, Distance=${beacon.distance}m")
                 Log.d(TAG, "Full Beacon: $beacon")
 
                 val major = beacon.id2.toInt()
                 val minor = beacon.id3.toInt()
-                if (major <= 0 || minor <= 0) return
+                if (major <= 0 || minor <= 0) return@forEach
                 val hash = BeaconDataEncoder.decodeToHash(major, minor)
 
                 if (!discoveredDevices.containsKey(hash)){

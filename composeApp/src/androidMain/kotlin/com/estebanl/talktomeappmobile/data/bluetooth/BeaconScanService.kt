@@ -105,7 +105,7 @@ class BeaconScanService : Service() {
             ).apply {
                 description = "Scanning for nearby beacons"
             }
-            val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager = getSystemService(Service.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
     }

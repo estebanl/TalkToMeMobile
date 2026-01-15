@@ -13,7 +13,7 @@ import platform.darwin.NSObject
 
 class IOSBluetoothScanner(private val locationManager: CLLocationManager) : IBluetoothScanner {
 
-    private val discoveredDevices = mutableMapOf<String, BluetoothDevice>()
+    private val discoveredDevices = mutableMapOf<Long, BluetoothDevice>()
     private val _discoveredDevicesFlow = MutableStateFlow<List<BluetoothDevice>>(emptyList())
     override val discoveredDevicesFlow: StateFlow<List<BluetoothDevice>> = _discoveredDevicesFlow
     private var beaconRegion: CLBeaconRegion = CLBeaconRegion(
@@ -26,29 +26,31 @@ class IOSBluetoothScanner(private val locationManager: CLLocationManager) : IBlu
             println("Location manager range: ${didRangeBeacons.size}")
             didRangeBeacons.forEach { beacon ->
                 val clBeacon = beacon as CLBeacon
+
+                println("Beacon detected: UUID=${beacon.proximityUUID.UUIDString}, Major=${beacon.major.intValue}, Minor=${beacon.minor.intValue}, RSSI=${beacon.rssi.toInt()}, Distance=${beacon.accuracy.toInt()}m")
+                println("Full Beacon: $beacon")
+
                 val major = clBeacon.major.intValue
                 val minor = clBeacon.minor.intValue
-
+                if (major <= 0 || minor <= 0) return
                 val hash = BeaconDataEncoder.decodeToHash(major, minor)
-                val address = "${clBeacon.proximityUUID.UUIDString}-$major-$minor"
 
-                if (!discoveredDevices.containsKey(address)) {
+                if (!discoveredDevices.containsKey(hash)) {
                     val device = BluetoothDevice(
-                        name = "IOS beacon $address",
-                        bluetoothAddress = address,
+                        name = "Unknown ($hash)",
+                        bluetoothAddress = clBeacon.UUID.UUIDString,
+                        bluetoothName = "Unknown",
                         rssi = clBeacon.rssi.toInt(),
-                        isPaired = false,
-                        userUuid = hash.toString(),
-                        major = major,
                         minor = minor,
+                        major = major,
+                        userHashId = hash,
                         proximityUUID = clBeacon.proximityUUID.UUIDString,
-                        measuredPower = null,
-                        bluetoothName = null,
+                        distance = "${clBeacon.accuracy} ${clBeacon.proximity.value}"
                     )
-                    discoveredDevices[address] = device
-                    _discoveredDevicesFlow.value = discoveredDevices.values.toList()
+                    discoveredDevices[hash] = device
                 }
             }
+            _discoveredDevicesFlow.value = discoveredDevices.values.toList()
         }
 
         override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) {

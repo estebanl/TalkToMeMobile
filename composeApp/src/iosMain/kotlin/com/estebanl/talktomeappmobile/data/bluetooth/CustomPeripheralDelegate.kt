@@ -17,7 +17,7 @@ class CustomPeripheralDelegate : NSObject(), CBPeripheralManagerDelegateProtocol
             println("Error starting beacon advertising: ${error.localizedDescription}")
             isAdvertising.value = false
         } else {
-            println("iBeacon advertising started successfully $peripheral")
+            println("iBeacon advertising started successfully ${peripheral.description}")
             isAdvertising.value = true
         }
     }

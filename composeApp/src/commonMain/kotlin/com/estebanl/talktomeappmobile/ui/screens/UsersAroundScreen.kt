@@ -428,7 +428,7 @@ fun BluetoothDeviceItem(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = device.fullName ?: device.name ?: "Unknown Device",
+                        text = device.fullName ?: device.name,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -436,7 +436,7 @@ fun BluetoothDeviceItem(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = device.userUuid ?: device.bluetoothAddress,
+                        text = device.userHashId.toString(),
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f)
                         )
@@ -448,22 +448,6 @@ fun BluetoothDeviceItem(
                             color = Color.White.copy(alpha = 0.7f)
                         )
                     )
-                }
-
-                if (device.isPaired) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF6C63FF).copy(alpha = 0.3f)
-                    ) {
-                        Text(
-                            text = "Paired",
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                color = Color(0xFF6C63FF),
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
                 }
             }
 
@@ -681,11 +665,12 @@ fun PreviewBluetoothDeviceItem() {
                     name = "iPhone 13 Pro",
                     bluetoothAddress = "AA:BB:CC:DD:EE:FF",
                     rssi = -65,
-                    isPaired = true,
                     deviceClass = "Phone",
                     bondState = "Bonded",
                     username = "JohnDoe",
-                    userUuid = "123e4567-e89b-12d3-a456-426614174000"
+                    major = 10,
+                    minor = 1,
+                    userHashId = 111L
                 )
             )
         }
@@ -702,11 +687,12 @@ fun PreviewBluetoothDeviceItemUnpaired() {
                     name = "Galaxy Watch",
                     bluetoothAddress = "11:22:33:44:55:66",
                     rssi = -85,
-                    isPaired = false,
                     deviceClass = "Wearable",
                     bondState = "None",
-                    username = null,
-                    userUuid = null
+                    username = "JaneDoe",
+                    major = 10,
+                    minor = 1,
+                    userHashId = 111L
                 )
             )
         }
@@ -724,17 +710,21 @@ fun PreviewDeviceList() {
                         name = "iPhone 13 Pro",
                         bluetoothAddress = "AA:BB:CC:DD:EE:FF",
                         rssi = -65,
-                        isPaired = true,
                         deviceClass = "Phone",
-                        bondState = "Bonded"
+                        bondState = "Bonded",
+                        major = 10,
+                        minor = 1,
+                        userHashId = 111L
                     ),
                     BluetoothDevice(
                         name = "Galaxy Watch",
                         bluetoothAddress = "11:22:33:44:55:66",
                         rssi = -85,
-                        isPaired = false,
                         deviceClass = "Wearable",
-                        bondState = "None"
+                        bondState = "None",
+                        major = 10,
+                        minor = 1,
+                        userHashId = 111L
                     )
                 )
             )
@@ -766,19 +756,21 @@ fun PreviewUsersAroundContent() {
                     name = "iPhone 13 Pro",
                     bluetoothAddress = "AA:BB:CC:DD:EE:FF",
                     rssi = -65,
-                    isPaired = true,
                     deviceClass = "Phone",
                     bondState = "Bonded",
                     username = "JohnDoe",
-                    userUuid = "123e4567-e89b-12d3-a456-426614174000"
+                    major = 10,
+                    minor = 1,
+                    userHashId = 111L
                 ),
                 BluetoothDevice(
                     name = "Galaxy Watch",
                     bluetoothAddress = "11:22:33:44:55:66",
                     rssi = -85,
-                    isPaired = false,
                     deviceClass = "Wearable",
-                    bondState = "None"
+                    major = 10,
+                    minor = 1,
+                    userHashId = 111L
                 )
             ),
             isScanning = false,

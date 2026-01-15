@@ -19,7 +19,7 @@ class AndroidBluetoothScanner(private val context: Context) : IBluetoothScanner,
     }
 
     private val beaconManager: BeaconManager = BeaconManager.getInstanceForApplication(context)
-    private val discoveredDevices = mutableMapOf<String, AppBluetoothDevice>()
+    private val discoveredDevices = mutableMapOf<Long, AppBluetoothDevice>()
     private val _discoveredDevicesFlow = MutableStateFlow<List<AppBluetoothDevice>>(emptyList())
     override val discoveredDevicesFlow: StateFlow<List<AppBluetoothDevice>> = _discoveredDevicesFlow
     private var activeRegion: Region = Region("all-beacons-region-2", null, null, null)
@@ -74,20 +74,27 @@ class AndroidBluetoothScanner(private val context: Context) : IBluetoothScanner,
                 Log.d(TAG, "Beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}, RSSI=${beacon.rssi}, Distance=${beacon.distance}m")
                 Log.d(TAG, "Full Beacon: $beacon")
 
-                val device = AppBluetoothDevice(
-                    name = "User ${beacon.id2}:${beacon.id3}",
-                    bluetoothAddress = beacon.bluetoothAddress,
-                    bluetoothName = beacon.bluetoothName,
-                    rssi = beacon.rssi,
-                    major = beacon.id2.toInt(),
-                    minor = beacon.id3.toInt(),
-                    proximityUUID = beacon.id1.toString(),
-                    measuredPower = beacon.txPower,
-                    distance = "${beacon.distance}"
-                )
-                Log.d(TAG, "Device: $device")
+                val major = beacon.id2.toInt()
+                val minor = beacon.id3.toInt()
+                if (major <= 0 || minor <= 0) return
+                val hash = BeaconDataEncoder.decodeToHash(major, minor)
 
-                discoveredDevices[device.bluetoothAddress] = device
+                if (!discoveredDevices.containsKey(hash)){
+                    val device = AppBluetoothDevice(
+                        name = "Unknown ($hash)",
+                        bluetoothAddress = beacon.bluetoothAddress,
+                        bluetoothName = beacon.bluetoothName,
+                        rssi = beacon.rssi,
+                        minor = minor,
+                        major = major,
+                        userHashId = hash,
+                        proximityUUID = beacon.id1.toString(),
+                        distance = "${beacon.distance}",
+                    )
+                    Log.d(TAG, "Device: $device")
+
+                    discoveredDevices[hash] = device
+                }
             }
             _discoveredDevicesFlow.value = discoveredDevices.values.toList()
         }

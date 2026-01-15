@@ -45,7 +45,7 @@ class UsersAroundViewModel(
 
     private val _uiState = MutableStateFlow(PeopleUiState())
     val uiState: StateFlow<PeopleUiState> = _uiState.asStateFlow()
-    private val enrichedDevices = mutableMapOf<String, BluetoothDevice>()
+    private val enrichedDevices = mutableMapOf<Long, BluetoothDevice>()
 
     init {
         viewModelScope.launch {
@@ -163,42 +163,37 @@ class UsersAroundViewModel(
             _uiState.value = _uiState.value.copy(isEnrichingData = true)
 
             devices.forEach { device ->
-                if (BluetoothManager.isTalkToMeBeacon(device.proximityUUID) && !device.isEnriched && device.major != null && device.minor != null) {
-                    val beaconHash = BeaconDataEncoder.decodeToHash(device.major, device.minor)
+                if (BluetoothManager.isTalkToMeBeacon(device.proximityUUID) && !device.isEnriched) {
 
-                    val result = profileRepository.getProfilesByHashIds(
-                        listOf(beaconHash),
-                        _uiState.value.userGenderId
-                    )
-
+                    val result = profileRepository.getProfilesByHashIds(listOf(device.userHashId), _uiState.value.userGenderId)
 
                     result.onSuccess { profiles ->
-                        val beaconUser = profiles.firstOrNull()
-                        if (beaconUser != null) {
+                        val profileResponse = profiles.firstOrNull()
+                        if (profileResponse != null) {
                             val enrichedDevice = device.copy(
-                                username = beaconUser.username,
-                                fullName = beaconUser.fullName,
-                                profilePhoto = beaconUser.profilePhotoUrl,
-                                description = beaconUser.about,
+                                username = profileResponse.username,
+                                fullName = profileResponse.fullName,
+                                profilePhotoUrl = profileResponse.profilePhotoUrl,
+                                description = profileResponse.about,
                                 distance = null,
                                 isEnriched = true
                             )
 
-                            enrichedDevices[device.bluetoothAddress] = enrichedDevice
+                            enrichedDevices[device.userHashId] = enrichedDevice
 
                             val updatedDevices = _uiState.value.devices.map {
-                                if (it.bluetoothAddress == device.bluetoothAddress) enrichedDevice else it
+                                if (it.userHashId == device.userHashId) enrichedDevice else it
                             }
                             _uiState.value = _uiState.value.copy(devices = updatedDevices)
                         }
                     }.onFailure { error ->
-                        val enrichedDevice = device.copy(username = "Unknow", isEnriched = true)
-                        enrichedDevices[device.bluetoothAddress] = enrichedDevice
+                        val enrichedDevice = device.copy(username = "Unknown", fullName = "Unknown", isEnriched = true)
+                        enrichedDevices[device.userHashId] = enrichedDevice
                         val updatedDevices = _uiState.value.devices.map {
-                            if (it.bluetoothAddress == device.bluetoothAddress) enrichedDevice else it
+                            if (it.userHashId == device.userHashId) enrichedDevice else it
                         }
                         _uiState.value = _uiState.value.copy(devices = updatedDevices)
-                        println("Failed to enrich device ${device.bluetoothAddress}: ${error.message}")
+                        println("Failed to enrich device ${device.userHashId}: ${error.message}")
                     }
                 }
             }

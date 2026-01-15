@@ -38,6 +38,11 @@ class AndroidBluetoothPermissions(private val context: Context) : IBluetoothPerm
     override val isBluetoothEnabled: StateFlow<Boolean> = _isBluetoothEnabled
 
     override fun checkBluetooth() {
+        val isEnabled = bluetoothAdapter?.isEnabled == true
+        if (_isBluetoothEnabled.value != isEnabled) {
+            Log.d(TAG, "checkBluetooth: updating isBluetoothEnabled to $isEnabled")
+            _isBluetoothEnabled.value = isEnabled
+        }
     }
 
     override fun checkPermissions(): Boolean {

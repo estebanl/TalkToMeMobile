@@ -15,7 +15,11 @@ class IOSBluetoothPermissions(private val locationManager: CLLocationManager,pri
 
     override val isBluetoothEnabled: StateFlow<Boolean> = delegate.isBluetoothEnabled
 
-    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(delegate, null)
+    // Intentionally retained so that CBPeripheralManager can deliver Bluetooth
+    // state updates via the provided delegate. The property itself is not
+    // accessed directly from Kotlin code.
+    @Suppress("unused")
+    private val peripheralManager: CBPeripheralManager = CBPeripheralManager(delegate, null)
 
     override fun checkBluetooth() {
     }

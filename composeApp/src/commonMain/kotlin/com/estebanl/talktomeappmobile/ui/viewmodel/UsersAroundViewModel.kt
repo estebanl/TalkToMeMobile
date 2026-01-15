@@ -4,10 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.bluetooth.BeaconDataEncoder
 import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothAdvertiser
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothScanner
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.logging.Logger
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,7 +35,9 @@ data class PeopleUiState(
 )
 
 class UsersAroundViewModel(
-    private val bluetoothManager: BluetoothManager,
+    private val bluetoothPermissions: IBluetoothPermissions,
+    private val bluetoothScanner: IBluetoothScanner,
+    private val bluetoothAdvertiser: IBluetoothAdvertiser,
     private val userPreferencesManager: UserPreferencesManager,
     private val profileRepository: ProfileRepository,
     private val logger: Logger,
@@ -39,7 +45,7 @@ class UsersAroundViewModel(
 
     private val _uiState = MutableStateFlow(PeopleUiState())
     val uiState: StateFlow<PeopleUiState> = _uiState.asStateFlow()
-    private val enrichedDevices = mutableMapOf<String, BluetoothDevice>()
+    private val enrichedDevices = mutableMapOf<Long, BluetoothDevice>()
 
     init {
         viewModelScope.launch {
@@ -70,7 +76,7 @@ class UsersAroundViewModel(
             }
         }
         viewModelScope.launch {
-            bluetoothManager.isBluetoothEnabled().collect { isEnabled ->
+            bluetoothPermissions.isBluetoothEnabled.collect { isEnabled ->
                 _uiState.value = _uiState.value.copy(
                     isBluetoothEnabled = isEnabled,
                     error = if (isEnabled) null else "Bluetooth is not enabled"
@@ -80,7 +86,7 @@ class UsersAroundViewModel(
         }
 
         viewModelScope.launch {
-            bluetoothManager.hasPermissions.collect { hasPerms ->
+            bluetoothPermissions.hasPermissions.collect { hasPerms ->
                 _uiState.value = _uiState.value.copy(
                     hasPermissions = hasPerms,
                     error = if (hasPerms) null else "Bluetooth permissions not granted"
@@ -90,12 +96,21 @@ class UsersAroundViewModel(
         }
 
         viewModelScope.launch {
-            combine(bluetoothManager.isBluetoothEnabled(),bluetoothManager.hasPermissions,
+            combine(bluetoothPermissions.isBluetoothEnabled, bluetoothPermissions.hasPermissions,
                 userPreferencesManager.beaconData) { isBluetoothEnabled, hasPermissions, userData ->
                 isBluetoothEnabled && hasPermissions && !userData.userId.isNullOrEmpty()
             }.collect { isReady ->
                 logger.d("UsersAroundViewModel", "isReady: $isReady")
+                delay(1000)
                 startAdvertising()
+            }
+        }
+
+        viewModelScope.launch {
+            bluetoothScanner.discoveredDevicesFlow.collect { devices ->
+                logger.d("UsersAroundViewModel", "Discovered devices: ${devices.size}")
+                _uiState.value = _uiState.value.copy(devices = devices)
+                enrichDevicesWithUserData(devices)
             }
         }
     }
@@ -109,7 +124,7 @@ class UsersAroundViewModel(
             )
             return
         }
-        bluetoothManager.startAdvertising(_uiState.value.userId)
+        bluetoothAdvertiser.startAdvertising(_uiState.value.userId)
     }
 
     fun startScanning() {
@@ -133,20 +148,7 @@ class UsersAroundViewModel(
 
         viewModelScope.launch {
             try {
-                bluetoothManager.startScanning().collect { devices ->
-                    println("Discovered devices: $devices")
-
-                    val mergedDevices = devices.map { device ->
-                        enrichedDevices[device.bluetoothAddress] ?: device
-                    }
-
-                    _uiState.value = _uiState.value.copy(
-                        devices = mergedDevices,
-                        isScanning = true
-                    )
-
-                    enrichDevicesWithUserData(devices)
-                }
+                bluetoothScanner.startScanning()
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isScanning = false,
@@ -161,42 +163,41 @@ class UsersAroundViewModel(
             _uiState.value = _uiState.value.copy(isEnrichingData = true)
 
             devices.forEach { device ->
-                if (BluetoothManager.isTalkToMeBeacon(device.proximityUUID) && !device.isEnriched && device.major != null && device.minor != null) {
-                    val beaconHash = BeaconDataEncoder.decodeToHash(device.major, device.minor)
+                if (BluetoothManager.isTalkToMeBeacon(device.proximityUUID) && !device.isEnriched) {
 
-                    val result = profileRepository.getProfilesByHashIds(
-                        listOf(beaconHash),
-                        _uiState.value.userGenderId
-                    )
-
+                    val result = profileRepository.getProfilesByHashIds(listOf(device.userHashId), _uiState.value.userGenderId)
 
                     result.onSuccess { profiles ->
-                        val beaconUser = profiles.firstOrNull()
-                        if (beaconUser != null) {
+                        val profileResponse = profiles.firstOrNull()
+                        if (profileResponse != null) {
                             val enrichedDevice = device.copy(
-                                username = beaconUser.username,
-                                fullName = beaconUser.fullName,
-                                profilePhoto = beaconUser.profilePhotoUrl,
-                                description = beaconUser.about,
+                                username = profileResponse.username,
+                                fullName = profileResponse.fullName,
+                                profilePhotoUrl = profileResponse.profilePhotoUrl,
+                                description = profileResponse.about,
                                 distance = null,
                                 isEnriched = true
                             )
 
-                            enrichedDevices[device.bluetoothAddress] = enrichedDevice
+                            enrichedDevices[device.userHashId] = enrichedDevice
 
                             val updatedDevices = _uiState.value.devices.map {
-                                if (it.bluetoothAddress == device.bluetoothAddress) enrichedDevice else it
+                                if (it.userHashId == device.userHashId) enrichedDevice else it
                             }
                             _uiState.value = _uiState.value.copy(devices = updatedDevices)
                         }
                     }.onFailure { error ->
-                        val enrichedDevice = device.copy(username = "Unknow", isEnriched = true)
-                        enrichedDevices[device.bluetoothAddress] = enrichedDevice
+                        val enrichedDevice = device.copy(username = "Unknown", fullName = "Unknown", isEnriched = true)
+                        enrichedDevices[device.userHashId] = enrichedDevice
                         val updatedDevices = _uiState.value.devices.map {
-                            if (it.bluetoothAddress == device.bluetoothAddress) enrichedDevice else it
+                            if (it.userHashId == device.userHashId) enrichedDevice else it
                         }
                         _uiState.value = _uiState.value.copy(devices = updatedDevices)
-                        println("Failed to enrich device ${device.bluetoothAddress}: ${error.message}")
+                        logger.e(
+                            "UsersAroundViewModel",
+                            "Failed to enrich device ${device.userHashId}",
+                            error
+                        )
                     }
                 }
             }
@@ -206,8 +207,7 @@ class UsersAroundViewModel(
     }
 
     fun stopScanning() {
-        bluetoothManager.stopScanning()
-        bluetoothManager.stopAdvertising()
+        bluetoothScanner.stopScanning()
         _uiState.value = _uiState.value.copy(isScanning = false)
     }
 
@@ -216,13 +216,12 @@ class UsersAroundViewModel(
     }
 
     fun requestPermissions() {
-        bluetoothManager.openBluetoothPermissionsSettings()
+        bluetoothPermissions.openPermissionsSettings()
     }
 
     fun checkPermissions() {
-        bluetoothManager.checkBluetoothPermissions()
+        bluetoothPermissions.checkPermissions()
     }
-
 
     override fun onCleared() {
         super.onCleared()

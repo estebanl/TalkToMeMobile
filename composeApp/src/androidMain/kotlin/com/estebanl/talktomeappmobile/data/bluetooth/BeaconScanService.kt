@@ -4,7 +4,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
@@ -49,15 +48,22 @@ class BeaconScanService : Service() {
                 beacons.forEach { beacon ->
                     Log.d(TAG, "Background beacon detected: UUID=${beacon.id1}, Major=${beacon.id2}, Minor=${beacon.id3}, RSSI=${beacon.rssi}")
 
+                    val major = beacon.id2.toInt()
+                    val minor = beacon.id3.toInt()
+
+                    if (major <= 0 || minor <= 0) return@forEach
+                    val hash = BeaconDataEncoder.decodeToHash(major, minor)
+
                     val device = com.estebanl.talktomeappmobile.data.model.BluetoothDevice(
                         name = "User ${beacon.id2}:${beacon.id3}",
                         bluetoothAddress = beacon.bluetoothAddress,
                         bluetoothName = beacon.bluetoothName,
                         rssi = beacon.rssi,
-                        major = beacon.id2.toInt(),
-                        minor = beacon.id3.toInt(),
+                        major = major,
+                        minor = minor,
                         proximityUUID = beacon.id1.toString(),
                         measuredPower = beacon.txPower,
+                        userHashId = hash,
                         distance = "${beacon.distance}"
                     )
 
@@ -99,7 +105,7 @@ class BeaconScanService : Service() {
             ).apply {
                 description = "Scanning for nearby beacons"
             }
-            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager = getSystemService(Service.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
         }
     }

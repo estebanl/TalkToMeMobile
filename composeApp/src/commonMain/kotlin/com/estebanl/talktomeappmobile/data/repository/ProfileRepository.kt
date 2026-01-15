@@ -3,6 +3,7 @@ package com.estebanl.talktomeappmobile.data.repository
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
 import com.estebanl.talktomeappmobile.data.network.models.GetProfilesByHashIdsModel
+import com.estebanl.talktomeappmobile.data.network.models.ProfilePhotoResponse
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.firstOrNull
@@ -75,8 +76,9 @@ class ProfileRepository(
     suspend fun uploadPhoto(
         photoData: ByteArray,
         photoFileName: String,
+        photoMimeType: String,
         description: String? = null
-    ): Result<ProfileResponse> {
+    ): Result<ProfilePhotoResponse> {
         return try {
             val username = preferencesManager.userName.firstOrNull()
             val userEmail = preferencesManager.userEmail.firstOrNull()
@@ -90,10 +92,12 @@ class ProfileRepository(
                 userEmail = userEmail,
                 photoData = photoData,
                 photoFileName = photoFileName,
+                photoMimeType = photoMimeType,
                 description = description
             )
 
             if (response.isSuccess && response.data != null) {
+                logger.d(TAG, "Photo uploaded successfully: $response")
                 Result.success(response.data)
             } else {
                 logger.e(TAG, "Failed to upload photo: $response")

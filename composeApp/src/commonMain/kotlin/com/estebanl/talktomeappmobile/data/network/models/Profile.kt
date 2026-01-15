@@ -63,3 +63,9 @@ data class UpdateWhoCanTalkProfileModel(
     val whoCanTalk: String
 )
 
+@Serializable
+data class ProfilePhotoResponse(
+    val photoUrl: String = "",
+    val userId: String? = null
+)
+

@@ -21,6 +21,7 @@ actual fun PlatformProfileScreen(
             viewModel.uploadPhoto(
                 photoData = it.data,
                 fileName = it.fileName,
+                mimeType = it.mimeType,
                 description = pendingDescription
             )
             pendingDescription = null

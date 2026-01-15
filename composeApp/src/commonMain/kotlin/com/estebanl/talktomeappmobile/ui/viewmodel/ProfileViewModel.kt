@@ -54,7 +54,7 @@ class ProfileViewModel(
         }
     }
 
-    fun uploadPhoto(photoData: ByteArray, fileName: String, description: String? = null) {
+    fun uploadPhoto(photoData: ByteArray, fileName: String, mimeType: String, description: String? = null) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isUploading = true,
@@ -62,15 +62,15 @@ class ProfileViewModel(
                 uploadSuccess = false
             )
 
-            val result = profileRepository.uploadPhoto(photoData, fileName, description)
+            val result = profileRepository.uploadPhoto(photoData, fileName, mimeType, description)
 
             result.fold(
-                onSuccess = { profile ->
+                onSuccess = { photoResponse ->
                     _uiState.value = _uiState.value.copy(
                         isUploading = false,
-                        uploadSuccess = true,
-                        profile = profile
+                        uploadSuccess = true
                     )
+                    loadProfile()
                 },
                 onFailure = { exception ->
                     _uiState.value = _uiState.value.copy(

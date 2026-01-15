@@ -44,20 +44,20 @@ class ProfileApiService(private val client: HttpClient) {
         userEmail: String,
         photoData: ByteArray,
         photoFileName: String,
+        photoMimeType: String,
         description: String? = null
-    ): CustomResponse<ProfileResponse> {
-        return client.submitFormWithBinaryData(
-            url = "${ApiConstants.BASE_URL}${ApiConstants.Endpoints.PROFILE_ADD_PHOTO}",
-            formData = formData {
-                append("userName", userName)
-                append("userEmail", userEmail)
-                description?.let { append("description", it) }
-                append("photo", photoData, Headers.build {
-                    append(HttpHeaders.ContentType, "image/*")
-                    append(HttpHeaders.ContentDisposition, "filename=\"$photoFileName\"")
-                })
-            }
-        ).body()
+    ): CustomResponse<ProfilePhotoResponse> {
+
+        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_PROFILE_PHOTO}") {
+            setBody(MultiPartFormDataContent(
+                formData {
+                    append("photo", photoData, Headers.build {
+                        append(HttpHeaders.ContentType, photoMimeType)
+                        append(HttpHeaders.ContentDisposition, "filename=\"${photoFileName}\"")
+                    })
+                }
+            ))
+        }.body()
     }
 }
 

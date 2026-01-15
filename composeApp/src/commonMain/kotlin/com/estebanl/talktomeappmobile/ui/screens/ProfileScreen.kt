@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.estebanl.talktomeappmobile.data.file.FileData
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -53,11 +54,11 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ProfileScreen(
     viewModel: ProfileViewModel = koinViewModel(),
     onLogout: () -> Unit = {},
-    onImagePick: ((String?, (ByteArray, String) -> Unit) -> Unit)? = null
+    onImagePick: ((String?, (FileData) -> Unit) -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var photoDescription by remember { mutableStateOf("") }
-    var selectedPhotoData by remember { mutableStateOf<Pair<ByteArray, String>?>(null) }
+    var selectedPhotoData by remember { mutableStateOf<FileData?>(null) }
 
     LaunchedEffect(uiState.uploadSuccess) {
         if (uiState.uploadSuccess) {
@@ -129,11 +130,7 @@ fun ProfileScreen(
                         // Avatar Section
                         item {
                             Box(contentAlignment = Alignment.BottomEnd) {
-                                val model = if (selectedPhotoData != null) {
-                                    selectedPhotoData!!.first
-                                } else {
-                                    profile.profilePhotoUrl
-                                }
+                                val model = selectedPhotoData?.data ?: profile.profilePhotoUrl
 
                                 AsyncImage(
                                     model = model,
@@ -148,8 +145,8 @@ fun ProfileScreen(
 
                                 IconButton(
                                     onClick = {
-                                        onImagePick?.invoke(photoDescription) { data, fileName ->
-                                            selectedPhotoData = Pair(data, fileName)
+                                        onImagePick?.invoke(photoDescription) { fileData ->
+                                            selectedPhotoData = fileData
                                         }
                                     },
                                     modifier = Modifier
@@ -383,10 +380,11 @@ fun ProfileScreen(
                             Spacer(Modifier.height(8.dp))
                             Button(
                                 onClick = {
-                                    selectedPhotoData?.let { (data, fileName) ->
+                                    selectedPhotoData?.let { fileData ->
                                         viewModel.uploadPhoto(
-                                            photoData = data,
-                                            fileName = fileName,
+                                            photoData = fileData.data,
+                                            fileName = fileData.fileName,
+                                            mimeType = fileData.mimeType,
                                             description = photoDescription.takeIf { it.isNotBlank() }
                                         )
                                     }

@@ -96,7 +96,7 @@ class UsersAroundViewModel(
         }
 
         viewModelScope.launch {
-            combine(bluetoothPermissions.isBluetoothEnabled,bluetoothPermissions.hasPermissions,
+            combine(bluetoothPermissions.isBluetoothEnabled, bluetoothPermissions.hasPermissions,
                 userPreferencesManager.beaconData) { isBluetoothEnabled, hasPermissions, userData ->
                 isBluetoothEnabled && hasPermissions && !userData.userId.isNullOrEmpty()
             }.collect { isReady ->

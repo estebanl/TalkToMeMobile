@@ -356,6 +356,7 @@ fun ScanFab(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BluetoothDeviceItem(
     device: BluetoothDevice,
@@ -379,28 +380,40 @@ fun BluetoothDeviceItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = device.fullName ?: device.name,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                    TooltipBox(
+                        modifier = modifier,
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                        tooltip = {
+                            PlainTooltip { Text(device.userHashId.toString()) }
+                        },
+                        state = rememberTooltipState()
+                    ) {
+                        Text(
+                            text = device.fullName ?: device.name,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
                         )
-                    )
+                    }
+
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = device.userHashId.toString(),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = Color.White.copy(alpha = 0.7f)
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "${device.username}",
+                        text = "${device.username} (${device.rssi} dBm)",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f)
                         )
                     )
                 }
+
+                val color: Color = device.rssi?.let { rssi ->
+                    when {
+                        rssi > -50 -> Color(0xFF4CAF50)
+                        rssi > -70 -> Color(0xFFFFC107)
+                        else -> Color(0xFFFF5252)
+                    }
+                } ?: Color(0xFF3A3450)
+
 
                 device.profilePhotoUrl?.let { photoUrl ->
                     Spacer(modifier = Modifier.width(12.dp))
@@ -410,56 +423,11 @@ fun BluetoothDeviceItem(
                         modifier = Modifier
                             .size(60.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF3A3450))
+                            .background(color)
                             .border(2.dp, Color(0xFF6C5CE7), CircleShape),
                         contentScale = ContentScale.Crop
                     )
                 }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                device.rssi?.let { rssi ->
-                    DeviceInfoChip(
-                        label = "Signal",
-                        value = "$rssi dBm",
-                        color = when {
-                            rssi > -50 -> Color(0xFF4CAF50)
-                            rssi > -70 -> Color(0xFFFFC107)
-                            else -> Color(0xFFFF5252)
-                        }
-                    )
-                }
-
-                device.bondState?.let { bondState ->
-                    DeviceInfoChip(
-                        label = "Bond",
-                        value = bondState,
-                        color = Color(0xFF03A9F4)
-                    )
-                }
-            }
-
-            device.deviceClass?.let { deviceClass ->
-                Spacer(modifier = Modifier.height(8.dp))
-                DeviceInfoChip(
-                    label = "Class",
-                    value = deviceClass,
-                    color = Color(0xFF9C27B0)
-                )
-            }
-
-            device.bluetoothName?.let { bluetoothName ->
-                Spacer(modifier = Modifier.height(8.dp))
-                DeviceInfoChip(
-                    label = "Bluetooth Name",
-                    value = bluetoothName,
-                    color = Color.Green
-                )
             }
         }
     }

@@ -2,6 +2,7 @@ package com.estebanl.talktomeappmobile.data.repository
 
 import com.estebanl.talktomeappmobile.data.network.api.ChatApiService
 import com.estebanl.talktomeappmobile.data.network.models.ChatSendMessageRequest
+import com.estebanl.talktomeappmobile.data.network.models.ChatsResponseData
 import com.estebanl.talktomeappmobile.logging.Logger
 
 class ChatRepository(
@@ -28,6 +29,21 @@ class ChatRepository(
             }
         } catch (e: Exception) {
             logger.e(TAG, "Error sending message", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun getChats(page: Int = 1, limit: Int = 20): Result<ChatsResponseData> {
+        return try {
+            val response = chatApiService.getChats(page, limit)
+            if (response.isSuccess && response.data != null) {
+                Result.success(response.data)
+            } else {
+                logger.e(TAG, "Get chats failed: $response")
+                Result.failure(Exception(response.message ?: "Get chats failed"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Error getting chats", e)
             Result.failure(e)
         }
     }

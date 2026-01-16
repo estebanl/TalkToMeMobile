@@ -38,6 +38,7 @@ object ApiConstants {
 
         // Chat endpoints
         const val CHAT_SEND_MESSAGE = "/api/Chat/Message"
+        const val CHAT_LIST = "/api/Chat"
 
         const val GENDER_GET_ALL = "/api/gender/"
 

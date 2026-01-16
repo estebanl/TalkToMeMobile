@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -79,7 +82,40 @@ fun ChatScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text(text = "Your conversations will appear here", style = MaterialTheme.typography.bodyMedium)
+            if (userId.isNullOrBlank()) {
+                val chatsState by viewModel.chatsState.collectAsState()
+
+                LaunchedEffect(chatsState.errorMessage) {
+                    chatsState.errorMessage?.let { message ->
+                        snackbarHostState.showSnackbar(message)
+                        viewModel.clearChatsError()
+                    }
+                }
+
+                if (chatsState.isLoading) {
+                    CircularProgressIndicator()
+                } else if (chatsState.chats.isEmpty()) {
+                    Text(text = "No conversations yet", style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                        items(chatsState.chats) { chat ->
+                            Column(modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { /* TODO: navigate to selected chat */ }
+                                .padding(vertical = 8.dp)
+                            ) {
+                                Text(text = chat.lastMessage ?: "New conversation", style = MaterialTheme.typography.bodyMedium)
+                                Text(text = "Participants: ${chat.participantIds.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                                chat.lastMessageTimestamp?.let { timestamp ->
+                                    Text(text = timestamp, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                Text(text = "Your conversations will appear here", style = MaterialTheme.typography.bodyMedium)
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
 

@@ -52,3 +52,12 @@ Content-Type: application/json
 }
 
 ###
+
+
+### GET request to example server
+
+GET {{url}}/api/Chat
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+###

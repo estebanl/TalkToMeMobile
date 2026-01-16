@@ -32,7 +32,7 @@ import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
 import com.estebanl.talktomeappmobile.ui.screens.PlatformProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
-import com.estebanl.talktomeappmobile.ui.screens.UsersAroundScreen
+import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
 import org.koin.compose.koinInject
 import kotlin.reflect.KClass
@@ -183,7 +183,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                     )
                 }
                 composable<PeopleRoute> {
-                    UsersAroundScreen()
+                    PeopleScreen()
                 }
                 composable<ChatRoute> {
                     ChatScreen()

@@ -30,11 +30,14 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.people_around_you
 
 @Composable
-fun UsersAroundScreen(
+fun PeopleScreen(
     viewModel: UsersAroundViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -42,11 +45,6 @@ fun UsersAroundScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME){
         println("UsersAroundScreen: ON_RESUME")
         viewModel.checkPermissions()
-    }
-
-    LaunchedEffect(Unit) {
-        //viewModel.refreshPermissionStatus()
-        //viewModel.startScanning()
     }
 
     DisposableEffect(Unit) {
@@ -176,7 +174,7 @@ fun HeaderSection(
         ) {
             Column {
                 Text(
-                    text = "Nearby Devices",
+                    text = stringResource(Res.string.people_around_you),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = Color.White

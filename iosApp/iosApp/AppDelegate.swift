@@ -2,6 +2,7 @@ import UIKit
 import FirebaseCore
 import FirebaseMessaging
 import UserNotifications
+import ComposeApp
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate, MessagingDelegate {
     
@@ -54,7 +55,11 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         print("Firebase registration token: \(fcmToken ?? "nil")")
-        
+
+        let calculator = Calculator()
+        let result = calculator.sum(a: 5, b: 10)
+        print("Sum: \(result)")
+
         // Send token to your backend server if needed
         if let token = fcmToken {
             // TODO: Send FCM token to your backend

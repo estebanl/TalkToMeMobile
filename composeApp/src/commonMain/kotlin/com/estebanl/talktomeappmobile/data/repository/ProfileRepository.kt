@@ -108,6 +108,7 @@ class ProfileRepository(
             val response = profileApiService.updateFcmToken(model)
 
             if (response.isSuccess) {
+                logger.d(TAG, "FCM token updated successfully: $response")
                 preferencesManager.saveFcmToken(fcmToken)
                 Result.success(Unit)
             } else {

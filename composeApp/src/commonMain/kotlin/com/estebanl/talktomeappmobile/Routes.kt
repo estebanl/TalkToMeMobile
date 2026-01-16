@@ -22,7 +22,12 @@ data class PeopleRoute(val title: String = "People")
 
 @Serializable
 @SerialName("ChatRoute")
-data class ChatRoute(val title: String = "Chat")
+data class ChatRoute(
+    val userId: String? = null,
+    val fullName: String = "",
+    val username: String = "",
+    val title: String = "Chat"
+)
 
 @Serializable
 @SerialName("ProfileRoute")

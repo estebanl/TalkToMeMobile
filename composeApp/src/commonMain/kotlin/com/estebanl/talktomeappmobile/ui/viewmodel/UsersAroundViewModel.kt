@@ -175,6 +175,7 @@ class UsersAroundViewModel(
                                 fullName = profileResponse.fullName,
                                 profilePhotoUrl = profileResponse.profilePhotoUrl,
                                 description = profileResponse.about,
+                                userId = profileResponse.id,
                                 distance = null,
                                 isEnriched = true
                             )

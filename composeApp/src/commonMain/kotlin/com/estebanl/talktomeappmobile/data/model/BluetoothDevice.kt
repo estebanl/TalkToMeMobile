@@ -7,6 +7,7 @@ data class BluetoothDevice(
     val minor: Int,
     val userHashId: Long,
     val rssi: Int?,
+    val userId: String? = null,
     val bluetoothName: String? = null,
     val deviceClass: String? = null,
     val bondState: String? = null,

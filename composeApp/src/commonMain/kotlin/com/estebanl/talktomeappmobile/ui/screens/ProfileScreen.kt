@@ -361,6 +361,11 @@ fun ProfileScreen(
                                     shape = RoundedCornerShape(12.dp)
                                 )
                             }
+                            item {
+                                Button(onClick = { viewModel.updateFcmToken() }) {
+                                    Text("Update FCM Token")
+                                }
+                            }
                         }
 
                         if (selectedPhotoData != null) {

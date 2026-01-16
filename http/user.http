@@ -24,7 +24,7 @@ Authorization: Bearer {{auth_token}}
 Content-Type: application/json
 
 {
-  "hashes": [-952742358,130493521]
+  "hashes": [-556302317]
 }
 
 ###
@@ -36,6 +36,19 @@ Content-Type: application/json
 
 {
     "email": "tidbits.bout-9k@icloud.com"
+}
+
+###
+
+### Send chat message example
+###POST {{url}}/api/chat/Message
+POST http://localhost:7071/api/Chat/Message
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "recipientId": "06a3280f-aeb1-4a6a-b32a-1c5871aefa14",
+  "messageBody": "hello"
 }
 
 ###

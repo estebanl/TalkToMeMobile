@@ -14,6 +14,7 @@ import com.estebanl.talktomeappmobile.data.notifications.FcmManager
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.data.repository.ChatRepository
+import com.estebanl.talktomeappmobile.ui.viewmodel.ChatViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.LoginViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
@@ -56,4 +57,5 @@ fun appModule() = module {
     viewModelOf(::ProfileViewModel)
 
     viewModelOf(::UsersAroundViewModel)
-}
+    viewModelOf(::ChatViewModel)
+} 

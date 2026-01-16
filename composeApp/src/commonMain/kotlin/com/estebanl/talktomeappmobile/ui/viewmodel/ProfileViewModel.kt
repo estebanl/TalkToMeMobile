@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
+import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.messaging.messaging
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -100,6 +102,13 @@ class ProfileViewModel(
             } catch (e: Exception) {
                 println("Error during logout: ${e.message}")
             }
+        }
+    }
+
+    fun updateFcmToken() {
+        viewModelScope.launch {
+            val token = Firebase.messaging.getToken()
+            profileRepository.updateFcmToken(token)
         }
     }
 }

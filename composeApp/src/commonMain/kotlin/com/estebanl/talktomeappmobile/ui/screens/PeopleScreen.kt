@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.Refresh
@@ -42,7 +43,8 @@ import talktomeappmobile.composeapp.generated.resources.stop
 
 @Composable
 fun PeopleScreen(
-    viewModel: UsersAroundViewModel = koinViewModel()
+    viewModel: UsersAroundViewModel = koinViewModel(),
+    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> }
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -72,7 +74,8 @@ fun PeopleScreen(
             }
         },
         onRequestPermissions = { viewModel.requestPermissions() },
-        onDismissError = { viewModel.clearError() }
+        onDismissError = { viewModel.clearError() },
+        onSendMessage = onSendMessage
     )
 }
 
@@ -85,6 +88,7 @@ fun UsersAroundContent(
     onScanToggle: () -> Unit,
     onRequestPermissions: () -> Unit,
     onDismissError: () -> Unit,
+    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -125,7 +129,8 @@ fun UsersAroundContent(
 
             DeviceListContent(
                 devices = devices,
-                isScanning = isScanning
+                isScanning = isScanning,
+                onSendMessage = onSendMessage
             )
         }
 
@@ -276,6 +281,7 @@ fun ErrorCard(
 fun DeviceListContent(
     devices: List<BluetoothDevice>,
     isScanning: Boolean,
+    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     when {
@@ -288,11 +294,12 @@ fun DeviceListContent(
         else -> {
             DeviceList(
                 devices = devices,
+                onSendMessage = onSendMessage,
                 modifier = modifier
             )
         }
     }
-}
+} 
 
 @Composable
 fun ScanningIndicator(modifier: Modifier = Modifier) {
@@ -329,6 +336,7 @@ fun EmptyDeviceState(modifier: Modifier = Modifier) {
 @Composable
 fun DeviceList(
     devices: List<BluetoothDevice>,
+    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -336,10 +344,10 @@ fun DeviceList(
         modifier = modifier.fillMaxSize()
     ) {
         devices.forEach { device ->
-            BluetoothDeviceItem(device)
+            BluetoothDeviceItem(device, onMessageClick = onSendMessage)
         }
     }
-}
+} 
 
 @Composable
 fun ScanFab(
@@ -365,6 +373,7 @@ fun ScanFab(
 @Composable
 fun BluetoothDeviceItem(
     device: BluetoothDevice,
+    onMessageClick: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -409,6 +418,24 @@ fun BluetoothDeviceItem(
                             color = Color.White.copy(alpha = 0.7f)
                         )
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row {
+                        Button(
+                            onClick = { onMessageClick(device.userId, device.fullName, device.username) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF6C63FF)
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Chat,
+                                contentDescription = "Message",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Message", color = Color.White)
+                        }
+                    }
                 }
 
                 val color: Color = device.rssi?.let { rssi ->
@@ -420,10 +447,12 @@ fun BluetoothDeviceItem(
                 } ?: Color(0xFF3A3450)
 
 
-                device.profilePhotoUrl?.let { photoUrl ->
-                    Spacer(modifier = Modifier.width(12.dp))
+                // Profile photo or initials fallback
+                val initials = device.fullName?.trim()?.take(2)?.uppercase().let { if (it.isNullOrBlank()) "AB" else it }
+                Spacer(modifier = Modifier.width(12.dp))
+                if (device.profilePhotoUrl != null) {
                     AsyncImage(
-                        model = photoUrl,
+                        model = device.profilePhotoUrl,
                         contentDescription = "Profile Photo",
                         modifier = Modifier
                             .size(60.dp)
@@ -432,7 +461,24 @@ fun BluetoothDeviceItem(
                             .border(2.dp, Color(0xFF6C5CE7), CircleShape),
                         contentScale = ContentScale.Crop
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(60.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .border(2.dp, Color(0xFF6C5CE7), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = initials,
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
                 }
+
+
             }
         }
     }

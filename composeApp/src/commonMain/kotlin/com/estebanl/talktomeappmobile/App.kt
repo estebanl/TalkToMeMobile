@@ -10,6 +10,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import coil3.compose.AsyncImage
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -80,6 +86,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
         val isLoggedIn by preferencesManager.isLoggedIn.collectAsState(initial = null)
+        val profilePhotoUrl by preferencesManager.profilePhotoUrl.collectAsState(initial = null)
 
         if (isLoggedIn == null) {
             LoadingScreen()
@@ -107,7 +114,20 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                             }
 
                             NavigationBarItem(
-                                icon = { Icon(item.icon, contentDescription = item.label) },
+                                icon = {
+                                    if (item.routeClass == ProfileRoute::class && profilePhotoUrl != null) {
+                                        AsyncImage(
+                                            model = profilePhotoUrl,
+                                            contentDescription = item.label,
+                                            modifier = Modifier
+                                                .size(24.dp)
+                                                .clip(CircleShape),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Icon(item.icon, contentDescription = item.label)
+                                    }
+                                },
                                 label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
                                 selected = selected,
                                 onClick = {

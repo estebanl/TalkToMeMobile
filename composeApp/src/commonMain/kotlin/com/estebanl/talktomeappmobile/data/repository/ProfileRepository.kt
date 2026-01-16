@@ -17,22 +17,6 @@ class ProfileRepository(
         private const val TAG = "ProfileRepository"
     }
 
-    suspend fun getProfileByUsername(username: String): Result<ProfileResponse> {
-        return try {
-            val response = profileApiService.getProfileByUsername(username)
-
-            if (response.isSuccess && response.data != null) {
-                Result.success(response.data)
-            } else {
-                logger.e(TAG, "Failed to fetch profile: $response")
-                Result.failure(Exception(response.message ?: "Failed to fetch profile"))
-            }
-        } catch (e: Exception) {
-            logger.e(TAG, "Error fetching profile", e)
-            Result.failure(e)
-        }
-    }
-
     suspend fun getProfilesByHashIds(
         hashIds: List<Long>,
         userGenderId: String? = null
@@ -56,11 +40,13 @@ class ProfileRepository(
         }
     }
 
-    suspend fun getCurrentUserProfile(): Result<ProfileResponse> {
+    suspend fun getUser(): Result<ProfileResponse> {
         return try {
             val response = profileApiService.getUser()
-
             if (response.isSuccess && response.data != null) {
+                if (!response.data.profilePhotoUrl.isNullOrEmpty()){
+                    preferencesManager.saveProfilePhotoUrl(response.data.profilePhotoUrl)
+                }
                 Result.success(response.data)
             } else {
                 logger.e(TAG, "Failed to fetch user: $response")
@@ -99,6 +85,11 @@ class ProfileRepository(
 
             if (response.isSuccess && response.data != null) {
                 logger.d(TAG, "Photo uploaded successfully: $response")
+                // Save profile photo url to preferences so the app can show the image in UI (e.g., bottom nav)
+                val photoUrl = response.data.photoUrl
+                if (photoUrl.isNotBlank()) {
+                    preferencesManager.saveProfilePhotoUrl(photoUrl)
+                }
                 Result.success(response.data)
             } else {
                 logger.e(TAG, "Failed to upload photo: $response")

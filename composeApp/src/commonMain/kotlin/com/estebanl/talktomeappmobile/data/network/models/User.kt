@@ -53,7 +53,9 @@ data class AuthenticationResponseModel(
     val name: String? = null,
     val surName: String? = null,
     val hashId: Long? = null,
-    val userid: String? = null
+    val userid: String? = null,
+    @SerialName("profilePhotoUrl")
+    val profilePhotoUrl: String? = null,
 )
 
 @Serializable

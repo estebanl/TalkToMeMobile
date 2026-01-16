@@ -35,7 +35,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
-            val result = profileRepository.getCurrentUserProfile()
+            val result = profileRepository.getUser()
 
             result.fold(
                 onSuccess = { profile ->

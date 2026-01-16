@@ -24,6 +24,7 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
         private val NAME = stringPreferencesKey("name")
         private val SURNAME = stringPreferencesKey("surname")
         private val HASH_ID = stringPreferencesKey("hash_id")
+        private val PROFILE_PHOTO_URL = stringPreferencesKey("profile_photo_url")
     }
 
     open val authToken: Flow<String?> = dataStore.data.map { preferences ->
@@ -56,6 +57,20 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
 
     open val fcmToken: Flow<String?> = dataStore.data.map { preferences ->
         preferences[FCM_TOKEN]
+    }
+
+    suspend fun saveProfilePhotoUrl(url: String?) {
+        dataStore.edit { preferences ->
+            if (url == null) {
+                preferences.remove(PROFILE_PHOTO_URL)
+            } else {
+                preferences[PROFILE_PHOTO_URL] = url
+            }
+        }
+    }
+
+    val profilePhotoUrl: Flow<String?> = dataStore.data.map { preferences ->
+        preferences[PROFILE_PHOTO_URL]
     }
 
     val genderId: Flow<String?> = dataStore.data.map { preferences ->
@@ -143,7 +158,8 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
         name: String? = null,
         surName: String? = null,
         hashId: Long? = null,
-        fcmToken: String? = null
+        fcmToken: String? = null,
+        profilePhotoUrl: String? = null
     ) {
         dataStore.edit { preferences ->
             preferences[AUTH_TOKEN] = authToken
@@ -158,6 +174,7 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
             surName?.let { preferences[SURNAME] = it }
             hashId?.let { preferences[HASH_ID] = it.toString() }
             fcmToken?.let { preferences[FCM_TOKEN] = it }
+            profilePhotoUrl?.let { preferences[PROFILE_PHOTO_URL] = it }
         }
     }
 

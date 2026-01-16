@@ -182,34 +182,6 @@ fun HeaderSection(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 BluetoothStatusRow(isBluetoothEnabled = isBluetoothEnabled)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Username: $userName",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Userid: $userUuid",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "HashId: $hashId \n  LocalHashId: $localHashId",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Minor: $minor - Major: $major",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                )
             }
         }
 
@@ -364,7 +336,7 @@ fun EmptyDeviceState(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "No devices found\nTap refresh to scan",
+            text = stringResource(Res.string.no_users_found_tap_refresh),
             color = Color.White.copy(alpha = 0.6f),
             style = MaterialTheme.typography.bodyLarge
         )

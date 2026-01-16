@@ -1,3 +1,4 @@
 <resources>
     <string name="people_around_you">People around you</string>
+    <string name="no_users_found_tap_refresh">No users found\nTap refresh to scan</string>
 </resources>

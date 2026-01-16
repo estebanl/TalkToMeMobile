@@ -39,7 +39,7 @@ class ProfileApiService(private val client: HttpClient) {
         }.body()
     }
 
-    suspend fun updateFcmToken(model: UpdateFcmTokenRequestModel): CustomResponse<Any> {
+    suspend fun updateFcmToken(model: UpdateFcmTokenRequestModel): CustomResponse<ProfileResponse> {
         return client.put("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_FCM_TOKEN}") {
             contentType(ContentType.Application.Json)
             setBody(model)

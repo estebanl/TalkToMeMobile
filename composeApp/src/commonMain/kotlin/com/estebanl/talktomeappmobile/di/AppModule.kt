@@ -9,6 +9,7 @@ import com.estebanl.talktomeappmobile.data.network.api.GenderApiService
 import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
 import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.api.WalkingViewApiService
+import com.estebanl.talktomeappmobile.data.notifications.FcmManager
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
@@ -41,6 +42,8 @@ fun appModule() = module {
     single { TokenManager(get(), get(), get()) }
     single { UserRepository(get(), get(), get()) }
     single { ProfileRepository(get(), get(),get()) }
+    // FCM manager: observes token and registers it for authenticated users
+    single { FcmManager(get(), get(), get()) }
 
     viewModelOf(::RegisterViewModel)
     viewModelOf(::LoginViewModel)

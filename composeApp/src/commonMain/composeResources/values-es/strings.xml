@@ -1,4 +1,6 @@
 <resources>
     <string name="people_around_you">Gente alrededor</string>
-    <string name="no_users_found_tap_refresh">No se encontraron usuarios\nToca actualizar para escanear</string>
+    <string name="no_users_found_tap_refresh">No se encontraron usuarios\nPulsa buscar para escanear</string>
+    <string name="search">Buscar</string>
+    <string name="stop">Detener</string>
 </resources>

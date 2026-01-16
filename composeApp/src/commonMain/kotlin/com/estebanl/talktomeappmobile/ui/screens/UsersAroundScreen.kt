@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,7 +33,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.no_users_found_tap_refresh
 import talktomeappmobile.composeapp.generated.resources.people_around_you
+import talktomeappmobile.composeapp.generated.resources.search
+import talktomeappmobile.composeapp.generated.resources.stop
 
 @Composable
 fun PeopleScreen(
@@ -58,8 +60,6 @@ fun PeopleScreen(
         isScanning = uiState.isScanning,
         isBluetoothEnabled = uiState.isBluetoothEnabled,
         error = uiState.error,
-        userName = uiState.userName,
-        userUuid = uiState.userId,
         onScanToggle = {
             if (uiState.isBluetoothEnabled) {
                 if (uiState.isScanning) {
@@ -70,11 +70,7 @@ fun PeopleScreen(
             }
         },
         onRequestPermissions = { viewModel.requestPermissions() },
-        onDismissError = { viewModel.clearError() },
-        hashId = uiState.hashId ?: 0,
-        localHashId = uiState.localHashId ?: 0,
-        minor = uiState.minor ?: 0,
-        major = uiState.major ?: 0
+        onDismissError = { viewModel.clearError() }
     )
 }
 
@@ -84,12 +80,6 @@ fun UsersAroundContent(
     isScanning: Boolean,
     isBluetoothEnabled: Boolean,
     error: String?,
-    userName: String,
-    userUuid: String,
-    hashId: Long,
-    localHashId: Long,
-    minor: Int,
-    major: Int,
     onScanToggle: () -> Unit,
     onRequestPermissions: () -> Unit,
     onDismissError: () -> Unit,
@@ -110,13 +100,7 @@ fun UsersAroundContent(
         ) {
             HeaderSection(
                 isBluetoothEnabled = isBluetoothEnabled,
-                userName = userName,
-                userUuid = userUuid,
                 onRequestPermissions = onRequestPermissions,
-                hashId = hashId,
-                localHashId = localHashId,
-                minor = minor,
-                major = major
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -157,15 +141,9 @@ fun UsersAroundContent(
 @Composable
 fun HeaderSection(
     isBluetoothEnabled: Boolean,
-    userName: String,
-    userUuid: String,
     onRequestPermissions: () -> Unit = {},
     modifier: Modifier = Modifier,
-    hashId: Long,
-    localHashId: Long,
-    minor: Int,
-    major: Int
-) {
+    ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -371,9 +349,9 @@ fun ScanFab(
         containerColor = if (isBluetoothEnabled) Color(0xFF6C63FF) else Color.Gray,
         contentColor = Color.White
     ) {
-        Icon(
-            imageVector = if (isScanning) Icons.Default.Stop else Icons.Default.Refresh,
-            contentDescription = if (isScanning) "Stop Scanning" else "Start Scanning"
+        Text(
+            text = if (isScanning) stringResource(Res.string.stop) else stringResource(Res.string.search),
+            style = MaterialTheme.typography.labelLarge.copy(color = Color.White)
         )
     }
 }
@@ -528,12 +506,6 @@ fun PreviewHeaderSection() {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             HeaderSection(
                 isBluetoothEnabled = true,
-                userName = "JohnDoe",
-                userUuid = "123e4567-e89b-12d3-a456-426614174000",
-                hashId = 123456789,
-                localHashId = 987654321,
-                minor = 1,
-                major = 2
             )
         }
     }
@@ -546,12 +518,6 @@ fun PreviewHeaderSectionBluetoothOff() {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             HeaderSection(
                 isBluetoothEnabled = false,
-                userName = "JohnDoe",
-                userUuid = "123e4567-e89b-12d3-a456-426614174000",
-                hashId = 123456789,
-                localHashId = 987654321,
-                minor = 1,
-                major = 2
             )
         }
     }
@@ -764,15 +730,9 @@ fun PreviewUsersAroundContent() {
             isScanning = false,
             isBluetoothEnabled = true,
             error = null,
-            userName = "JohnDoe",
-            userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
             onDismissError = {},
-            hashId = 123456789,
-            localHashId = 987654321,
-            minor = 1,
-            major = 2
         )
     }
 }
@@ -786,15 +746,9 @@ fun PreviewUsersAroundContentScanning() {
             isScanning = true,
             isBluetoothEnabled = true,
             error = null,
-            userName = "JohnDoe",
-            userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
             onDismissError = {},
-            hashId = 123456789,
-            localHashId = 987654321,
-            minor = 1,
-            major = 2
         )
     }
 }
@@ -808,15 +762,9 @@ fun PreviewUsersAroundContentEmpty() {
             isScanning = false,
             isBluetoothEnabled = true,
             error = null,
-            userName = "JohnDoe",
-            userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
             onDismissError = {},
-            hashId = 123456789,
-            localHashId = 987654321,
-            minor = 1,
-            major = 2
         )
     }
 }

@@ -36,6 +36,9 @@ object ApiConstants {
         const val FIREBASE_UPDATE_TOKEN = "/api/firebase"
         const val FIREBASE_DELETE_MESSAGE = "/api/firebase/delete-message"
 
+        // Chat endpoints
+        const val CHAT_SEND_MESSAGE = "/api/Chat/Message"
+
         const val GENDER_GET_ALL = "/api/gender/"
 
         const val WALKING_VIEW_GET = "/api/walkingView"

@@ -5,6 +5,7 @@ import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
 import com.estebanl.talktomeappmobile.data.network.models.GetProfilesByHashIdsModel
 import com.estebanl.talktomeappmobile.data.network.models.ProfilePhotoResponse
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
+import com.estebanl.talktomeappmobile.data.network.models.UpdateFcmTokenRequestModel
 import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -97,6 +98,24 @@ class ProfileRepository(
             }
         } catch (e: Exception) {
             logger.e(TAG, "Error uploading photo", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateFcmToken(fcmToken: String): Result<Unit> {
+        return try {
+            val model = UpdateFcmTokenRequestModel(fcmToken = fcmToken)
+            val response = profileApiService.updateFcmToken(model)
+
+            if (response.isSuccess) {
+                preferencesManager.saveFcmToken(fcmToken)
+                Result.success(Unit)
+            } else {
+                logger.e(TAG, "Failed to update FCM token: $response")
+                Result.failure(Exception(response.message ?: "Failed to update FCM token"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Error updating FCM token", e)
             Result.failure(e)
         }
     }

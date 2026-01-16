@@ -39,6 +39,13 @@ class ProfileApiService(private val client: HttpClient) {
         }.body()
     }
 
+    suspend fun updateFcmToken(model: UpdateFcmTokenRequestModel): CustomResponse<Any> {
+        return client.put("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_FCM_TOKEN}") {
+            contentType(ContentType.Application.Json)
+            setBody(model)
+        }.body()
+    }
+
     suspend fun addPhotoToProfile(
         userName: String,
         userEmail: String,

@@ -139,7 +139,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                                         Icon(item.icon, contentDescription = item.label)
                                     }
                                 },
-                                alwaysShowLabel = true,
+                                alwaysShowLabel = false,
                                 label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
                                 selected = selected,
                                 onClick = {

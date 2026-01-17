@@ -1,27 +1,44 @@
 {
   "project_info": {
-    "project_number": "547903435256",
-    "firebase_url": "https://talktomeapp-4d11c-default-rtdb.firebaseio.com",
-    "project_id": "talktomeapp-4d11c",
-    "storage_bucket": "talktomeapp-4d11c.firebasestorage.app"
+    "project_number": "974843699848",
+    "firebase_url": "https://estebanl.firebaseio.com",
+    "project_id": "estebanl",
+    "storage_bucket": "estebanl.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:547903435256:android:aba73725e2fc5e9a07a60d",
+        "mobilesdk_app_id": "1:974843699848:android:0dd428df4bc2047386753d",
         "android_client_info": {
-          "package_name": "mobile.android.talktome"
+          "package_name": "com.estebanl.notifications"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "974843699848-s5ian2i7b5kbd89tav3ogfm1uajti22e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyBQD86luTR3BWyvtX96BFYC0tjutokjD4Q"
+          "current_key": "AIzaSyDPwCVqmLKmab_2auZLYpRujnyvVwfAs8k"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "974843699848-cp7fau03q1lpgadiaohi8jis1up6iugt.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "974843699848-6g3la60aci53iqonvod68ie5bo9h72ug.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.estebanl.notifications"
+              }
+            }
+          ]
         }
       }
     }

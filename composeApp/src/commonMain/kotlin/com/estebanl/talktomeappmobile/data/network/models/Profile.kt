@@ -16,10 +16,10 @@ data class ProfileResponse(
     val email: String,
     val name: String,
     val surname: String,
-    val genderId: String?,
-    val genderName: String?,
-    val birthday: String?,
-    val displayedBirthday: String?,
+    val genderId: String? = null,
+    val genderName: String? = null,
+    val birthday: String? = null,
+    val displayedBirthday: String? = null,
     val creationDate: String? = null,
     val profilePhotoUrl: String? = null,
     val photoOfTheDay: String? = null,
@@ -61,5 +61,11 @@ data class GetProfilesByHashIdsModel(
 data class UpdateWhoCanTalkProfileModel(
     val userName: String,
     val whoCanTalk: String
+)
+
+@Serializable
+data class ProfilePhotoResponse(
+    val photoUrl: String = "",
+    val userId: String? = null
 )
 

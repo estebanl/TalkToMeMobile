@@ -10,6 +10,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import coil3.compose.AsyncImage
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -19,6 +25,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
+import com.estebanl.talktomeappmobile.data.notifications.FcmManager
 import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
@@ -26,7 +33,7 @@ import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
 import com.estebanl.talktomeappmobile.ui.screens.PlatformProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
-import com.estebanl.talktomeappmobile.ui.screens.UsersAroundScreen
+import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
 import org.koin.compose.koinInject
 import kotlin.reflect.KClass
@@ -80,6 +87,17 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
         val isLoggedIn by preferencesManager.isLoggedIn.collectAsState(initial = null)
+        val profilePhotoUrl by preferencesManager.profilePhotoUrl.collectAsState(initial = null)
+        val fcmManager: FcmManager = koinInject()
+
+        // Start/stop FCM observation based on login state so we only register tokens for authenticated users
+        LaunchedEffect(isLoggedIn) {
+            if (isLoggedIn == true) {
+                fcmManager.start()
+            } else {
+                fcmManager.stop()
+            }
+        }
 
         if (isLoggedIn == null) {
             LoadingScreen()
@@ -107,7 +125,21 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                             }
 
                             NavigationBarItem(
-                                icon = { Icon(item.icon, contentDescription = item.label) },
+                                icon = {
+                                    if (item.routeClass == ProfileRoute::class && profilePhotoUrl != null) {
+                                        AsyncImage(
+                                            model = profilePhotoUrl,
+                                            contentDescription = item.label,
+                                            modifier = Modifier
+                                                .size(24.dp)
+                                                .clip(CircleShape),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Icon(item.icon, contentDescription = item.label)
+                                    }
+                                },
+                                alwaysShowLabel = false,
                                 label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
                                 selected = selected,
                                 onClick = {
@@ -163,10 +195,27 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                     )
                 }
                 composable<PeopleRoute> {
-                    UsersAroundScreen()
+                    PeopleScreen(
+                        onSendMessage = { userId, fullName, username ->
+                            navController.navigate(
+                                ChatRoute(
+                                    userId = userId,
+                                    fullName = fullName ?: "",
+                                    username = username ?: ""
+                                )
+                            ) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    )
                 }
-                composable<ChatRoute> {
-                    ChatScreen()
+                composable<ChatRoute> { backStackEntry ->
+                    val route: ChatRoute = backStackEntry.toRoute()
+                    ChatScreen(
+                        userId = route.userId,
+                        fullName = route.fullName,
+                        username = route.username
+                    )
                 }
                 composable<ProfileRoute> {
                     PlatformProfileScreen(

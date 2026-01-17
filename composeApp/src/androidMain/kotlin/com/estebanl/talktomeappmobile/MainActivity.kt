@@ -44,6 +44,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // Runtime notification permission launcher (Android 13+)
+    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+        if (isGranted) {
+            Log.d(TAG, "Notification permission granted")
+        } else {
+            Log.e(TAG, "Notification permission denied")
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -61,6 +70,9 @@ class MainActivity : ComponentActivity() {
                 App(onRequestBluetoothPermissions = { requestBluetoothPermissions() })
             }
         }
+
+        // Request runtime notification permission when app starts (Android 13+)
+        requestNotificationPermission()
     }
 
     fun getBackgroundLabel(context: Context): CharSequence {
@@ -146,6 +158,16 @@ class MainActivity : ComponentActivity() {
                 backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
             } else {
                 Log.d(TAG, "Background location permission already granted")
+            }
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                Log.d(TAG, "Notification permission already granted")
             }
         }
     }

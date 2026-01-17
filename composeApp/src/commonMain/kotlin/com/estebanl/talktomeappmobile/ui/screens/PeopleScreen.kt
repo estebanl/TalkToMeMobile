@@ -4,45 +4,53 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
 import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.no_users_found_tap_refresh
+import talktomeappmobile.composeapp.generated.resources.people_around_you
+import talktomeappmobile.composeapp.generated.resources.search
+import talktomeappmobile.composeapp.generated.resources.stop
 
 @Composable
-fun UsersAroundScreen(
-    viewModel: UsersAroundViewModel = koinViewModel()
+fun PeopleScreen(
+    viewModel: UsersAroundViewModel = koinViewModel(),
+    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> }
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME){
         println("UsersAroundScreen: ON_RESUME")
         viewModel.checkPermissions()
-    }
-
-    LaunchedEffect(Unit) {
-        //viewModel.refreshPermissionStatus()
-        //viewModel.startScanning()
     }
 
     DisposableEffect(Unit) {
@@ -56,8 +64,6 @@ fun UsersAroundScreen(
         isScanning = uiState.isScanning,
         isBluetoothEnabled = uiState.isBluetoothEnabled,
         error = uiState.error,
-        userName = uiState.userName,
-        userUuid = uiState.userId,
         onScanToggle = {
             if (uiState.isBluetoothEnabled) {
                 if (uiState.isScanning) {
@@ -69,10 +75,7 @@ fun UsersAroundScreen(
         },
         onRequestPermissions = { viewModel.requestPermissions() },
         onDismissError = { viewModel.clearError() },
-        hashId = uiState.hashId ?: 0,
-        localHashId = uiState.localHashId ?: 0,
-        minor = uiState.minor ?: 0,
-        major = uiState.major ?: 0
+        onSendMessage = onSendMessage
     )
 }
 
@@ -82,15 +85,10 @@ fun UsersAroundContent(
     isScanning: Boolean,
     isBluetoothEnabled: Boolean,
     error: String?,
-    userName: String,
-    userUuid: String,
-    hashId: Long,
-    localHashId: Long,
-    minor: Int,
-    major: Int,
     onScanToggle: () -> Unit,
     onRequestPermissions: () -> Unit,
     onDismissError: () -> Unit,
+    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -108,13 +106,7 @@ fun UsersAroundContent(
         ) {
             HeaderSection(
                 isBluetoothEnabled = isBluetoothEnabled,
-                userName = userName,
-                userUuid = userUuid,
                 onRequestPermissions = onRequestPermissions,
-                hashId = hashId,
-                localHashId = localHashId,
-                minor = minor,
-                major = major
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -137,7 +129,8 @@ fun UsersAroundContent(
 
             DeviceListContent(
                 devices = devices,
-                isScanning = isScanning
+                isScanning = isScanning,
+                onSendMessage = onSendMessage
             )
         }
 
@@ -155,15 +148,9 @@ fun UsersAroundContent(
 @Composable
 fun HeaderSection(
     isBluetoothEnabled: Boolean,
-    userName: String,
-    userUuid: String,
     onRequestPermissions: () -> Unit = {},
     modifier: Modifier = Modifier,
-    hashId: Long,
-    localHashId: Long,
-    minor: Int,
-    major: Int
-) {
+    ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -172,42 +159,17 @@ fun HeaderSection(
         ) {
             Column {
                 Text(
-                    text = "Nearby Devices",
+                    text = stringResource(Res.string.people_around_you),
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = Color.White
-                    )
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.headlineSmall.fontSize, maxFontSize = MaterialTheme.typography.headlineMedium.fontSize, stepSize = 1.sp)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 BluetoothStatusRow(isBluetoothEnabled = isBluetoothEnabled)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Username: $userName",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Userid: $userUuid",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "HashId: $hashId \n  LocalHashId: $localHashId",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Minor: $minor - Major: $major",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                )
             }
         }
 
@@ -319,6 +281,7 @@ fun ErrorCard(
 fun DeviceListContent(
     devices: List<BluetoothDevice>,
     isScanning: Boolean,
+    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     when {
@@ -331,11 +294,12 @@ fun DeviceListContent(
         else -> {
             DeviceList(
                 devices = devices,
+                onSendMessage = onSendMessage,
                 modifier = modifier
             )
         }
     }
-}
+} 
 
 @Composable
 fun ScanningIndicator(modifier: Modifier = Modifier) {
@@ -362,7 +326,7 @@ fun EmptyDeviceState(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "No devices found\nTap refresh to scan",
+            text = stringResource(Res.string.no_users_found_tap_refresh),
             color = Color.White.copy(alpha = 0.6f),
             style = MaterialTheme.typography.bodyLarge
         )
@@ -372,6 +336,7 @@ fun EmptyDeviceState(modifier: Modifier = Modifier) {
 @Composable
 fun DeviceList(
     devices: List<BluetoothDevice>,
+    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -379,10 +344,10 @@ fun DeviceList(
         modifier = modifier.fillMaxSize()
     ) {
         devices.forEach { device ->
-            BluetoothDeviceItem(device)
+            BluetoothDeviceItem(device, onMessageClick = onSendMessage)
         }
     }
-}
+} 
 
 @Composable
 fun ScanFab(
@@ -397,16 +362,18 @@ fun ScanFab(
         containerColor = if (isBluetoothEnabled) Color(0xFF6C63FF) else Color.Gray,
         contentColor = Color.White
     ) {
-        Icon(
-            imageVector = if (isScanning) Icons.Default.Stop else Icons.Default.Refresh,
-            contentDescription = if (isScanning) "Stop Scanning" else "Start Scanning"
+        Text(
+            text = if (isScanning) stringResource(Res.string.stop) else stringResource(Res.string.search),
+            style = MaterialTheme.typography.labelLarge.copy(color = Color.White)
         )
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BluetoothDeviceItem(
     device: BluetoothDevice,
+    onMessageClick: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -427,73 +394,91 @@ fun BluetoothDeviceItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = device.fullName ?: device.name,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                    TooltipBox(
+                        modifier = modifier,
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                        tooltip = {
+                            PlainTooltip { Text(device.userHashId.toString()) }
+                        },
+                        state = rememberTooltipState()
+                    ) {
+                        Text(
+                            text = device.fullName ?: device.name,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
                         )
-                    )
+                    }
+
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = device.userHashId.toString(),
+                        text = "${device.username} (${device.rssi} dBm)",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color.White.copy(alpha = 0.7f)
                         )
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "${device.username}",
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = Color.White.copy(alpha = 0.7f)
-                        )
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                device.rssi?.let { rssi ->
-                    DeviceInfoChip(
-                        label = "Signal",
-                        value = "$rssi dBm",
-                        color = when {
-                            rssi > -50 -> Color(0xFF4CAF50)
-                            rssi > -70 -> Color(0xFFFFC107)
-                            else -> Color(0xFFFF5252)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row {
+                        Button(
+                            onClick = { onMessageClick(device.userId, device.fullName, device.username) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF6C63FF)
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Chat,
+                                contentDescription = "Message",
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Message", color = Color.White)
                         }
-                    )
+                    }
                 }
 
-                device.bondState?.let { bondState ->
-                    DeviceInfoChip(
-                        label = "Bond",
-                        value = bondState,
-                        color = Color(0xFF03A9F4)
+                val color: Color = device.rssi?.let { rssi ->
+                    when {
+                        rssi > -50 -> Color(0xFF4CAF50)
+                        rssi > -70 -> Color(0xFFFFC107)
+                        else -> Color(0xFFFF5252)
+                    }
+                } ?: Color(0xFF3A3450)
+
+
+                // Profile photo or initials fallback
+                val initials = device.fullName?.trim()?.take(2)?.uppercase().let { if (it.isNullOrBlank()) "AB" else it }
+                Spacer(modifier = Modifier.width(12.dp))
+                if (device.profilePhotoUrl != null) {
+                    AsyncImage(
+                        model = device.profilePhotoUrl,
+                        contentDescription = "Profile Photo",
+                        modifier = Modifier
+                            .size(60.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .border(2.dp, Color(0xFF6C5CE7), CircleShape),
+                        contentScale = ContentScale.Crop
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(60.dp)
+                            .clip(CircleShape)
+                            .background(color)
+                            .border(2.dp, Color(0xFF6C5CE7), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = initials,
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
                 }
-            }
 
-            device.deviceClass?.let { deviceClass ->
-                Spacer(modifier = Modifier.height(8.dp))
-                DeviceInfoChip(
-                    label = "Class",
-                    value = deviceClass,
-                    color = Color(0xFF9C27B0)
-                )
-            }
 
-            device.bluetoothName?.let { bluetoothName ->
-                Spacer(modifier = Modifier.height(8.dp))
-                DeviceInfoChip(
-                    label = "Bluetooth Name",
-                    value = bluetoothName,
-                    color = Color.Green
-                )
             }
         }
     }
@@ -540,12 +525,6 @@ fun PreviewHeaderSection() {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             HeaderSection(
                 isBluetoothEnabled = true,
-                userName = "JohnDoe",
-                userUuid = "123e4567-e89b-12d3-a456-426614174000",
-                hashId = 123456789,
-                localHashId = 987654321,
-                minor = 1,
-                major = 2
             )
         }
     }
@@ -558,12 +537,6 @@ fun PreviewHeaderSectionBluetoothOff() {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             HeaderSection(
                 isBluetoothEnabled = false,
-                userName = "JohnDoe",
-                userUuid = "123e4567-e89b-12d3-a456-426614174000",
-                hashId = 123456789,
-                localHashId = 987654321,
-                minor = 1,
-                major = 2
             )
         }
     }
@@ -776,15 +749,9 @@ fun PreviewUsersAroundContent() {
             isScanning = false,
             isBluetoothEnabled = true,
             error = null,
-            userName = "JohnDoe",
-            userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
             onDismissError = {},
-            hashId = 123456789,
-            localHashId = 987654321,
-            minor = 1,
-            major = 2
         )
     }
 }
@@ -798,15 +765,9 @@ fun PreviewUsersAroundContentScanning() {
             isScanning = true,
             isBluetoothEnabled = true,
             error = null,
-            userName = "JohnDoe",
-            userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
             onDismissError = {},
-            hashId = 123456789,
-            localHashId = 987654321,
-            minor = 1,
-            major = 2
         )
     }
 }
@@ -820,15 +781,9 @@ fun PreviewUsersAroundContentEmpty() {
             isScanning = false,
             isBluetoothEnabled = true,
             error = null,
-            userName = "JohnDoe",
-            userUuid = "123e4567-e89b-12d3-a456-426614174000",
             onScanToggle = {},
             onRequestPermissions = {},
             onDismissError = {},
-            hashId = 123456789,
-            localHashId = 987654321,
-            minor = 1,
-            major = 2
         )
     }
 }

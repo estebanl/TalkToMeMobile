@@ -17,6 +17,9 @@ object ApiConstants {
         const val USER_RANKING_ALL = "/api/user/GetRankingByUserNameAll"
         const val USER_FOUND_BLUETOOTH = "/api/user/getUsersFoundByBluetooth"
 
+        const val USER_PROFILE_PHOTO = "/api/User/ProfilePhoto"
+        const val USER_FCM_TOKEN = "/api/User/FCMToken"
+
         const val PROFILE_GET_BY_USERNAME = "/api/profile/getProfileByUsername"
         const val PROFILE_GET_BY_USERNAMES = "/api/profile/getProfilesByUserNames"
         const val PROFILE_ADD_PHOTO = "/api/profile/addPhotoToProfile"
@@ -32,6 +35,10 @@ object ApiConstants {
         const val FIREBASE_DISCONNECT = "/api/firebase/disconnect"
         const val FIREBASE_UPDATE_TOKEN = "/api/firebase"
         const val FIREBASE_DELETE_MESSAGE = "/api/firebase/delete-message"
+
+        // Chat endpoints
+        const val CHAT_SEND_MESSAGE = "/api/Chat/Message"
+        const val CHAT_LIST = "/api/Chat"
 
         const val GENDER_GET_ALL = "/api/gender/"
 

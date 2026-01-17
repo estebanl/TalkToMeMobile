@@ -23,7 +23,13 @@ actual fun PlatformProfileScreen(
             coroutineScope.launch {
                 val fileData = imagePicker.pickImage()
                 fileData?.let {
-                    callback(it.data, it.fileName)
+                    viewModel.uploadPhoto(
+                        photoData = it.data,
+                        fileName = it.fileName,
+                        mimeType = it.mimeType,
+                        description = ""
+                    )
+                    //callback(it)
                 }
             }
         }

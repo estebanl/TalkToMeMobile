@@ -81,7 +81,8 @@ class UserRepository(
                     name = authData.name,
                     surName = authData.surName,
                     hashId = authData.hashId,
-                    fcmToken = authData.fcmToken
+                    fcmToken = authData.fcmToken,
+                    profilePhotoUrl = authData.profilePhotoUrl,
                 )
                 Result.success(authData)
             } else {

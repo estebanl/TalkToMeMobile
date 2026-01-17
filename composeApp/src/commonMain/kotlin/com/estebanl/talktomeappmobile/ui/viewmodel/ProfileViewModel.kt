@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
+import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.messaging.messaging
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,7 +37,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
-            val result = profileRepository.getCurrentUserProfile()
+            val result = profileRepository.getUser()
 
             result.fold(
                 onSuccess = { profile ->
@@ -54,7 +56,7 @@ class ProfileViewModel(
         }
     }
 
-    fun uploadPhoto(photoData: ByteArray, fileName: String, description: String? = null) {
+    fun uploadPhoto(photoData: ByteArray, fileName: String, mimeType: String, description: String? = null) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isUploading = true,
@@ -62,15 +64,15 @@ class ProfileViewModel(
                 uploadSuccess = false
             )
 
-            val result = profileRepository.uploadPhoto(photoData, fileName, description)
+            val result = profileRepository.uploadPhoto(photoData, fileName, mimeType, description)
 
             result.fold(
-                onSuccess = { profile ->
+                onSuccess = { photoResponse ->
                     _uiState.value = _uiState.value.copy(
                         isUploading = false,
-                        uploadSuccess = true,
-                        profile = profile
+                        uploadSuccess = true
                     )
+                    loadProfile()
                 },
                 onFailure = { exception ->
                     _uiState.value = _uiState.value.copy(
@@ -100,6 +102,13 @@ class ProfileViewModel(
             } catch (e: Exception) {
                 println("Error during logout: ${e.message}")
             }
+        }
+    }
+
+    fun updateFcmToken() {
+        viewModelScope.launch {
+            val token = Firebase.messaging.getToken()
+            profileRepository.updateFcmToken(token)
         }
     }
 }

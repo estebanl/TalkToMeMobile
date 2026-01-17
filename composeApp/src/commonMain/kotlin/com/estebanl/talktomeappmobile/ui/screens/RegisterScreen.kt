@@ -12,8 +12,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
 import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.birthday
+import talktomeappmobile.composeapp.generated.resources.cancel
+import talktomeappmobile.composeapp.generated.resources.email
+import talktomeappmobile.composeapp.generated.resources.gender
+import talktomeappmobile.composeapp.generated.resources.name
+import talktomeappmobile.composeapp.generated.resources.ok
+import talktomeappmobile.composeapp.generated.resources.password
+import talktomeappmobile.composeapp.generated.resources.register
+import talktomeappmobile.composeapp.generated.resources.register_title
+import talktomeappmobile.composeapp.generated.resources.select_date
+import talktomeappmobile.composeapp.generated.resources.select_your_birthday
+import talktomeappmobile.composeapp.generated.resources.surname
+import talktomeappmobile.composeapp.generated.resources.who_can_talk
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +57,7 @@ fun RegisterScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Register") }
+                title = { Text(stringResource(Res.string.register_title)) }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -58,7 +73,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = uiState.email,
                 onValueChange = viewModel::onEmailChanged,
-                label = { Text("Email") },
+                label = { Text(stringResource(Res.string.email)) },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 singleLine = true,
@@ -68,7 +83,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = uiState.password,
                 onValueChange = viewModel::onPasswordChanged,
-                label = { Text("Password") },
+                label = { Text(stringResource(Res.string.password)) },
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -84,7 +99,7 @@ fun RegisterScreen(
                 OutlinedTextField(
                     value = uiState.name,
                     onValueChange = viewModel::onNameChanged,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(Res.string.name)) },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                     enabled = !uiState.isLoading
@@ -93,7 +108,7 @@ fun RegisterScreen(
                 OutlinedTextField(
                     value = uiState.surName,
                     onValueChange = viewModel::onSurNameChanged,
-                    label = { Text("Surname") },
+                    label = { Text(stringResource(Res.string.surname)) },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                     enabled = !uiState.isLoading
@@ -109,13 +124,13 @@ fun RegisterScreen(
                 value = viewModel.formatDateForDisplay(uiState.birthdayMillis),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Birthday") },
-                placeholder = { Text("Select your birthday") },
+                label = { Text(stringResource(Res.string.birthday)) },
+                placeholder = { Text(stringResource(Res.string.select_your_birthday)) },
                 trailingIcon = {
                     IconButton(onClick = { viewModel.onDatePickerExpandedChanged(true) }) {
                         Icon(
                             imageVector = Icons.Default.DateRange,
-                            contentDescription = "Select date"
+                            contentDescription = stringResource(Res.string.select_date)
                         )
                     }
                 },
@@ -135,14 +150,14 @@ fun RegisterScreen(
                                 viewModel.onDatePickerExpandedChanged(false)
                             }
                         ) {
-                            Text("OK")
+                            Text(stringResource(Res.string.ok))
                         }
                     },
                     dismissButton = {
                         TextButton(
                             onClick = { viewModel.onDatePickerExpandedChanged(false) }
                         ) {
-                            Text("Cancel")
+                            Text(stringResource(Res.string.cancel))
                         }
                     }
                 ) {
@@ -158,7 +173,7 @@ fun RegisterScreen(
                     value = uiState.selectedGender?.description ?: "",
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Gender") },
+                    label = { Text(stringResource(Res.string.gender)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
@@ -190,7 +205,7 @@ fun RegisterScreen(
                     value = uiState.selectedWhoCanTalk.joinToString(", ") { it.description },
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Who Can Talk") },
+                    label = { Text(stringResource(Res.string.who_can_talk)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
@@ -234,7 +249,7 @@ fun RegisterScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Register")
+                    Text(stringResource(Res.string.register))
                 }
             }
         }

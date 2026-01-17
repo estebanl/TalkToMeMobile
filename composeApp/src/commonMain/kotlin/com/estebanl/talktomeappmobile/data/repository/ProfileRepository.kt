@@ -3,7 +3,9 @@ package com.estebanl.talktomeappmobile.data.repository
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
 import com.estebanl.talktomeappmobile.data.network.models.GetProfilesByHashIdsModel
+import com.estebanl.talktomeappmobile.data.network.models.ProfilePhotoResponse
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
+import com.estebanl.talktomeappmobile.data.network.models.UpdateFcmTokenRequestModel
 import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -14,22 +16,6 @@ class ProfileRepository(
 ) {
     companion object {
         private const val TAG = "ProfileRepository"
-    }
-
-    suspend fun getProfileByUsername(username: String): Result<ProfileResponse> {
-        return try {
-            val response = profileApiService.getProfileByUsername(username)
-
-            if (response.isSuccess && response.data != null) {
-                Result.success(response.data)
-            } else {
-                logger.e(TAG, "Failed to fetch profile: $response")
-                Result.failure(Exception(response.message ?: "Failed to fetch profile"))
-            }
-        } catch (e: Exception) {
-            logger.e(TAG, "Error fetching profile", e)
-            Result.failure(e)
-        }
     }
 
     suspend fun getProfilesByHashIds(
@@ -55,11 +41,13 @@ class ProfileRepository(
         }
     }
 
-    suspend fun getCurrentUserProfile(): Result<ProfileResponse> {
+    suspend fun getUser(): Result<ProfileResponse> {
         return try {
             val response = profileApiService.getUser()
-
             if (response.isSuccess && response.data != null) {
+                if (!response.data.profilePhotoUrl.isNullOrEmpty()){
+                    preferencesManager.saveProfilePhotoUrl(response.data.profilePhotoUrl)
+                }
                 Result.success(response.data)
             } else {
                 logger.e(TAG, "Failed to fetch user: $response")
@@ -75,9 +63,11 @@ class ProfileRepository(
     suspend fun uploadPhoto(
         photoData: ByteArray,
         photoFileName: String,
+        photoMimeType: String,
         description: String? = null
-    ): Result<ProfileResponse> {
+    ): Result<ProfilePhotoResponse> {
         return try {
+            logger.d(TAG, "Uploading photo... $photoMimeType")
             val username = preferencesManager.userName.firstOrNull()
             val userEmail = preferencesManager.userEmail.firstOrNull()
 
@@ -90,10 +80,17 @@ class ProfileRepository(
                 userEmail = userEmail,
                 photoData = photoData,
                 photoFileName = photoFileName,
+                photoMimeType = photoMimeType,
                 description = description
             )
 
             if (response.isSuccess && response.data != null) {
+                logger.d(TAG, "Photo uploaded successfully: $response")
+                // Save profile photo url to preferences so the app can show the image in UI (e.g., bottom nav)
+                val photoUrl = response.data.photoUrl
+                if (photoUrl.isNotBlank()) {
+                    preferencesManager.saveProfilePhotoUrl(photoUrl)
+                }
                 Result.success(response.data)
             } else {
                 logger.e(TAG, "Failed to upload photo: $response")
@@ -101,6 +98,25 @@ class ProfileRepository(
             }
         } catch (e: Exception) {
             logger.e(TAG, "Error uploading photo", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateFcmToken(fcmToken: String): Result<Unit> {
+        return try {
+            val model = UpdateFcmTokenRequestModel(fcmToken = fcmToken)
+            val response = profileApiService.updateFcmToken(model)
+
+            if (response.isSuccess) {
+                logger.d(TAG, "FCM token updated successfully: $response")
+                preferencesManager.saveFcmToken(fcmToken)
+                Result.success(Unit)
+            } else {
+                logger.e(TAG, "Failed to update FCM token: $response")
+                Result.failure(Exception(response.message ?: "Failed to update FCM token"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Error updating FCM token", e)
             Result.failure(e)
         }
     }

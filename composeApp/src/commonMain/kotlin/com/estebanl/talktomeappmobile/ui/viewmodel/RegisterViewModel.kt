@@ -221,7 +221,7 @@ class RegisterViewModel(
 
         viewModelScope.launch {
             val whoCanTalkIds = state.selectedWhoCanTalk.map { it.id }.takeIf { it.isNotEmpty() }
-            val result = userRepository.register(
+            val result = userRepository.registerAndLogin(
                 email = state.email,
                 password = state.password,
                 name = state.name,
@@ -238,7 +238,7 @@ class RegisterViewModel(
                 onSuccess = { _ ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        successMessage = "Registration successful"
+                        successMessage = "Registration and login successful"
                     )
                 },
                 onFailure = { error ->

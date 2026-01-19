@@ -17,6 +17,43 @@ class UserRepository(
         private const val TAG = "UserRepository"
     }
 
+    suspend fun registerAndLogin(
+        email: String,
+        password: String,
+        name: String,
+        surName: String,
+        userName: String,
+        birthday: String,
+        genderId: String,
+        fcmToken: String,
+        profileDescription: String? = null,
+        whoCanTalk: List<String>? = null
+    ): Result<AuthenticationResponseModel> {
+        return try {
+            val registerResult = register(
+                email = email,
+                password = password,
+                name = name,
+                surName = surName,
+                userName = userName,
+                birthday = birthday,
+                genderId = genderId,
+                fcmToken = fcmToken,
+                profileDescription = profileDescription,
+                whoCanTalk = whoCanTalk
+            )
+
+            if (registerResult.isSuccess) {
+                login(email, password)
+            } else {
+                Result.failure(registerResult.exceptionOrNull() ?: Exception("Registration failed"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Register and login error", e)
+            Result.failure(e)
+        }
+    }
+
     suspend fun register(
         email: String,
         password: String,

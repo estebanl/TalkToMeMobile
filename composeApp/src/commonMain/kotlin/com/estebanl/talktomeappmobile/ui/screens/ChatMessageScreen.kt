@@ -28,6 +28,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.estebanl.talktomeappmobile.data.network.models.MessageDto
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatMessageViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -157,7 +158,7 @@ fun ChatMessageTopBar(
 
 @Composable
 fun ChatMessageScreenContent(
-    messages: List<com.estebanl.talktomeappmobile.data.network.models.MessageDto>,
+    messages: List<MessageDto>,
     currentUserId: String?,
     message: String,
     onMessageChanged: (String) -> Unit,

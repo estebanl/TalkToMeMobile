@@ -1,12 +1,25 @@
 package com.estebanl.talktomeappmobile.data.network.models
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
+
+@Serializable
+data class ChatParticipant(
+    @SerialName("id")
+    val id: String,
+    @SerialName("fullName")
+    val fullName: String,
+    @SerialName("username")
+    val username: String,
+    @SerialName("profilePhotoUrl")
+    val profilePhotoUrl: String? = null,
+)
 
 @Serializable
 data class ChatItemDto(
     val chatId: String,
     val participantIds: List<String> = emptyList(),
-    val participants: List<UserResponse> = emptyList(),
+    val participants: List<ChatParticipant> = emptyList(),
     val lastMessage: String? = null,
     val lastMessageSenderId: String? = null,
     val lastMessageTimestamp: String? = null,

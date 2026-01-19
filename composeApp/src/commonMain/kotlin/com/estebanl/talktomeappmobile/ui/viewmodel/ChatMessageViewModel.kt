@@ -128,11 +128,7 @@ class ChatMessageViewModel(
                 val currentUserId = _loggedInUserId.value
 
                 val recipient = chatDetails?.participants?.firstOrNull { it.id != currentUserId }
-                val recipientName = if (recipient != null) {
-                    "${recipient.name} ${recipient.surname}".trim()
-                } else {
-                    "Unknown"
-                }
+                val recipientName = recipient?.fullName ?: "Unknown"
 
                 _chatDetailsState.value = _chatDetailsState.value.copy(
                     chatDetails = chatDetails,

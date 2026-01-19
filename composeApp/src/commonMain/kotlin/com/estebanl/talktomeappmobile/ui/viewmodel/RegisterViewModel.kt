@@ -221,13 +221,19 @@ class RegisterViewModel(
 
         viewModelScope.launch {
             val whoCanTalkIds = state.selectedWhoCanTalk.map { it.id }.takeIf { it.isNotEmpty() }
+            val birthdayToUse = if (state.birthday.isBlank()) {
+                formatDateToIso8601(Clock.System.now().toEpochMilliseconds() - (365.25 * 20).days.inWholeMilliseconds)
+            } else {
+                state.birthday
+            }
+
             val result = userRepository.registerAndLogin(
                 email = state.email,
                 password = state.password,
                 name = state.name,
                 surName = state.surName,
                 userName = state.email,
-                birthday = state.birthday,
+                birthday = birthdayToUse,
                 genderId = state.genderId,
                 fcmToken = generateRandomFcmToken(),
                 profileDescription = state.profileDescription.ifEmpty { null },
@@ -275,10 +281,6 @@ class RegisterViewModel(
             }
             state.surName.isBlank() -> {
                 _uiState.value = state.copy(errorMessage = "Surname is required")
-                return false
-            }
-            state.birthday.isBlank() -> {
-                _uiState.value = state.copy(errorMessage = "Birthday is required")
                 return false
             }
             state.genderId.isBlank() -> {

@@ -6,6 +6,8 @@
 
     <!-- Register screen -->
     <string name="register_title">Register</string>
+    <string name="join_the_community">Join the Community</string>
+    <string name="connect_with_people_near_you">Connect with people near you</string>
     <string name="email">Email</string>
     <string name="password">Password</string>
     <string name="name">Name</string>
@@ -18,4 +20,12 @@
     <string name="gender">Gender</string>
     <string name="who_can_talk">Who Can Talk</string>
     <string name="register">Register</string>
+    <string name="my_gender">MY GENDER</string>
+    <string name="i_am_interested_in">I AM INTERESTED IN</string>
+    <string name="male">Male</string>
+    <string name="female">Female</string>
+    <string name="non_binary">Non-binary</string>
+    <string name="both">Both</string>
+    <string name="join_now">Join Now</string>
+    <string name="terms_agreement">By joining, you agree to our Terms of Service and Privacy Policy.</string>
 </resources>

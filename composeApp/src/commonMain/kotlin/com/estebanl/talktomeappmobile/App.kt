@@ -28,12 +28,14 @@ import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.notifications.FcmManager
 import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
+import com.estebanl.talktomeappmobile.ui.screens.ChatMessageScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
 import com.estebanl.talktomeappmobile.ui.screens.PlatformProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
+import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
 import org.koin.compose.koinInject
 import kotlin.reflect.KClass
@@ -139,7 +141,6 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                                         Icon(item.icon, contentDescription = item.label)
                                     }
                                 },
-                                alwaysShowLabel = false,
                                 label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
                                 selected = selected,
                                 onClick = {
@@ -194,27 +195,33 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                         }
                     )
                 }
+                composable<StartChatRoute> { backStackEntry ->
+                    val route: StartChatRoute = backStackEntry.toRoute()
+                    StartChatScreen(route.userId)
+                }
                 composable<PeopleRoute> {
                     PeopleScreen(
                         onSendMessage = { userId, fullName, username ->
                             navController.navigate(
-                                ChatRoute(
-                                    userId = userId,
-                                    fullName = fullName ?: "",
-                                    username = username ?: ""
-                                )
-                            ) {
-                                popUpTo(0) { inclusive = true }
-                            }
+                                StartChatRoute(userId = userId!!)
+                            )
                         }
                     )
                 }
-                composable<ChatRoute> { backStackEntry ->
-                    val route: ChatRoute = backStackEntry.toRoute()
+                composable<ChatRoute> { _ ->
                     ChatScreen(
-                        userId = route.userId,
-                        fullName = route.fullName,
-                        username = route.username
+                        onChatClick = { chatId ->
+                            navController.navigate(
+                                ChatMessageRoute(chatId = chatId)
+                            )
+                        }
+                    )
+                }
+                composable<ChatMessageRoute> { backStackEntry ->
+                    val route: ChatMessageRoute = backStackEntry.toRoute()
+                    ChatMessageScreen(
+                        chatId = route.chatId,
+                        onBackClick = { navController.popBackStack() }
                     )
                 }
                 composable<ProfileRoute> {

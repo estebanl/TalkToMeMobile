@@ -21,6 +21,10 @@ data class ConfirmAccountRoute(val email: String = "")
 data class PeopleRoute(val title: String = "People")
 
 @Serializable
+@SerialName("StartChatRoute")
+data class StartChatRoute(val userId: String,val title: String = "Start Chat")
+
+@Serializable
 @SerialName("ChatRoute")
 data class ChatRoute(
     val userId: String? = null,
@@ -28,6 +32,10 @@ data class ChatRoute(
     val username: String = "",
     val title: String = "Chat"
 )
+
+@Serializable
+@SerialName("ChatMessageRoute")
+data class ChatMessageRoute(val chatId: String)
 
 @Serializable
 @SerialName("ProfileRoute")

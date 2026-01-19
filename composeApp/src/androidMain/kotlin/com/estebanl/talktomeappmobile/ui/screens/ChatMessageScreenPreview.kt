@@ -29,10 +29,10 @@ fun ChatMessageScreenPreview() {
             onSend = {},
             isSending = false,
             onBackClick = {},
-            onVideoCallClick = {},
             snackbarHostState = snackbarHostState,
             modifier = Modifier.fillMaxSize(),
             recipientName = "Bob",
+            onInfoClick = {},
             recipientPhotoUrl = null
         )
     }

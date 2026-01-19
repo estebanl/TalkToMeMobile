@@ -41,6 +41,7 @@ fun ChatMessageScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val messagesState by viewModel.messagesState.collectAsState()
+    val chatDetailsState by viewModel.chatDetailsState.collectAsState()
     val currentUserId by viewModel.loggedInUserId.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -51,6 +52,7 @@ fun ChatMessageScreen(
 
     LaunchedEffect(chatId) {
         viewModel.loadMessages(chatId)
+        viewModel.loadChatDetails(chatId)
     }
 
     ChatMessageScreenContent(
@@ -60,6 +62,8 @@ fun ChatMessageScreen(
         onMessageChanged = viewModel::onMessageChanged,
         onSend = {viewModel.sendMessage(chatId)},
         isSending = uiState.isSending,
+        recipientName = chatDetailsState.recipientName,
+        recipientPhotoUrl = chatDetailsState.recipientPhotoUrl,
         onBackClick = onBackClick,
         onVideoCallClick = onVideoCallClick,
         snackbarHostState = snackbarHostState,
@@ -71,6 +75,7 @@ fun ChatMessageScreen(
 @Composable
 fun ChatMessageTopBar(
     displayName: String = "ADD NAME",
+    photoUrl: String? = null,
     onBackClick: () -> Unit = {},
     onVideoCallClick: () -> Unit = {}
 ) {
@@ -84,9 +89,19 @@ fun ChatMessageTopBar(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(Color.LightGray)
+                        .background(Color.LightGray),
+                    contentAlignment = Alignment.Center
                 ) {
-                    // Avatar placeholder
+                    if (photoUrl != null) {
+                        coil3.compose.AsyncImage(
+                            model = photoUrl,
+                            contentDescription = "Profile Photo",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                        )
+                    }
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -148,6 +163,8 @@ fun ChatMessageScreenContent(
     onMessageChanged: (String) -> Unit,
     onSend: () -> Unit,
     isSending: Boolean,
+    recipientName: String,
+    recipientPhotoUrl: String?,
     onBackClick: () -> Unit,
     onVideoCallClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -155,7 +172,12 @@ fun ChatMessageScreenContent(
 ) {
     Box(modifier = modifier.background(Color.White)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            ChatMessageTopBar(onBackClick = onBackClick, onVideoCallClick = onVideoCallClick)
+            ChatMessageTopBar(
+                displayName = recipientName,
+                photoUrl = recipientPhotoUrl,
+                onBackClick = onBackClick,
+                onVideoCallClick = onVideoCallClick
+            )
 
             LazyColumn(
                 modifier = Modifier

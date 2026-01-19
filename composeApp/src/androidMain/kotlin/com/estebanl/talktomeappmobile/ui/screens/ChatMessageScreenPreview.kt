@@ -31,7 +31,9 @@ fun ChatMessageScreenPreview() {
             onBackClick = {},
             onVideoCallClick = {},
             snackbarHostState = snackbarHostState,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            recipientName = "Bob",
+            recipientPhotoUrl = null
         )
     }
 }

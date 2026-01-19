@@ -39,7 +39,7 @@ object ApiConstants {
         // Chat endpoints
         const val CHAT_SEND_MESSAGE = "/api/Chat/Message"
         const val CHAT_LIST = "/api/Chat"
-        // Get messages for a specific chat (chatId path parameter)
+        const val CHAT_GET_BY_ID = "/api/Chat/{chatId}"
         const val CHAT_MESSAGES = "/api/Chat/{chatId}/Messages"
 
         const val GENDER_GET_ALL = "/api/gender/"

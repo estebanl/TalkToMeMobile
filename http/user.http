@@ -65,3 +65,13 @@ Content-Type: application/json
 Authorization: Bearer {{auth_token}}
 
 ###
+
+//06a3280f-aeb1-4a6a-b32a-1c5871aefa14-91870d6e-a2fa-4fb7-a574-6171c7424b3d
+
+### GET request to example server
+
+GET {{url}}/api/Chat/06a3280f-aeb1-4a6a-b32a-1c5871aefa14-91870d6e-a2fa-4fb7-a574-6171c7424b3d
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+###

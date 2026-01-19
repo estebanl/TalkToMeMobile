@@ -3,6 +3,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
+import com.estebanl.talktomeappmobile.data.network.models.ChatItemDto
 import com.estebanl.talktomeappmobile.data.network.models.MessageDto
 import com.estebanl.talktomeappmobile.data.repository.ChatRepository
 import com.estebanl.talktomeappmobile.logging.Logger
@@ -24,6 +25,13 @@ data class MessagesUiState(
     val errorMessage: String? = null
 )
 
+data class ChatDetailsUiState(
+    val chatDetails: ChatItemDto? = null,
+    val recipientName: String = "",
+    val recipientPhotoUrl: String? = null,
+    val isLoading: Boolean = false
+)
+
 class ChatMessageViewModel(
     private val chatRepository: ChatRepository,
     private val logger: Logger,
@@ -35,6 +43,9 @@ class ChatMessageViewModel(
 
     private val _messagesState = MutableStateFlow(MessagesUiState())
     val messagesState: StateFlow<MessagesUiState> = _messagesState.asStateFlow()
+
+    private val _chatDetailsState = MutableStateFlow(ChatDetailsUiState())
+    val chatDetailsState: StateFlow<ChatDetailsUiState> = _chatDetailsState.asStateFlow()
 
     private val _loggedInUserId = MutableStateFlow<String?>(null)
     val loggedInUserId: StateFlow<String?> = _loggedInUserId.asStateFlow()
@@ -103,6 +114,36 @@ class ChatMessageViewModel(
                 val err = result.exceptionOrNull()?.message ?: "Failed to load messages"
                 _messagesState.value = _messagesState.value.copy(isLoading = false, errorMessage = err)
                 logger.e("ChatMessageViewModel", "Failed to load messages: $err")
+            }
+        }
+    }
+
+    fun loadChatDetails(chatId: String) {
+        viewModelScope.launch {
+            _chatDetailsState.value = _chatDetailsState.value.copy(isLoading = true)
+            val result = chatRepository.getChatById(chatId)
+
+            if (result.isSuccess) {
+                val chatDetails = result.getOrNull()
+                val currentUserId = _loggedInUserId.value
+
+                val recipient = chatDetails?.participants?.firstOrNull { it.id != currentUserId }
+                val recipientName = if (recipient != null) {
+                    "${recipient.name} ${recipient.surname}".trim()
+                } else {
+                    "Unknown"
+                }
+
+                _chatDetailsState.value = _chatDetailsState.value.copy(
+                    chatDetails = chatDetails,
+                    recipientName = recipientName,
+                    recipientPhotoUrl = recipient?.profilePhotoUrl,
+                    isLoading = false
+                )
+            } else {
+                val err = result.exceptionOrNull()?.message ?: "Failed to load chat details"
+                logger.e("ChatMessageViewModel", "Failed to load chat details: $err")
+                _chatDetailsState.value = _chatDetailsState.value.copy(isLoading = false)
             }
         }
     }

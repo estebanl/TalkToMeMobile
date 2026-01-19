@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 data class ChatItemDto(
     val chatId: String,
     val participantIds: List<String> = emptyList(),
+    val participants: List<UserResponse> = emptyList(),
     val lastMessage: String? = null,
     val lastMessageSenderId: String? = null,
     val lastMessageTimestamp: String? = null,

@@ -24,7 +24,6 @@ data class ChatItemDto(
     val lastMessageSenderId: String? = null,
     val lastMessageTimestamp: String? = null,
     val createdAt: String? = null,
-    var chatWith: String? = null
 )
 
 @Serializable

@@ -52,7 +52,7 @@ class ChatViewModel(
             val result = chatRepository.getChats(page, limit)
             result.onSuccess { data ->
                 data.chats.forEach { chat ->
-                    chat.chatWith = chat.participantIds.firstOrNull { it != _loggedInUserId.value }
+                 //   chat.chatWith = chat.participantIds.firstOrNull { it != _loggedInUserId.value }
                 }
                 _chatsState.value = _chatsState.value.copy(chats = data.chats, isLoading = false)
             }.onFailure {

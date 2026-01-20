@@ -107,5 +107,5 @@ data class UserResponse(
     @SerialName("fcmToken")
     val fcmToken: String? = null,
     @SerialName("userIdHash")
-    val userIdHash: Long,
+    val userIdHash: Long
 )

@@ -23,7 +23,6 @@ data class ProfileResponse(
     val creationDate: String? = null,
     val profilePhotoUrl: String? = null,
     val photoOfTheDay: String? = null,
-    val photos: List<Photo>? = null,
     val photosCounter: Int = 0,
     val about: String? = null,
     val username: String? = null,
@@ -31,6 +30,7 @@ data class ProfileResponse(
     val fcmToken: String? = null,
 ) {
     val fullName: String get() = "$name $surname"
+    val photos: List<String> = listOf("https://picsum.photos/seed/picsum/200/300","https://picsum.photos/seed/picsum/200/300","https://picsum.photos/seed/picsum/200/300","https://picsum.photos/seed/picsum/200/300")
 }
 
 @Serializable

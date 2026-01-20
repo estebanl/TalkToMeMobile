@@ -57,7 +57,17 @@
     <string name="back">Atrás</string>
 
     <!-- Profile screen (Spanish) -->
+    <string name="my_profile">Mi Perfil</string>
     <string name="edit_profile">Editar Perfil</string>
+    <string name="settings">Configuración</string>
+    <string name="friends">AMIGOS</string>
+    <string name="following">SIGUIENDO</string>
+    <string name="photos">FOTOS</string>
+    <string name="gallery">Galería</string>
+    <string name="add_new">AGREGAR</string>
+    <string name="add">Agregar</string>
+    <string name="view_all">Ver Todo</string>
+    <string name="miles_away">A %s millas</string>
     <string name="change_photo">Cambiar Foto</string>
     <string name="tap_to_update">Toca para actualizar</string>
     <string name="basic_information">INFORMACIÓN BÁSICA</string>

@@ -14,12 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
+import com.estebanl.talktomeappmobile.ui.components.OutlinedSecureTextField
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
@@ -247,7 +247,7 @@ private fun RegisterFormFields(
         )
     )
 
-    OutlinedTextField(
+    OutlinedSecureTextField(
         value = password,
         onValueChange = onPasswordChanged,
         label = { Text(stringResource(Res.string.password)) },
@@ -255,15 +255,9 @@ private fun RegisterFormFields(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        singleLine = true,
         enabled = !isLoading,
-        shape = RoundedCornerShape(12.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = Color.LightGray,
-            focusedBorderColor = accentColor
-        )
+        unfocusedBorderColor = Color.LightGray,
+        focusedBorderColor = accentColor
     )
 }
 

@@ -22,6 +22,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
@@ -36,6 +37,7 @@ import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
 import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
+import com.estebanl.talktomeappmobile.ui.screens.UsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
 import org.koin.compose.koinInject
 import kotlin.reflect.KClass
@@ -217,6 +219,9 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                             navController.navigate(
                                 ChatMessageRoute(chatId = chatId)
                             )
+                        },
+                        onFindPeopleClick = {
+                            navController.navigate(UsersRoute())
                         }
                     )
                 }
@@ -241,6 +246,11 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                 }
                 composable<WalkingRoute> {
                     WalkingScreen()
+                }
+                dialog<UsersRoute> {
+                    UsersScreen(
+                        onDismiss = { navController.popBackStack() }
+                    )
                 }
             }
         }

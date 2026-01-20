@@ -62,6 +62,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun ChatScreen(
     viewModel: ChatViewModel = koinViewModel(),
     onChatClick: (String) -> Unit = {},
+    onFindPeopleClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val chatsState by viewModel.chatsState.collectAsState()
@@ -236,7 +237,7 @@ fun ChatScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
-                        onClick = { /* Navigate to find people */ },
+                        onClick = onFindPeopleClick,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = turquoise
                         ),
@@ -277,7 +278,7 @@ fun ChatScreen(
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             Button(
-                                onClick = { /* Navigate to find people */ },
+                                onClick = onFindPeopleClick,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = turquoise
                                 ),

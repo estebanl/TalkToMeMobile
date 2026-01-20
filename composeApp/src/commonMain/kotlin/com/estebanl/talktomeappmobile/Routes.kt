@@ -48,3 +48,8 @@ data class RankingRoute(val title: String = "Ranking")
 @Serializable
 @SerialName("WalkingRoute")
 data class WalkingRoute(val title: String = "Walking")
+
+@Serializable
+@SerialName("UsersRoute")
+data class UsersRoute(val title: String = "Users")
+

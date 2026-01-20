@@ -181,6 +181,9 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                         onRegistrationSuccess = { email ->
                             navController.navigate(ConfirmAccountRoute(email = email))
                             println("Registration successful! Navigating to confirm account for $email")
+                        },
+                        onNavigateBack = {
+                            navController.popBackStack()
                         }
                     )
                 }

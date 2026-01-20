@@ -3,7 +3,7 @@ package com.estebanl.talktomeappmobile.ui.screens
 import androidx.compose.runtime.Composable
 
 @Composable
-expect fun PlatformProfileScreen(
+expect fun PlatformUpdateProfileScreen(
     onLogout: () -> Unit = {}
 )
 

@@ -55,4 +55,14 @@
     <string name="remember_password">Remember your password?</string>
     <string name="back_to_login">Back to Login</string>
     <string name="back">Back</string>
+
+    <!-- Profile screen -->
+    <string name="edit_profile">Edit Profile</string>
+    <string name="change_photo">Change Photo</string>
+    <string name="tap_to_update">Tap to update</string>
+    <string name="basic_information">BASIC INFORMATION</string>
+    <string name="bio">Bio</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="non_binary">Non-binary</string>
 </resources>
+

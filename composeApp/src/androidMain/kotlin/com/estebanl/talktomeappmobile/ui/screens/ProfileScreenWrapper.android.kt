@@ -10,7 +10,7 @@ import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-actual fun PlatformProfileScreen(
+actual fun PlatformUpdateProfileScreen(
     onLogout: () -> Unit
 ) {
     val viewModel: ProfileViewModel = koinViewModel()
@@ -24,11 +24,10 @@ actual fun PlatformProfileScreen(
                 mimeType = it.mimeType,
                 description = pendingDescription
             )
-            pendingDescription = null
         }
     }
 
-    ProfileScreen(
+    UpdateProfileScreen(
         viewModel = viewModel,
         onLogout = onLogout,
         onImagePick = { description, _ ->

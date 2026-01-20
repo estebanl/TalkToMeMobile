@@ -55,4 +55,14 @@
     <string name="remember_password">¿Recuerdas tu contraseña?</string>
     <string name="back_to_login">Volver al Inicio de Sesión</string>
     <string name="back">Atrás</string>
+
+    <!-- Profile screen (Spanish) -->
+    <string name="edit_profile">Editar Perfil</string>
+    <string name="change_photo">Cambiar Foto</string>
+    <string name="tap_to_update">Toca para actualizar</string>
+    <string name="basic_information">INFORMACIÓN BÁSICA</string>
+    <string name="bio">Biografía</string>
+    <string name="save_changes">Guardar Cambios</string>
+    <string name="non_binary">No binario</string>
 </resources>
+

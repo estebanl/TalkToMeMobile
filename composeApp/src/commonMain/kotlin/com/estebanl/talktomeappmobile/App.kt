@@ -32,7 +32,7 @@ import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatMessageScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
-import com.estebanl.talktomeappmobile.ui.screens.PlatformProfileScreen
+import com.estebanl.talktomeappmobile.ui.screens.PlatformUpdateProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 import com.estebanl.talktomeappmobile.ui.screens.ResetPasswordScreen
@@ -66,10 +66,10 @@ object NavItems {
             routeClass = ChatRoute::class
         ),
         BottomNavItem(
-            route = ProfileRoute(),
+            route = UpdateProfileRoute(),
             label = "Profile",
             icon = Icons.Default.Person,
-            routeClass = ProfileRoute::class
+            routeClass = UpdateProfileRoute::class
         ),
         BottomNavItem(
             route = RankingRoute(),
@@ -131,7 +131,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
 
                             NavigationBarItem(
                                 icon = {
-                                    if (item.routeClass == ProfileRoute::class && profilePhotoUrl != null) {
+                                    if (item.routeClass == UpdateProfileRoute::class && profilePhotoUrl != null) {
                                         AsyncImage(
                                             model = profilePhotoUrl,
                                             contentDescription = item.label,
@@ -247,8 +247,8 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                         onBackClick = { navController.popBackStack() }
                     )
                 }
-                composable<ProfileRoute> {
-                    PlatformProfileScreen(
+                composable<UpdateProfileRoute> {
+                    PlatformUpdateProfileScreen(
                         onLogout = {
                             navController.navigate(LoginRoute()) {
                                 popUpTo(0) { inclusive = true }

@@ -25,7 +25,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.estebanl.talktomeappmobile.testingData
 import com.estebanl.talktomeappmobile.ui.viewmodel.LoginViewModel
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.*
 
 @Composable
 fun LoginScreen(
@@ -37,6 +40,10 @@ fun LoginScreen(
     var password by remember { mutableStateOf("P@ssw0rd!") }
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
+
+    val emailRequired = stringResource(Res.string.email_required)
+    val invalidEmailFormat = stringResource(Res.string.invalid_email_format)
+    val passwordRequired = stringResource(Res.string.password_required)
 
     val uiState by viewModel.uiState.collectAsState()
     val focusManager = LocalFocusManager.current
@@ -54,15 +61,15 @@ fun LoginScreen(
 
         var hasError = false
         if (email.isBlank()) {
-            emailError = "Email is required"
+            emailError = emailRequired
             hasError = true
         } else if (!email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))) {
-            emailError = "Invalid email format"
+            emailError = invalidEmailFormat
             hasError = true
         }
 
         if (password.isBlank()) {
-            passwordError = "Password is required"
+            passwordError = passwordRequired
             hasError = true
         }
 
@@ -86,7 +93,7 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "TalkToMe",
+                text = stringResource(Res.string.app_name),
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -95,7 +102,7 @@ fun LoginScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Welcome Back",
+                text = stringResource(Res.string.welcome_back),
                 style = MaterialTheme.typography.headlineMedium.copy(
                     color = Color.White
                 )
@@ -109,7 +116,7 @@ fun LoginScreen(
 
             ) {
                 Text(
-                    text = "Email address",
+                    text = stringResource(Res.string.email_address),
                     color = Color.White,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -146,7 +153,7 @@ fun LoginScreen(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Password",
+                    text = stringResource(Res.string.password_label),
                     color = Color.White,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -189,7 +196,7 @@ fun LoginScreen(
                 Text(
                     text = buildAnnotatedString {
                         withStyle(style = SpanStyle(color = Color.White)) {
-                            append("Forget Password?")
+                            append(stringResource(Res.string.forgot_password))
                         }
                     },
                     modifier = Modifier.align(Alignment.End)
@@ -220,18 +227,18 @@ fun LoginScreen(
                             color = Color.White
                         )
                     } else {
-                        Text(text = "Login", fontSize = 18.sp)
+                        Text(text = stringResource(Res.string.login), fontSize = 18.sp)
                     }
                 }
             }
             Spacer(modifier = Modifier.height(32.dp))
             val annotatedString = buildAnnotatedString {
                 withStyle(style = SpanStyle(color = Color.White)) {
-                    append("Are You New Member? ")
+                    append(stringResource(Res.string.are_you_new_member))
                 }
                 pushStringAnnotation(tag = "SignUp", annotation = "SignUp")
                 withStyle(style = SpanStyle(color = Color(0xFF6A40D7), fontWeight = FontWeight.Bold)) {
-                    append("Sign UP")
+                    append(stringResource(Res.string.sign_up))
                 }
                 pop()
             }

@@ -28,4 +28,17 @@
     <string name="both">Both</string>
     <string name="join_now">Join Now</string>
     <string name="terms_agreement">By joining, you agree to our Terms of Service and Privacy Policy.</string>
+
+    <!-- Login screen -->
+    <string name="app_name">TalkToMe</string>
+    <string name="welcome_back">Welcome Back</string>
+    <string name="email_address">Email address</string>
+    <string name="password_label">Password</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="login">Login</string>
+    <string name="are_you_new_member">Are You New Member? </string>
+    <string name="sign_up">Sign UP</string>
+    <string name="email_required">Email is required</string>
+    <string name="invalid_email_format">Invalid email format</string>
+    <string name="password_required">Password is required</string>
 </resources>

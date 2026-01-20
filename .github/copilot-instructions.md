@@ -37,6 +37,28 @@ TalkToMe is a **Kotlin Multiplatform Mobile (KMP)** app for iOS and Android that
 - **DataStore**: Platform-specific implementations via `expect/actual` pattern
 - **UserPreferencesManager**: Manages auth tokens, user data, and login state
 
+#### 5. Localization
+- **String Resources**: Located in `composeApp/src/commonMain/composeResources/`
+  - `values/strings.xml`: English translations (default)
+  - `values-es/strings.xml`: Spanish translations
+- **Usage Pattern**: Always use `stringResource(Res.string.key_name)` in Compose UI
+- **Resource Access**: Import from `talktomeappmobile.composeapp.generated.resources.*`
+
+**Example:**
+```kotlin
+// ❌ Wrong - hardcoded string
+Text(text = "Welcome Back")
+
+// ✅ Correct - localized string resource
+Text(text = stringResource(Res.string.welcome_back))
+
+// String resources (values/strings.xml)
+<string name="welcome_back">Welcome Back</string>
+
+// String resources (values-es/strings.xml)
+<string name="welcome_back">Bienvenido de Nuevo</string>
+```
+
 ### Critical Patterns
 
 #### expect/actual Pattern
@@ -85,6 +107,8 @@ See [`BEACON_USER_IDENTIFICATION_FLOW.md`](docs/BEACON_USER_IDENTIFICATION_FLOW.
 - **ALWAYS** remove unused imports from modified files before committing
 - Use `@SuppressLint("MissingPermission")` only after verifying proper permission checks exist
 - Bluetooth operations require runtime permission checks on both platforms
+- **NEVER** use hardcoded strings in UI code - ALL user-facing text must use string resources
+- **ALWAYS** provide both English and Spanish translations for all string resources
 
 ## Common Pitfalls
 
@@ -101,6 +125,24 @@ single { UserApiService(get(qualifier = named("apiClient"))) }
 
 // ✅ Correct - authClient for login/register
 single { UserApiService(get(qualifier = named("authClient"))) }
+```
+
+### Localization
+- ❌ **Never** use hardcoded strings in UI components
+- ✅ All user-facing text must be in `composeResources/values/strings.xml` (English) and `values-es/strings.xml` (Spanish)
+- ✅ Use descriptive key names: `login_button`, `email_address`, `welcome_back`
+- ✅ Escape special characters in XML: `Don\'t` for apostrophes, `\n` for newlines
+
+```kotlin
+// ❌ Wrong - hardcoded text
+Button(onClick = {}) {
+    Text("Log In")
+}
+
+// ✅ Correct - localized text
+Button(onClick = {}) {
+    Text(stringResource(Res.string.login_button))
+}
 ```
 
 ### Version Catalog

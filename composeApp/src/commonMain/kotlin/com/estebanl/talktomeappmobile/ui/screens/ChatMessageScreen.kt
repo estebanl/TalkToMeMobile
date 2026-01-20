@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.estebanl.talktomeappmobile.data.network.models.MessageDto
+import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatMessageViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -228,7 +229,7 @@ fun ChatMessageScreenContent(
             )
         }
 
-        SnackbarHost(
+        RoundedSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)

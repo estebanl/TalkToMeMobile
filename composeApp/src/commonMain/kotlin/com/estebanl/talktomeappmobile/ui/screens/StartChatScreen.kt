@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.StartChatViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -49,7 +49,7 @@ fun StartChatScreen(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        SnackbarHost(snackbarHostState)
+        RoundedSnackbarHost(snackbarHostState)
 
         Spacer(modifier = Modifier.height(12.dp))
 

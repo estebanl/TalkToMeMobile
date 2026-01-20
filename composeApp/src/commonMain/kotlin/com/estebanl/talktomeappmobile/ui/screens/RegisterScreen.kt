@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
+import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
 import org.koin.compose.viewmodel.koinViewModel
@@ -141,7 +142,7 @@ private fun RegisterScreenContent(
             )
         }
 
-        SnackbarHost(
+        RoundedSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter)
         )

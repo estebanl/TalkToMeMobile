@@ -143,7 +143,8 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                                         Icon(item.icon, contentDescription = item.label)
                                     }
                                 },
-                                label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
+                                label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
+                                    fontStyle = MaterialTheme.typography.labelSmall.fontStyle) },
                                 selected = selected,
                                 onClick = {
                                     navController.navigate(item.route) {

@@ -24,7 +24,7 @@
     <string name="i_am_interested_in">ME INTERESA</string>
     <string name="male">Hombre</string>
     <string name="female">Mujer</string>
-    <string name="non_binary">No binario</string>
+    <string name="gender_other">Otro</string>
     <string name="both">Ambos</string>
     <string name="join_now">Unirse Ahora</string>
     <string name="terms_agreement">Al unirte, aceptas nuestros Términos de Servicio y Política de Privacidad.</string>

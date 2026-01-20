@@ -35,6 +35,7 @@ import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
 import com.estebanl.talktomeappmobile.ui.screens.PlatformProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
+import com.estebanl.talktomeappmobile.ui.screens.ResetPasswordScreen
 import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
 import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.UsersScreen
@@ -176,6 +177,19 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                         },
                         onNavigateToRegister = {
                             navController.navigate(RegisterRoute())
+                        },
+                        onNavigateToResetPassword = {
+                            navController.navigate(ResetPasswordRoute())
+                        }
+                    )
+                }
+                composable<ResetPasswordRoute> {
+                    ResetPasswordScreen(
+                        onNavigateBack = {
+                            navController.popBackStack()
+                        },
+                        onResetSuccess = {
+                            navController.popBackStack()
                         }
                     )
                 }

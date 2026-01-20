@@ -32,7 +32,7 @@
     <!-- Login screen -->
     <string name="app_name">TalkToMe</string>
     <string name="welcome_back">Welcome Back</string>
-    <string name="login_subtitle">Discover who\'s nearby and start a conversation.</string>
+    <string name="login_subtitle">Discover who's nearby and start a conversation.</string>
     <string name="email_address">Email Address</string>
     <string name="enter_email_placeholder">Enter your email</string>
     <string name="password_label">Password</string>
@@ -40,11 +40,19 @@
     <string name="forgot_password">Forgot Password?</string>
     <string name="login_button">Log In</string>
     <string name="login">Login</string>
-    <string name="dont_have_account">Don\'t have an account? </string>
+    <string name="dont_have_account">Don't have an account? </string>
     <string name="join_now_login">Join now.</string>
     <string name="are_you_new_member">Are You New Member? </string>
     <string name="sign_up">Sign UP</string>
     <string name="email_required">Email is required</string>
     <string name="invalid_email_format">Invalid email format</string>
     <string name="password_required">Password is required</string>
+
+    <!-- Reset Password screen -->
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_subtitle">Enter your email address and we'll send you instructions to reset your password.</string>
+    <string name="reset_password_button">Send Reset Link</string>
+    <string name="remember_password">Remember your password?</string>
+    <string name="back_to_login">Back to Login</string>
+    <string name="back">Back</string>
 </resources>

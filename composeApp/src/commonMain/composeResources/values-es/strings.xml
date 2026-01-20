@@ -47,4 +47,12 @@
     <string name="email_required">El correo electrónico es obligatorio</string>
     <string name="invalid_email_format">Formato de correo electrónico inválido</string>
     <string name="password_required">La contraseña es obligatoria</string>
+
+    <!-- Reset Password screen (Spanish) -->
+    <string name="reset_password_title">Restablecer Contraseña</string>
+    <string name="reset_password_subtitle">Ingresa tu dirección de correo electrónico y te enviaremos instrucciones para restablecer tu contraseña.</string>
+    <string name="reset_password_button">Enviar Enlace</string>
+    <string name="remember_password">¿Recuerdas tu contraseña?</string>
+    <string name="back_to_login">Volver al Inicio de Sesión</string>
+    <string name="back">Atrás</string>
 </resources>

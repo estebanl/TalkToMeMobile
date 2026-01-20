@@ -20,6 +20,7 @@ import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.LoginViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
+import com.estebanl.talktomeappmobile.ui.viewmodel.ResetPasswordViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.StartChatViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import org.koin.core.module.dsl.singleOf
@@ -55,6 +56,7 @@ fun appModule() = module {
 
     viewModelOf(::RegisterViewModel)
     viewModelOf(::LoginViewModel)
+    viewModelOf(::ResetPasswordViewModel)
     viewModelOf(::ConfirmAccountViewModel)
     viewModelOf(::ProfileViewModel)
 

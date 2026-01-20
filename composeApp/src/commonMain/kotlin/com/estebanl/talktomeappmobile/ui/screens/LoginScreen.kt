@@ -30,7 +30,8 @@ import talktomeappmobile.composeapp.generated.resources.*
 fun LoginScreen(
     viewModel: LoginViewModel = koinViewModel(),
     onLoginSuccess: () -> Unit = {},
-    onNavigateToRegister: () -> Unit = {}
+    onNavigateToRegister: () -> Unit = {},
+    onNavigateToResetPassword: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf(testingData().email) }
     var password by remember { mutableStateOf("P@ssw0rd!") }
@@ -219,7 +220,7 @@ fun LoginScreen(
                 ),
                 modifier = Modifier
                     .align(Alignment.End)
-                    .clickable { }
+                    .clickable { onNavigateToResetPassword() }
             )
 
             Spacer(modifier = Modifier.height(32.dp))

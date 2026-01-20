@@ -37,8 +37,11 @@ class UserApiService(private val client: HttpClient) {
         }.body()
     }
 
-    suspend fun forgotPassword(email: String): String {
-        return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_FORGOT_PASSWORD}/$email").body()
+    suspend fun forgotPassword(request: ForgotPasswordRequest): CustomResponse<String> {
+        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_FORGOT_PASSWORD}") {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
     }
 
     suspend fun resetPassword(model: ResetPasswordModel): CustomResponse<Any> {

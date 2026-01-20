@@ -13,6 +13,10 @@ data class RegisterRoute(val title: String = "Register")
 data class LoginRoute(val title: String = "Login")
 
 @Serializable
+@SerialName("ResetPasswordRoute")
+data class ResetPasswordRoute(val title: String = "Reset Password")
+
+@Serializable
 @SerialName("ConfirmAccountRoute")
 data class ConfirmAccountRoute(val email: String = "")
 

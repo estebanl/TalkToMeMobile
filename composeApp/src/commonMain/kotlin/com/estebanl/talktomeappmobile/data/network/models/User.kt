@@ -66,6 +66,11 @@ data class ResetPasswordModel(
 )
 
 @Serializable
+data class ForgotPasswordRequest(
+    val email: String
+)
+
+@Serializable
 data class FilterModel(
     val gender: String? = null,
     val country: String? = null,

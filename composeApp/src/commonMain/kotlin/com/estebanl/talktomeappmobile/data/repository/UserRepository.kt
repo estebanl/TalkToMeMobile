@@ -174,4 +174,21 @@ class UserRepository(
         }
         return isLoggedIn
     }
+
+    suspend fun forgotPassword(email: String): Result<String> {
+        return try {
+            val request = com.estebanl.talktomeappmobile.data.network.models.ForgotPasswordRequest(email = email)
+            val response = userApiService.forgotPassword(request)
+
+            if (response.isSuccess) {
+                Result.success(response.message ?: "Password reset email sent successfully")
+            } else {
+                logger.e(TAG, "Forgot password failed: $response")
+                Result.failure(Exception(response.message ?: "Failed to send password reset email"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Forgot password error", e)
+            Result.failure(e)
+        }
+    }
 }

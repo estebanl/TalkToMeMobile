@@ -60,8 +60,13 @@ import com.estebanl.talktomeappmobile.data.network.models.ChatParticipant
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatViewModel
 import com.estebanl.talktomeappmobile.utils.formatTimestamp
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.find_people_nearby
+import talktomeappmobile.composeapp.generated.resources.looking_for_more_connections
+import talktomeappmobile.composeapp.generated.resources.no_conversations_yet
 
 @Composable
 fun ChatScreen(
@@ -323,13 +328,13 @@ fun EmptyChatState(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "No conversations yet",
+            text = stringResource(Res.string.no_conversations_yet),
             style = MaterialTheme.typography.bodyLarge,
             color = Color.Gray
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Looking for more connections?",
+            text = stringResource(Res.string.looking_for_more_connections),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )
@@ -348,7 +353,7 @@ fun EmptyChatState(
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Find People Nearby", color = Color.White)
+            Text(stringResource(Res.string.find_people_nearby), color = Color.White)
         }
     }
 }
@@ -379,7 +384,7 @@ fun ChatList(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Looking for more connections?",
+                    text = stringResource(Res.string.looking_for_more_connections),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Gray
                 )
@@ -398,7 +403,7 @@ fun ChatList(
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Find People Nearby", color = Color.White)
+                    Text(stringResource(Res.string.find_people_nearby), color = Color.White)
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))

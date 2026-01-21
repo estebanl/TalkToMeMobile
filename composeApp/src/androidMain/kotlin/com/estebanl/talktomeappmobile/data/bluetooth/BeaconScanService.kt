@@ -118,7 +118,7 @@ class BeaconScanService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("TalkToMe Beacon Scanning")
-            .setContentText("Scanning for nearby users")
+            .setContentText(getString(com.estebanl.talktomeappmobile.R.string.scanning_for_nearby_users))
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)  // Use standard location icon
             .setContentIntent(pendingIntent)
             .setOngoing(true)

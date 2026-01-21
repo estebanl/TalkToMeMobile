@@ -159,6 +159,8 @@ See [`BEACON_USER_IDENTIFICATION_FLOW.md`](docs/BEACON_USER_IDENTIFICATION_FLOW.
 - **NEVER** use hardcoded strings in UI code - ALL user-facing text must use string resources
 - **ALWAYS** provide both English and Spanish translations for all string resources
 - **PREFER** stateless composables with hoisted state over stateful composables - only manage state internally for truly self-contained logic
+- **ALWAYS** place `@Preview` composables in the same file as the component they preview - do not create separate preview files
+- **ALWAYS** use `import org.jetbrains.compose.ui.tooling.preview.Preview` for `@Preview` annotations (this is the correct Compose Multiplatform import)
 
 ## Common Pitfalls
 

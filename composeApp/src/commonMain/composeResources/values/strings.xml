@@ -82,5 +82,69 @@
     <string name="say_something_nice">Say something nice…</string>
     <string name="message_location_hint">Message will be sent with your current location</string>
     <string name="send_message">Send Message</string>
+
+    <!-- Confirm Account screen -->
+    <string name="go_to_login">Go to Login</string>
+    <string name="success">Success!</string>
+    <string name="account_verified_success">Your account has been verified successfully.</string>
+    <string name="confirm">Confirm</string>
+    <string name="account">Account</string>
+    <string name="verification_code_instructions">Please enter the verification code sent to your email</string>
+    <string name="verification_code">Verification Code</string>
+    <string name="enter_code_placeholder">Enter code</string>
+
+    <!-- Chat screen -->
+    <string name="find_people_nearby">Find People Nearby</string>
+    <string name="messages">Messages</string>
+    <string name="no_conversations_yet">No conversations yet</string>
+    <string name="looking_for_more_connections">Looking for more connections?</string>
+
+    <!-- People screen -->
+    <string name="check_bluetooth_status">Check Bluetooth Status</string>
+    <string name="grant_permissions">Grant Permissions</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="message">Message</string>
+    <string name="scanning_for_devices">Scanning for devices...</string>
+    <string name="bluetooth_on">Bluetooth On</string>
+    <string name="bluetooth_off">Bluetooth Off</string>
+
+    <!-- Register screen -->
+    <string name="email_placeholder">your@email.com</string>
+    <string name="password_placeholder">Create a password</string>
+
+    <!-- Update Profile screen -->
+    <string name="retry">Retry</string>
+    <string name="error">Error</string>
+
+    <!-- Users screen -->
+    <string name="users">Users</string>
+    <string name="close">Close</string>
+
+    <!-- Ranking screen -->
+    <string name="ranking">Ranking</string>
+    <string name="rankings_placeholder">Rankings and leaderboards will appear here</string>
+
+    <!-- Walking screen -->
+    <string name="walking">Walking</string>
+    <string name="walking_placeholder">Walking activity tracking will appear here</string>
+
+    <!-- Content descriptions -->
+    <string name="content_desc_back">Back</string>
+    <string name="content_desc_close">Close</string>
+    <string name="content_desc_profile_photo">Profile Photo</string>
+    <string name="content_desc_profile_picture">Profile Picture</string>
+    <string name="content_desc_info">Info</string>
+    <string name="content_desc_navigation">Navigation</string>
+    <string name="content_desc_add">Add</string>
+    <string name="content_desc_emoji">Emoji</string>
+    <string name="content_desc_send">Send</string>
+    <string name="content_desc_new_message">New Message</string>
+    <string name="content_desc_search">Search</string>
+    <string name="content_desc_refresh_status">Refresh Status</string>
+    <string name="content_desc_bluetooth_status">Bluetooth Status</string>
+    <string name="content_desc_message">Message</string>
+
+    <!-- Android Service -->
+    <string name="scanning_for_nearby_users">Scanning for nearby users</string>
 </resources>
 

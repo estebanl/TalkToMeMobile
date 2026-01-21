@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.walking
+import talktomeappmobile.composeapp.generated.resources.walking_placeholder
 
 @Composable
 fun WalkingScreen() {
@@ -22,11 +26,11 @@ fun WalkingScreen() {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Walking",
+                text = stringResource(Res.string.walking),
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(
-                text = "Walking activity tracking will appear here",
+                text = stringResource(Res.string.walking_placeholder),
                 style = MaterialTheme.typography.bodyMedium
             )
         }

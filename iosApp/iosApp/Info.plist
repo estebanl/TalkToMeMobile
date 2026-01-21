@@ -7,6 +7,8 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>
+		<string>bluetooth-peripheral</string>
+		<string>location</string>
 	</array>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>This app needs location access to detect nearby users using iBeacon technology.</string>

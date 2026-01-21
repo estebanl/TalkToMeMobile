@@ -10,7 +10,11 @@ class IOSBluetoothAdvertiser(private val delegate: CustomPeripheralDelegate) : I
 
     override val isAdvertising: StateFlow<Boolean> = delegate.isAdvertising
 
-    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(delegate, null)
+    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(
+        delegate = delegate,
+        queue = null,
+        options = mapOf("CBPeripheralManagerOptionRestoreIdentifierKey" to "com.talktome.peripheral")
+    )
 
     override fun startAdvertising(userId: String) {
         if (isAdvertising.value) return

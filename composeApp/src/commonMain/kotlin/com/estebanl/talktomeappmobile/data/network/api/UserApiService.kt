@@ -69,8 +69,4 @@ class UserApiService(private val client: HttpClient) {
     suspend fun getUsersFoundByBluetooth(count: Int): Any {
         return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_FOUND_BLUETOOTH}/$count").body()
     }
-
-    suspend fun getGenders(): CustomResponse<List<GenderModel>> {
-        return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.GENDER_GET_ALL}").body()
-    }
 }

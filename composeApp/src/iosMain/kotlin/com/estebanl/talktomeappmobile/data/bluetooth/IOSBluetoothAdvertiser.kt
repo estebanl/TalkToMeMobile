@@ -6,15 +6,12 @@ import platform.CoreLocation.CLBeaconRegion
 import platform.Foundation.NSUUID
 
 
-class IOSBluetoothAdvertiser(private val delegate: CustomPeripheralDelegate) : IBluetoothAdvertiser {
+class IOSBluetoothAdvertiser(
+    val peripheralManager: CBPeripheralManager,
+    private val delegate: CustomPeripheralDelegate
+) : IBluetoothAdvertiser {
 
     override val isAdvertising: StateFlow<Boolean> = delegate.isAdvertising
-
-    private var peripheralManager: CBPeripheralManager = CBPeripheralManager(
-        delegate = delegate,
-        queue = null,
-        options = mapOf("CBPeripheralManagerOptionRestoreIdentifierKey" to "com.talktome.peripheral")
-    )
 
     override fun startAdvertising(userId: String) {
         if (isAdvertising.value) return

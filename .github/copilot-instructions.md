@@ -74,6 +74,55 @@ actual class ImagePicker(private val context: Context) { ... }
 actual class ImagePicker { ... }
 ```
 
+#### State Hoisting and Stateless Composables
+**Prefer stateless composables with state hoisting** for all UI components to maximize reusability, testability, and predictability.
+
+- **Stateless Composables**: Receive data via parameters and communicate events via callbacks. No internal state management with `remember`.
+- **State Hoisting**: Move state to the composable's caller (typically ViewModel or parent composable) and pass it down.
+- **When to use stateful**: Only for truly self-contained UI logic that won't need testing or reuse (e.g., internal animation state, text field focus).
+
+```kotlin
+// ❌ Wrong - stateful composable with hidden state
+@Composable
+fun UserCard(user: User) {
+    var isExpanded by remember { mutableStateOf(false) }
+    
+    Card(onClick = { isExpanded = !isExpanded }) {
+        Text(user.name)
+        if (isExpanded) Text(user.bio)
+    }
+}
+
+// ✅ Correct - stateless composable with hoisted state
+@Composable
+fun UserCard(
+    user: User,
+    isExpanded: Boolean,
+    onExpandChange: (Boolean) -> Unit
+) {
+    Card(onClick = { onExpandChange(!isExpanded) }) {
+        Text(user.name)
+        if (isExpanded) Text(user.bio)
+    }
+}
+
+// Usage in ViewModel-backed screen
+@Composable
+fun UsersScreen(viewModel: UsersViewModel) {
+    val expandedUserId by viewModel.expandedUserId.collectAsState()
+    
+    LazyColumn {
+        items(users) { user ->
+            UserCard(
+                user = user,
+                isExpanded = expandedUserId == user.id,
+                onExpandChange = { viewModel.toggleUserExpanded(user.id) }
+            )
+        }
+    }
+}
+```
+
 #### iBeacon Discovery Flow
 1. Device A: `startAdvertising(username, userUuid)` → encodes UUID to major/minor → broadcasts as iBeacon
 2. Device B: `startScanning()` → detects beacon → extracts major/minor → calls `BeaconRepository.getUserByBeaconHash(hash, rssi)`
@@ -109,6 +158,7 @@ See [`BEACON_USER_IDENTIFICATION_FLOW.md`](docs/BEACON_USER_IDENTIFICATION_FLOW.
 - Bluetooth operations require runtime permission checks on both platforms
 - **NEVER** use hardcoded strings in UI code - ALL user-facing text must use string resources
 - **ALWAYS** provide both English and Spanish translations for all string resources
+- **PREFER** stateless composables with hoisted state over stateful composables - only manage state internally for truly self-contained logic
 
 ## Common Pitfalls
 

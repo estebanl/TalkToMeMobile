@@ -107,6 +107,18 @@
     <string name="scanning_for_devices">Scanning for devices...</string>
     <string name="bluetooth_on">Bluetooth On</string>
     <string name="bluetooth_off">Bluetooth Off</string>
+    <string name="bluetooth_discovery">Bluetooth Discovery</string>
+    <string name="active">ACTIVE</string>
+    <string name="inactive">INACTIVE</string>
+    <string name="ready_to_discover">Ready to discover people</string>
+    <string name="tap_button_to_start">Tap the button to start finding connections nearby.</string>
+    <string name="start_search">Start Search</string>
+    <string name="stop_search">Stop Search</string>
+    <string name="scanning_for_nearby_friends">Scanning for nearby friends...</string>
+    <string name="nearby_people">Nearby People</string>
+    <string name="found">FOUND</string>
+    <string name="chat">Chat</string>
+    <string name="away">away</string>
 
     <!-- Register screen -->
     <string name="email_placeholder">your@email.com</string>

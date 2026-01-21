@@ -88,7 +88,7 @@ object NavItems {
 }
 
 @Composable
-fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
+fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationPermissions: (() -> Unit) = {}) {
     MaterialTheme {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
@@ -99,6 +99,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
 
         LaunchedEffect(isLoggedIn) {
             if (isLoggedIn == true) {
+                onRequestBluetoothPermissions.invoke()
                 fcmManager.start()
             } else {
                 fcmManager.stop()
@@ -171,7 +172,6 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                 composable<LoginRoute> {
                     LoginScreen(
                         onLoginSuccess = {
-                            onRequestBluetoothPermissions.invoke()
                             navController.navigate(PeopleRoute()) {
                                 popUpTo(LoginRoute()) { inclusive = true }
                             }
@@ -196,9 +196,10 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                 }
                 composable<RegisterRoute> {
                     RegisterScreen(
-                        onRegistrationSuccess = { email ->
-                            navController.navigate(ConfirmAccountRoute(email = email))
-                            println("Registration successful! Navigating to confirm account for $email")
+                        onRegistrationSuccess = { _ ->
+                            navController.navigate(PeopleRoute()) {
+                                popUpTo(LoginRoute()) { inclusive = true }
+                            }
                         },
                         onNavigateBack = {
                             navController.popBackStack()
@@ -223,9 +224,8 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                 composable<PeopleRoute> {
                     PeopleScreen(
                         onSendMessage = { userId, fullName, username ->
-                            navController.navigate(
-                                StartChatRoute(userId = userId!!)
-                            )
+                            onRequestNotificationPermissions()
+                            navController.navigate(StartChatRoute(userId = userId!!))
                         }
                     )
                 }

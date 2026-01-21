@@ -59,6 +59,7 @@ import com.estebanl.talktomeappmobile.data.network.models.ChatItemDto
 import com.estebanl.talktomeappmobile.data.network.models.ChatParticipant
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatViewModel
+import com.estebanl.talktomeappmobile.utils.formatTimestamp
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -575,17 +576,7 @@ fun ChatItemMetadata(
     }
 }
 
-private fun formatTimestamp(timestamp: String?): String {
-    if (timestamp == null) return ""
 
-    return when {
-        timestamp.contains("ago") -> timestamp
-        timestamp.contains("m ago") -> timestamp
-        timestamp.contains("h ago") -> timestamp
-        timestamp.contains("Yesterday") -> "Yesterday"
-        else -> timestamp.take(5)
-    }
-}
 
 @Preview
 @Composable

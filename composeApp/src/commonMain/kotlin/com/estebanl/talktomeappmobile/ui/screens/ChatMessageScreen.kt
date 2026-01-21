@@ -138,7 +138,7 @@ fun ChatMessageTopBar(
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 13.sp
                     ),
-                    color = Color(0xFF00BCD4)
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
@@ -260,7 +260,7 @@ fun ProximityCard(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF00BCD4)),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -338,7 +338,7 @@ fun MessageItem(message: ChatMessage) {
                     }
 
                     Surface(
-                        color = if (message.isMine) Color(0xFF00BCD4) else Color(0xFFF0F0F0),
+                        color = if (message.isMine) MaterialTheme.colorScheme.primary else Color(0xFFF0F0F0),
                         shape = RoundedCornerShape(
                             topStart = 18.dp,
                             topEnd = 18.dp,
@@ -471,7 +471,7 @@ fun ChatBottomBar(
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(
-                            if (message.isNotBlank() && !isSending) Color(0xFF00BCD4)
+                            if (message.isNotBlank() && !isSending) MaterialTheme.colorScheme.primary
                             else Color(0xFFE5E7EB)
                         ),
                     contentAlignment = Alignment.Center

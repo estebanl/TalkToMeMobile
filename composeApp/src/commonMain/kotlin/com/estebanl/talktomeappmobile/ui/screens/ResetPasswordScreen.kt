@@ -216,8 +216,8 @@ fun ResetPasswordScreen(
                     .height(56.dp),
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00BCD4),
-                    disabledContainerColor = Color(0xFF00BCD4).copy(alpha = 0.6f)
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
                 ),
                 enabled = !uiState.isLoading && !uiState.isSuccess
             ) {
@@ -253,7 +253,7 @@ fun ResetPasswordScreen(
                 Text(
                     text = stringResource(Res.string.back_to_login),
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        color = Color(0xFF00BCD4),
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     ),

@@ -250,7 +250,7 @@ fun ProfileHeader(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF00BCD4))
+                    .background(MaterialTheme.colorScheme.primary)
                     .align(Alignment.BottomEnd)
                     .offset(x = (-8).dp, y = (-8).dp)
             )
@@ -279,7 +279,7 @@ fun ProfileHeader(
             Text(
                 text = "2 miles away",
                 fontSize = 16.sp,
-                color = Color(0xFF00BCD4),
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -306,7 +306,7 @@ fun ProfileHeader(
                     .weight(1f)
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF00BCD4)
+                    containerColor = MaterialTheme.colorScheme.primary
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -441,7 +441,7 @@ fun PhotoGallerySection(
                     text = "+ ${stringResource(Res.string.add)}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFF00BCD4),
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { onAddPhotoClick() }
                 )
                 Text(
@@ -487,7 +487,7 @@ fun AddPhotoCard(onClick: () -> Unit) {
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
             .background(Color(0xFFF0F9FA))
-            .border(2.dp, Color(0xFF00BCD4), RoundedCornerShape(12.dp))
+            .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -504,7 +504,7 @@ fun AddPhotoCard(onClick: () -> Unit) {
                 text = stringResource(Res.string.add_new),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color(0xFF00BCD4)
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }

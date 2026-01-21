@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.estebanl.talktomeappmobile.data.network.models.MessageDto
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatMessageViewModel
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -502,3 +503,32 @@ data class ChatMessage(
     val isStatus: Boolean = false,
     val timestamp: String? = null
 )
+
+@Preview(showBackground = true)
+@Composable
+fun ChatMessageScreenPreview() {
+    val messages = listOf(
+        MessageDto(id = "1", chatId = "c", senderId = "u1", senderName = "Alice", recipientId = "u2", messageBody = "Hi there"),
+        MessageDto(id = "2", chatId = "c", senderId = "u2", senderName = "Bob", recipientId = "u1", messageBody = "Hello!"),
+        MessageDto(id = "3", chatId = "c", senderId = "u1", senderName = "Alice", recipientId = "u2", messageBody = "How are you?")
+    )
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    Surface {
+        ChatMessageScreenContent(
+            messages = messages,
+            currentUserId = "u1",
+            message = "",
+            onMessageChanged = {},
+            onSend = {},
+            isSending = false,
+            onBackClick = {},
+            snackbarHostState = snackbarHostState,
+            modifier = Modifier.fillMaxSize(),
+            recipientName = "Bob",
+            onInfoClick = {},
+            recipientPhotoUrl = null
+        )
+    }
+}

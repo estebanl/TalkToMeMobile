@@ -145,6 +145,30 @@ Button(onClick = {}) {
 }
 ```
 
+### Scaffold Usage
+- ❌ **Never** nest `Scaffold` components - each screen should have only one `Scaffold`
+- ✅ The main `Scaffold` is already defined in [`App.kt`](composeApp/src/commonMain/kotlin/com/estebanl/talktomeappmobile/App.kt) with bottom navigation
+- ✅ Individual screens should NOT wrap their content in another `Scaffold`
+- ✅ Use `Column`, `Box`, `Surface`, `Card`, or other composables for nested layouts within screens
+
+```kotlin
+// ❌ Wrong - nesting Scaffold in a screen
+@Composable
+fun MyScreen() {
+    Scaffold(topBar = { TopAppBar(...) }) { padding ->
+        // This conflicts with the App.kt Scaffold
+    }
+}
+
+// ✅ Correct - use Column or other containers
+@Composable
+fun MyScreen() {
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Screen content here
+    }
+}
+```
+
 ### Version Catalog
 All dependencies managed in [`gradle/libs.versions.toml`](gradle/libs.versions.toml). Reference as:
 ```kotlin

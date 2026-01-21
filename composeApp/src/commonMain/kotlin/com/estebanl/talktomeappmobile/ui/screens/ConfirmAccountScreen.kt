@@ -18,7 +18,16 @@ import androidx.compose.ui.unit.sp
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import talktomeappmobile.composeapp.generated.resources.*
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.account
+import talktomeappmobile.composeapp.generated.resources.account_verified_success
+import talktomeappmobile.composeapp.generated.resources.confirm
+import talktomeappmobile.composeapp.generated.resources.email_address
+import talktomeappmobile.composeapp.generated.resources.enter_code_placeholder
+import talktomeappmobile.composeapp.generated.resources.go_to_login
+import talktomeappmobile.composeapp.generated.resources.success
+import talktomeappmobile.composeapp.generated.resources.verification_code
+import talktomeappmobile.composeapp.generated.resources.verification_code_instructions
 
 @Composable
 fun ConfirmAccountScreen(

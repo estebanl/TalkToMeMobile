@@ -35,7 +35,6 @@ import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
-import talktomeappmobile.composeapp.generated.resources.*
 import talktomeappmobile.composeapp.generated.resources.Res
 import talktomeappmobile.composeapp.generated.resources.bluetooth_off
 import talktomeappmobile.composeapp.generated.resources.bluetooth_on

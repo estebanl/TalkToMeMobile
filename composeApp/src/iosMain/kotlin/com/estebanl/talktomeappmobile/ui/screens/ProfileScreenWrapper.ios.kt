@@ -9,14 +9,14 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-actual fun PlatformProfileScreen(
+actual fun PlatformUpdateProfileScreen(
     onLogout: () -> Unit
 ) {
     val viewModel: ProfileViewModel = koinViewModel()
     val imagePicker = remember { ImagePicker() }
     val coroutineScope = rememberCoroutineScope()
 
-    ProfileScreen(
+    UpdateProfileScreen(
         viewModel = viewModel,
         onLogout = onLogout,
         onImagePick = { description, callback ->
@@ -27,9 +27,9 @@ actual fun PlatformProfileScreen(
                         photoData = it.data,
                         fileName = it.fileName,
                         mimeType = it.mimeType,
-                        description = ""
+                        description = description
                     )
-                    //callback(it)
+                    callback(it)
                 }
             }
         }

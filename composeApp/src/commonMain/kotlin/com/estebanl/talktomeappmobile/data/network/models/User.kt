@@ -66,6 +66,11 @@ data class ResetPasswordModel(
 )
 
 @Serializable
+data class ForgotPasswordRequest(
+    val email: String
+)
+
+@Serializable
 data class FilterModel(
     val gender: String? = null,
     val country: String? = null,
@@ -102,5 +107,5 @@ data class UserResponse(
     @SerialName("fcmToken")
     val fcmToken: String? = null,
     @SerialName("userIdHash")
-    val userIdHash: Long,
+    val userIdHash: Long
 )

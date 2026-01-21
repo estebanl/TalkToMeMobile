@@ -17,6 +17,43 @@ class UserRepository(
         private const val TAG = "UserRepository"
     }
 
+    suspend fun registerAndLogin(
+        email: String,
+        password: String,
+        name: String,
+        surName: String,
+        userName: String,
+        birthday: String,
+        genderId: String,
+        fcmToken: String,
+        profileDescription: String? = null,
+        whoCanTalk: List<String>? = null
+    ): Result<AuthenticationResponseModel> {
+        return try {
+            val registerResult = register(
+                email = email,
+                password = password,
+                name = name,
+                surName = surName,
+                userName = userName,
+                birthday = birthday,
+                genderId = genderId,
+                fcmToken = fcmToken,
+                profileDescription = profileDescription,
+                whoCanTalk = whoCanTalk
+            )
+
+            if (registerResult.isSuccess) {
+                login(email, password)
+            } else {
+                Result.failure(registerResult.exceptionOrNull() ?: Exception("Registration failed"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Register and login error", e)
+            Result.failure(e)
+        }
+    }
+
     suspend fun register(
         email: String,
         password: String,
@@ -136,5 +173,22 @@ class UserRepository(
             isLoggedIn = loggedIn
         }
         return isLoggedIn
+    }
+
+    suspend fun forgotPassword(email: String): Result<String> {
+        return try {
+            val request = com.estebanl.talktomeappmobile.data.network.models.ForgotPasswordRequest(email = email)
+            val response = userApiService.forgotPassword(request)
+
+            if (response.isSuccess) {
+                Result.success(response.message ?: "Password reset email sent successfully")
+            } else {
+                logger.e(TAG, "Forgot password failed: $response")
+                Result.failure(Exception(response.message ?: "Failed to send password reset email"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Forgot password error", e)
+            Result.failure(e)
+        }
     }
 }

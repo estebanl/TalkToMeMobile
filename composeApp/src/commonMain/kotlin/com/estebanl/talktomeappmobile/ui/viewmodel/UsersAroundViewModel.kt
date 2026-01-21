@@ -100,9 +100,11 @@ class UsersAroundViewModel(
                 userPreferencesManager.beaconData) { isBluetoothEnabled, hasPermissions, userData ->
                 isBluetoothEnabled && hasPermissions && !userData.userId.isNullOrEmpty()
             }.collect { isReady ->
-                logger.d("UsersAroundViewModel", "isReady: $isReady")
-                delay(1000)
-                startAdvertising()
+                if (isReady){
+                    logger.d("UsersAroundViewModel", "isReady: $isReady")
+                    delay(1000)
+                    startAdvertising()
+                }
             }
         }
 

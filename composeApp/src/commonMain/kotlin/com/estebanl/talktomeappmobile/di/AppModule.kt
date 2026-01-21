@@ -14,11 +14,14 @@ import com.estebanl.talktomeappmobile.data.notifications.FcmManager
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.data.repository.ChatRepository
+import com.estebanl.talktomeappmobile.ui.viewmodel.ChatMessageViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.LoginViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
+import com.estebanl.talktomeappmobile.ui.viewmodel.ResetPasswordViewModel
+import com.estebanl.talktomeappmobile.ui.viewmodel.StartChatViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -53,9 +56,12 @@ fun appModule() = module {
 
     viewModelOf(::RegisterViewModel)
     viewModelOf(::LoginViewModel)
+    viewModelOf(::ResetPasswordViewModel)
     viewModelOf(::ConfirmAccountViewModel)
     viewModelOf(::ProfileViewModel)
 
     viewModelOf(::UsersAroundViewModel)
     viewModelOf(::ChatViewModel)
-} 
+    viewModelOf(::ChatMessageViewModel)
+    viewModelOf(::StartChatViewModel)
+}

@@ -22,18 +22,23 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.notifications.FcmManager
 import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
+import com.estebanl.talktomeappmobile.ui.screens.ChatMessageScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
-import com.estebanl.talktomeappmobile.ui.screens.PlatformProfileScreen
+import com.estebanl.talktomeappmobile.ui.screens.PlatformUpdateProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
+import com.estebanl.talktomeappmobile.ui.screens.ResetPasswordScreen
 import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
+import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
+import com.estebanl.talktomeappmobile.ui.screens.UsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
 import org.koin.compose.koinInject
 import kotlin.reflect.KClass
@@ -61,10 +66,10 @@ object NavItems {
             routeClass = ChatRoute::class
         ),
         BottomNavItem(
-            route = ProfileRoute(),
+            route = UpdateProfileRoute(),
             label = "Profile",
             icon = Icons.Default.Person,
-            routeClass = ProfileRoute::class
+            routeClass = UpdateProfileRoute::class
         ),
         BottomNavItem(
             route = RankingRoute(),
@@ -126,7 +131,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
 
                             NavigationBarItem(
                                 icon = {
-                                    if (item.routeClass == ProfileRoute::class && profilePhotoUrl != null) {
+                                    if (item.routeClass == UpdateProfileRoute::class && profilePhotoUrl != null) {
                                         AsyncImage(
                                             model = profilePhotoUrl,
                                             contentDescription = item.label,
@@ -139,8 +144,8 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                                         Icon(item.icon, contentDescription = item.label)
                                     }
                                 },
-                                alwaysShowLabel = false,
-                                label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
+                                label = { Text(item.label, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
+                                    fontStyle = MaterialTheme.typography.labelSmall.fontStyle) },
                                 selected = selected,
                                 onClick = {
                                     navController.navigate(item.route) {
@@ -172,6 +177,19 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                         },
                         onNavigateToRegister = {
                             navController.navigate(RegisterRoute())
+                        },
+                        onNavigateToResetPassword = {
+                            navController.navigate(ResetPasswordRoute())
+                        }
+                    )
+                }
+                composable<ResetPasswordRoute> {
+                    ResetPasswordScreen(
+                        onNavigateBack = {
+                            navController.popBackStack()
+                        },
+                        onResetSuccess = {
+                            navController.popBackStack()
                         }
                     )
                 }
@@ -180,6 +198,9 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                         onRegistrationSuccess = { email ->
                             navController.navigate(ConfirmAccountRoute(email = email))
                             println("Registration successful! Navigating to confirm account for $email")
+                        },
+                        onNavigateBack = {
+                            navController.popBackStack()
                         }
                     )
                 }
@@ -194,31 +215,40 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                         }
                     )
                 }
+                composable<StartChatRoute> { backStackEntry ->
+                    val route: StartChatRoute = backStackEntry.toRoute()
+                    StartChatScreen(route.userId)
+                }
                 composable<PeopleRoute> {
                     PeopleScreen(
                         onSendMessage = { userId, fullName, username ->
                             navController.navigate(
-                                ChatRoute(
-                                    userId = userId,
-                                    fullName = fullName ?: "",
-                                    username = username ?: ""
-                                )
-                            ) {
-                                popUpTo(0) { inclusive = true }
-                            }
+                                StartChatRoute(userId = userId!!)
+                            )
                         }
                     )
                 }
-                composable<ChatRoute> { backStackEntry ->
-                    val route: ChatRoute = backStackEntry.toRoute()
+                composable<ChatRoute> { _ ->
                     ChatScreen(
-                        userId = route.userId,
-                        fullName = route.fullName,
-                        username = route.username
+                        onChatClick = { chatId ->
+                            navController.navigate(
+                                ChatMessageRoute(chatId = chatId)
+                            )
+                        },
+                        onFindPeopleClick = {
+                            navController.navigate(UsersRoute())
+                        }
                     )
                 }
-                composable<ProfileRoute> {
-                    PlatformProfileScreen(
+                composable<ChatMessageRoute> { backStackEntry ->
+                    val route: ChatMessageRoute = backStackEntry.toRoute()
+                    ChatMessageScreen(
+                        chatId = route.chatId,
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
+                composable<UpdateProfileRoute> {
+                    PlatformUpdateProfileScreen(
                         onLogout = {
                             navController.navigate(LoginRoute()) {
                                 popUpTo(0) { inclusive = true }
@@ -231,6 +261,11 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                 }
                 composable<WalkingRoute> {
                     WalkingScreen()
+                }
+                dialog<UsersRoute> {
+                    UsersScreen(
+                        onDismiss = { navController.popBackStack() }
+                    )
                 }
             }
         }

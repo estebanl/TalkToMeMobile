@@ -13,12 +13,20 @@ data class RegisterRoute(val title: String = "Register")
 data class LoginRoute(val title: String = "Login")
 
 @Serializable
+@SerialName("ResetPasswordRoute")
+data class ResetPasswordRoute(val title: String = "Reset Password")
+
+@Serializable
 @SerialName("ConfirmAccountRoute")
 data class ConfirmAccountRoute(val email: String = "")
 
 @Serializable
 @SerialName("PeopleRoute")
 data class PeopleRoute(val title: String = "People")
+
+@Serializable
+@SerialName("StartChatRoute")
+data class StartChatRoute(val userId: String,val title: String = "Start Chat")
 
 @Serializable
 @SerialName("ChatRoute")
@@ -30,8 +38,12 @@ data class ChatRoute(
 )
 
 @Serializable
-@SerialName("ProfileRoute")
-data class ProfileRoute(val title: String = "Profile")
+@SerialName("ChatMessageRoute")
+data class ChatMessageRoute(val chatId: String)
+
+@Serializable
+@SerialName("UpdateProfileRoute")
+data class UpdateProfileRoute(val title: String = "Update Profile")
 
 @Serializable
 @SerialName("RankingRoute")
@@ -40,3 +52,8 @@ data class RankingRoute(val title: String = "Ranking")
 @Serializable
 @SerialName("WalkingRoute")
 data class WalkingRoute(val title: String = "Walking")
+
+@Serializable
+@SerialName("UsersRoute")
+data class UsersRoute(val title: String = "Users")
+

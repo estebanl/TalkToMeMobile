@@ -6,6 +6,8 @@
 
     <!-- Register screen (Spanish) -->
     <string name="register_title">Registro</string>
+    <string name="join_the_community">Únete a la Comunidad</string>
+    <string name="connect_with_people_near_you">Conecta con personas cerca de ti</string>
     <string name="email">Correo electrónico</string>
     <string name="password">Contraseña</string>
     <string name="name">Nombre</string>
@@ -18,4 +20,59 @@
     <string name="gender">Género</string>
     <string name="who_can_talk">Quién puede hablar</string>
     <string name="register">Registrarse</string>
+    <string name="my_gender">MI GÉNERO</string>
+    <string name="i_am_interested_in">ME INTERESA</string>
+    <string name="male">Hombre</string>
+    <string name="female">Mujer</string>
+    <string name="gender_other">Otro</string>
+    <string name="both">Ambos</string>
+    <string name="join_now">Unirse Ahora</string>
+    <string name="terms_agreement">Al unirte, aceptas nuestros Términos de Servicio y Política de Privacidad.</string>
+
+    <!-- Login screen (Spanish) -->
+    <string name="app_name">TalkToMe</string>
+    <string name="welcome_back">Bienvenido de Nuevo</string>
+    <string name="login_subtitle">Descubre quién está cerca y comienza una conversación.</string>
+    <string name="email_address">Correo Electrónico</string>
+    <string name="enter_email_placeholder">Ingresa tu correo electrónico</string>
+    <string name="password_label">Contraseña</string>
+    <string name="enter_password_placeholder">Ingresa tu contraseña</string>
+    <string name="forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="login_button">Iniciar Sesión</string>
+    <string name="login">Iniciar Sesión</string>
+    <string name="dont_have_account">¿No tienes una cuenta? </string>
+    <string name="join_now_login">Únete ahora.</string>
+    <string name="are_you_new_member">¿Eres un miembro nuevo? </string>
+    <string name="sign_up">REGÍSTRATE</string>
+    <string name="email_required">El correo electrónico es obligatorio</string>
+    <string name="invalid_email_format">Formato de correo electrónico inválido</string>
+    <string name="password_required">La contraseña es obligatoria</string>
+
+    <!-- Reset Password screen (Spanish) -->
+    <string name="reset_password_title">Restablecer Contraseña</string>
+    <string name="reset_password_subtitle">Ingresa tu dirección de correo electrónico y te enviaremos instrucciones para restablecer tu contraseña.</string>
+    <string name="reset_password_button">Enviar Enlace</string>
+    <string name="remember_password">¿Recuerdas tu contraseña?</string>
+    <string name="back_to_login">Volver al Inicio de Sesión</string>
+    <string name="back">Atrás</string>
+
+    <!-- Profile screen (Spanish) -->
+    <string name="my_profile">Mi Perfil</string>
+    <string name="edit_profile">Editar Perfil</string>
+    <string name="settings">Configuración</string>
+    <string name="friends">AMIGOS</string>
+    <string name="following">SIGUIENDO</string>
+    <string name="photos">FOTOS</string>
+    <string name="gallery">Galería</string>
+    <string name="add_new">AGREGAR</string>
+    <string name="add">Agregar</string>
+    <string name="view_all">Ver Todo</string>
+    <string name="miles_away">A %s millas</string>
+    <string name="change_photo">Cambiar Foto</string>
+    <string name="tap_to_update">Toca para actualizar</string>
+    <string name="basic_information">INFORMACIÓN BÁSICA</string>
+    <string name="bio">Biografía</string>
+    <string name="save_changes">Guardar Cambios</string>
+    <string name="non_binary">No binario</string>
 </resources>
+

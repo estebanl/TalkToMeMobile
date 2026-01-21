@@ -2,13 +2,13 @@ package com.estebanl.talktomeappmobile.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,456 +16,525 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.estebanl.talktomeappmobile.data.file.FileData
+import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.add
+import talktomeappmobile.composeapp.generated.resources.add_new
+import talktomeappmobile.composeapp.generated.resources.back
+import talktomeappmobile.composeapp.generated.resources.edit_profile
+import talktomeappmobile.composeapp.generated.resources.following
+import talktomeappmobile.composeapp.generated.resources.friends
+import talktomeappmobile.composeapp.generated.resources.gallery
+import talktomeappmobile.composeapp.generated.resources.my_profile
+import talktomeappmobile.composeapp.generated.resources.photos
+import talktomeappmobile.composeapp.generated.resources.settings
+import talktomeappmobile.composeapp.generated.resources.view_all
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel = koinViewModel(),
-    onLogout: () -> Unit = {},
-    onImagePick: ((String?, (FileData) -> Unit) -> Unit)? = null
+    onBackClick: () -> Unit = {},
+    onEditProfileClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
+    onAddPhotoClick: () -> Unit = {},
+    onViewAllPhotosClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var photoDescription by remember { mutableStateOf("") }
-    var selectedPhotoData by remember { mutableStateOf<FileData?>(null) }
 
-    LaunchedEffect(uiState.uploadSuccess) {
-        if (uiState.uploadSuccess) {
-            photoDescription = ""
-            selectedPhotoData = null
-            viewModel.clearUploadStatus()
+    ProfileScreenContent(
+        profile = uiState.profile,
+        isLoading = uiState.isLoading,
+        error = uiState.error,
+        onBackClick = onBackClick,
+        onEditProfileClick = onEditProfileClick,
+        onSettingsClick = onSettingsClick,
+        onAddPhotoClick = onAddPhotoClick,
+        onViewAllPhotosClick = onViewAllPhotosClick,
+        onRetry = { viewModel.loadProfile() }
+    )
+}
+
+@Composable
+fun ProfileScreenContent(
+    profile: ProfileResponse?,
+    isLoading: Boolean,
+    error: String?,
+    onBackClick: () -> Unit,
+    onEditProfileClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onAddPhotoClick: () -> Unit,
+    onViewAllPhotosClick: () -> Unit,
+    onRetry: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            ProfileTopBar(
+                onBackClick = onBackClick,
+                onMoreClick = onSettingsClick
+            )
         }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        CenterAlignedTopAppBar(
-            title = { Text("Edit Profile") },
-            actions = {
-                IconButton(onClick = { viewModel.logout(); onLogout() }) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                        contentDescription = "Logout"
-                    )
-                }
-            },
-            windowInsets = WindowInsets(0.dp)
-        )
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .weight(1f),
-            contentAlignment = Alignment.Center
-        ) {
-            when {
-                uiState.isLoading -> {
+    ) { paddingValues ->
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
                     CircularProgressIndicator()
                 }
-
-                uiState.error != null -> {
+            }
+            error != null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Text(
-                            text = "Error",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Text(
-                            text = uiState.error ?: "Unknown error",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Button(onClick = { viewModel.loadProfile() }) {
-                            Text("Retry")
-                        }
-                    }
-                }
-
-                uiState.profile != null -> {
-                    val profile = uiState.profile!!
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(20.dp),
-                        contentPadding = PaddingValues(vertical = 24.dp)
-                    ) {
-                        // Avatar Section
-                        item {
-                            Box(contentAlignment = Alignment.BottomEnd) {
-                                val model = selectedPhotoData?.data ?: profile.profilePhotoUrl
-
-                                AsyncImage(
-                                    model = model,
-                                    contentDescription = "Profile Photo",
-                                    modifier = Modifier
-                                        .size(120.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                                        .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape),
-                                    contentScale = ContentScale.Crop
-                                )
-
-                                IconButton(
-                                    onClick = {
-                                        onImagePick?.invoke(photoDescription) { fileData ->
-                                            selectedPhotoData = fileData
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .offset(x = 4.dp, y = 4.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary)
-                                        .size(32.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.CameraAlt,
-                                        contentDescription = "Edit Photo",
-                                        tint = MaterialTheme.colorScheme.onPrimary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        // Fields
-                        item {
-                            OutlinedTextField(
-                                value = profile.username ?: "",
-                                onValueChange = {},
-                                label = { Text("Username") },
-                                modifier = Modifier.fillMaxWidth(),
-                                readOnly = true,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-
-                        item {
-                            OutlinedTextField(
-                                value = profile.name,
-                                onValueChange = {},
-                                label = { Text("Name") },
-                                modifier = Modifier.fillMaxWidth(),
-                                readOnly = true,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-
-                        item {
-                            OutlinedTextField(
-                                value = profile.surname,
-                                onValueChange = {},
-                                label = { Text("Surname") },
-                                modifier = Modifier.fillMaxWidth(),
-                                readOnly = true,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-
-                        item {
-                            OutlinedTextField(
-                                value = profile.email,
-                                onValueChange = {},
-                                label = { Text("Email") },
-                                modifier = Modifier.fillMaxWidth(),
-                                readOnly = true,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-
-                        item {
-                            OutlinedTextField(
-                                value = profile.id,
-                                onValueChange = {},
-                                label = { Text("ID") },
-                                modifier = Modifier.fillMaxWidth(),
-                                readOnly = true,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-
-                        profile.userIdHash?.let { hash ->
-                            item {
-                                OutlinedTextField(
-                                    value = hash.toString(),
-                                    onValueChange = {},
-                                    label = { Text("User ID Hash") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        profile.creationDate?.let { date ->
-                            item {
-                                OutlinedTextField(
-                                    value = date,
-                                    onValueChange = {},
-                                    label = { Text("Creation Date") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        profile.birthday?.let { birthday ->
-                            item {
-                                OutlinedTextField(
-                                    value = birthday,
-                                    onValueChange = {},
-                                    label = { Text("Birthday") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        profile.displayedBirthday?.let { dBirthday ->
-                            item {
-                                OutlinedTextField(
-                                    value = dBirthday,
-                                    onValueChange = {},
-                                    label = { Text("Displayed Birthday") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        profile.genderId?.let { gId ->
-                            item {
-                                OutlinedTextField(
-                                    value = gId,
-                                    onValueChange = {},
-                                    label = { Text("Gender ID") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        profile.genderName?.let { gName ->
-                            item {
-                                OutlinedTextField(
-                                    value = gName,
-                                    onValueChange = {},
-                                    label = { Text("Gender") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        profile.about?.let { about ->
-                            item {
-                                OutlinedTextField(
-                                    value = about,
-                                    onValueChange = {},
-                                    label = { Text("About") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        // Profile photo URLs and counters
-                        profile.profilePhotoUrl?.let { url ->
-                            item {
-                                OutlinedTextField(
-                                    value = url,
-                                    onValueChange = {},
-                                    label = { Text("Profile Photo URL") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        profile.photoOfTheDay?.let { pod ->
-                            item {
-                                OutlinedTextField(
-                                    value = pod,
-                                    onValueChange = {},
-                                    label = { Text("Photo of the Day") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        item {
-                            OutlinedTextField(
-                                value = profile.photosCounter.toString(),
-                                onValueChange = {},
-                                label = { Text("Photos Counter") },
-                                modifier = Modifier.fillMaxWidth(),
-                                readOnly = true,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-
-                        profile.fcmToken?.let { token ->
-                            item {
-                                OutlinedTextField(
-                                    value = token,
-                                    onValueChange = {},
-                                    label = { Text("FCM Token") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    readOnly = true,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                            item {
-                                Button(onClick = { viewModel.updateFcmToken() }) {
-                                    Text("Update FCM Token")
-                                }
-                            }
-                        }
-
-                        if (selectedPhotoData != null) {
-                            item {
-                                OutlinedTextField(
-                                    value = photoDescription,
-                                    onValueChange = { photoDescription = it },
-                                    label = { Text("New Photo Description") },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    enabled = !uiState.isUploading,
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                            }
-                        }
-
-                        item {
-                            Spacer(Modifier.height(8.dp))
-                            Button(
-                                onClick = {
-                                    selectedPhotoData?.let { fileData ->
-                                        viewModel.uploadPhoto(
-                                            photoData = fileData.data,
-                                            fileName = fileData.fileName,
-                                            mimeType = fileData.mimeType,
-                                            description = photoDescription.takeIf { it.isNotBlank() }
-                                        )
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(50.dp),
-                                enabled = selectedPhotoData != null && !uiState.isUploading,
-                                shape = RoundedCornerShape(25.dp)
-                            ) {
-                                if (uiState.isUploading) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(24.dp),
-                                        color = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                } else {
-                                    Text("Save changes")
-                                }
-                            }
-
-                            if (uiState.uploadError != null) {
-                                Text(
-                                    text = uiState.uploadError ?: "Upload failed",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(top = 8.dp)
-                                )
-                            }
-                        }
-
-                        profile.photos?.let { photos ->
-                            if (photos.isNotEmpty()) {
-                                item {
-                                    Text(
-                                        text = "My Photos",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        modifier = Modifier
-                                            .padding(top = 16.dp)
-                                            .fillMaxWidth()
-                                    )
-                                }
-                                itemsIndexed(photos) { index, photo ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        AsyncImage(
-                                            model = photo.photoUrl,
-                                            contentDescription = photo.description,
-                                            modifier = Modifier
-                                                .size(80.dp)
-                                                .clip(RoundedCornerShape(8.dp)),
-                                            contentScale = ContentScale.Crop
-                                        )
-                                        Spacer(Modifier.width(16.dp))
-                                        Column {
-                                            Text(
-                                                text = "Photo ${index + 1}",
-                                                style = MaterialTheme.typography.labelMedium
-                                            )
-                                            photo.description?.let {
-                                                Text(
-                                                    text = it,
-                                                    style = MaterialTheme.typography.bodySmall
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                        Text(text = error, color = MaterialTheme.colorScheme.error)
+                        Button(onClick = onRetry) {
+                            Text(stringResource(Res.string.back))
                         }
                     }
                 }
             }
+            profile != null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    ProfileHeader(
+                        profile = profile,
+                        onEditProfileClick = onEditProfileClick,
+                        onSettingsClick = onSettingsClick
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    ProfileStats(
+                        friendsCount = "1.2k",
+                        followingCount = "850",
+                        photosCount = profile.photosCounter.toString()
+                    )
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    PhotoGallerySection(
+                        photos = profile.photos,
+                        onAddPhotoClick = onAddPhotoClick,
+                        onViewAllClick = onViewAllPhotosClick
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+            }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProfileTopBar(
+    onBackClick: () -> Unit,
+    onMoreClick: () -> Unit
+) {
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(Res.string.my_profile),
+                fontWeight = FontWeight.Bold,
+                fontSize = 20.sp
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(Res.string.back)
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onMoreClick) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = stringResource(Res.string.settings)
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.White,
+            titleContentColor = Color.Black,
+            navigationIconContentColor = Color.Black,
+            actionIconContentColor = Color.Black
+        )
+    )
+}
+
+@Composable
+fun ProfileHeader(
+    profile: ProfileResponse,
+    onEditProfileClick: () -> Unit,
+    onSettingsClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Box(
+            modifier = Modifier.size(180.dp)
+        ) {
+            AsyncImage(
+                model = profile.profilePhotoUrl ?: "https://picsum.photos/seed/${profile.id}/400",
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(CircleShape)
+                    .border(4.dp, Color.White, CircleShape),
+                contentScale = ContentScale.Crop
+            )
+
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF00BCD4))
+                    .align(Alignment.BottomEnd)
+                    .offset(x = (-8).dp, y = (-8).dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "${profile.name}, 26",
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "📍",
+                fontSize = 16.sp
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = "2 miles away",
+                fontSize = 16.sp,
+                color = Color(0xFF00BCD4),
+                fontWeight = FontWeight.Medium
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = profile.about ?: "Exploring the city one cafe at a time.\nArchitect by day, photographer by night. ☕📷",
+            fontSize = 14.sp,
+            color = Color.Gray,
+            textAlign = TextAlign.Center,
+            lineHeight = 20.sp
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Button(
+                onClick = onEditProfileClick,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF00BCD4)
+                ),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(
+                    text = stringResource(Res.string.edit_profile),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            Button(
+                onClick = onSettingsClick,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFF5F5F5),
+                    contentColor = Color.Black
+                ),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(
+                    text = stringResource(Res.string.settings),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ProfileStats(
+    friendsCount: String,
+    followingCount: String,
+    photosCount: String
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        ),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 24.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            StatItem(
+                count = friendsCount,
+                label = stringResource(Res.string.friends)
+            )
+            VerticalDivider(
+                modifier = Modifier.height(60.dp),
+                color = Color(0xFFE0E0E0)
+            )
+            StatItem(
+                count = followingCount,
+                label = stringResource(Res.string.following)
+            )
+            VerticalDivider(
+                modifier = Modifier.height(60.dp),
+                color = Color(0xFFE0E0E0)
+            )
+            StatItem(
+                count = photosCount,
+                label = stringResource(Res.string.photos)
+            )
+        }
+    }
+}
+
+@Composable
+fun StatItem(
+    count: String,
+    label: String
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = count,
+            fontSize = 28.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            color = Color.Gray,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun PhotoGallerySection(
+    photos: List<String>?,
+    onAddPhotoClick: () -> Unit,
+    onViewAllClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(Res.string.gallery),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = "+ ${stringResource(Res.string.add)}",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF00BCD4),
+                    modifier = Modifier.clickable { onAddPhotoClick() }
+                )
+                Text(
+                    text = stringResource(Res.string.view_all),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.Gray,
+                    modifier = Modifier.clickable { onViewAllClick() }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.height(400.dp)
+        ) {
+            item {
+                AddPhotoCard(onClick = onAddPhotoClick)
+            }
+
+            val photoList = photos ?: emptyList()
+            items(photoList.take(8)) { photo ->
+                PhotoCard(photoUrl = photo)
+            }
+
+            if (photoList.size > 8) {
+                item {
+                    MorePhotosCard(count = photoList.size - 8)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AddPhotoCard(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFFF0F9FA))
+            .border(2.dp, Color(0xFF00BCD4), RoundedCornerShape(12.dp))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "🖼️",
+                fontSize = 32.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(Res.string.add_new),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF00BCD4)
+            )
+        }
+    }
+}
+
+@Composable
+fun PhotoCard(photoUrl: String) {
+    AsyncImage(
+        model = photoUrl,
+        contentDescription = null,
+        modifier = Modifier
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(12.dp)),
+        contentScale = ContentScale.Crop
+    )
+}
+
+@Composable
+fun MorePhotosCard(count: Int) {
+    Box(
+        modifier = Modifier
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0x80000000)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "+$count",
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White
+        )
     }
 }

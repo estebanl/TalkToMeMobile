@@ -2,39 +2,37 @@ package com.estebanl.talktomeappmobile.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import com.estebanl.talktomeappmobile.data.network.models.GenderModel
+import com.estebanl.talktomeappmobile.ui.components.OutlinedSecureTextField
+import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
 import org.koin.compose.viewmodel.koinViewModel
-import talktomeappmobile.composeapp.generated.resources.birthday
-import talktomeappmobile.composeapp.generated.resources.cancel
-import talktomeappmobile.composeapp.generated.resources.email
-import talktomeappmobile.composeapp.generated.resources.gender
-import talktomeappmobile.composeapp.generated.resources.name
-import talktomeappmobile.composeapp.generated.resources.ok
-import talktomeappmobile.composeapp.generated.resources.password
-import talktomeappmobile.composeapp.generated.resources.register
-import talktomeappmobile.composeapp.generated.resources.register_title
-import talktomeappmobile.composeapp.generated.resources.select_date
-import talktomeappmobile.composeapp.generated.resources.select_your_birthday
-import talktomeappmobile.composeapp.generated.resources.surname
-import talktomeappmobile.composeapp.generated.resources.who_can_talk
+import talktomeappmobile.composeapp.generated.resources.*
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
     viewModel: RegisterViewModel = koinViewModel(),
-    onRegistrationSuccess: (String) -> Unit = {}
+    onRegistrationSuccess: (String) -> Unit = {},
+    onNavigateBack: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -54,204 +52,598 @@ fun RegisterScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.register_title)) }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { paddingValues ->
+    RegisterScreenContent(
+        name = uiState.name,
+        surName = uiState.surName,
+        email = uiState.email,
+        password = uiState.password,
+        selectedGender = uiState.selectedGender,
+        selectedWhoCanTalk = uiState.selectedWhoCanTalk,
+        genders = uiState.genders,
+        isLoading = uiState.isLoading,
+        onNameChanged = viewModel::onNameChanged,
+        onSurNameChanged = viewModel::onSurNameChanged,
+        onEmailChanged = viewModel::onEmailChanged,
+        onPasswordChanged = viewModel::onPasswordChanged,
+        onGenderSelected = viewModel::onGenderSelected,
+        onWhoCanTalkSelected = viewModel::onWhoCanTalkSelected,
+        onRegisterClick = viewModel::register,
+        onNavigateBack = onNavigateBack,
+        snackbarHostState = snackbarHostState
+    )
+}
+
+@Composable
+private fun RegisterScreenContent(
+    name: String,
+    surName: String,
+    email: String,
+    password: String,
+    selectedGender: GenderModel?,
+    selectedWhoCanTalk: List<GenderModel>,
+    genders: List<GenderModel>,
+    isLoading: Boolean,
+    onNameChanged: (String) -> Unit,
+    onSurNameChanged: (String) -> Unit,
+    onEmailChanged: (String) -> Unit,
+    onPasswordChanged: (String) -> Unit,
+    onGenderSelected: (GenderModel) -> Unit,
+    onWhoCanTalkSelected: (GenderModel) -> Unit,
+    onRegisterClick: () -> Unit,
+    onNavigateBack: () -> Unit,
+    snackbarHostState: SnackbarHostState
+) {
+    val cyanColor = Color(0xFF00BCD4)
+
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            OutlinedTextField(
-                value = uiState.email,
-                onValueChange = viewModel::onEmailChanged,
-                label = { Text(stringResource(Res.string.email)) },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                singleLine = true,
-                enabled = !uiState.isLoading
+            RegisterHeader(onNavigateBack = onNavigateBack)
+
+            RegisterFormFields(
+                name = name,
+                surName = surName,
+                email = email,
+                password = password,
+                isLoading = isLoading,
+                onNameChanged = onNameChanged,
+                onSurNameChanged = onSurNameChanged,
+                onEmailChanged = onEmailChanged,
+                onPasswordChanged = onPasswordChanged,
+                accentColor = cyanColor
             )
 
-            OutlinedTextField(
-                value = uiState.password,
-                onValueChange = viewModel::onPasswordChanged,
-                label = { Text(stringResource(Res.string.password)) },
-                modifier = Modifier.fillMaxWidth(),
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true,
-                enabled = !uiState.isLoading
+            GenderSelectionSection(
+                selectedGender = selectedGender,
+                genders = genders,
+                isLoading = isLoading,
+                onGenderSelected = onGenderSelected,
+                accentColor = cyanColor
             )
 
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedTextField(
-                    value = uiState.name,
-                    onValueChange = viewModel::onNameChanged,
-                    label = { Text(stringResource(Res.string.name)) },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    enabled = !uiState.isLoading
-                )
-
-                OutlinedTextField(
-                    value = uiState.surName,
-                    onValueChange = viewModel::onSurNameChanged,
-                    label = { Text(stringResource(Res.string.surname)) },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    enabled = !uiState.isLoading
-                )
-            }
-
-
-            val datePickerState = rememberDatePickerState(
-                initialSelectedDateMillis = uiState.birthdayMillis
+            InterestedInSection(
+                selectedWhoCanTalk = selectedWhoCanTalk,
+                genders = genders,
+                isLoading = isLoading,
+                onWhoCanTalkSelected = onWhoCanTalkSelected,
+                accentColor = cyanColor
             )
 
-            OutlinedTextField(
-                value = viewModel.formatDateForDisplay(uiState.birthdayMillis),
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(Res.string.birthday)) },
-                placeholder = { Text(stringResource(Res.string.select_your_birthday)) },
-                trailingIcon = {
-                    IconButton(onClick = { viewModel.onDatePickerExpandedChanged(true) }) {
-                        Icon(
-                            imageVector = Icons.Default.DateRange,
-                            contentDescription = stringResource(Res.string.select_date)
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !uiState.isLoading
+            Spacer(modifier = Modifier.height(16.dp))
+
+            RegisterFooter(
+                isLoading = isLoading,
+                onRegisterClick = onRegisterClick,
+                accentColor = cyanColor
             )
+        }
 
-            if (uiState.isDatePickerExpanded) {
-                DatePickerDialog(
-                    onDismissRequest = { viewModel.onDatePickerExpandedChanged(false) },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                datePickerState.selectedDateMillis?.let {
-                                    viewModel.onDateSelected(it)
-                                }
-                                viewModel.onDatePickerExpandedChanged(false)
-                            }
-                        ) {
-                            Text(stringResource(Res.string.ok))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(
-                            onClick = { viewModel.onDatePickerExpandedChanged(false) }
-                        ) {
-                            Text(stringResource(Res.string.cancel))
-                        }
-                    }
-                ) {
-                    DatePicker(state = datePickerState)
-                }
-            }
+        RoundedSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+    }
+}
 
-            ExposedDropdownMenuBox(
-                expanded = uiState.isGenderDropdownExpanded,
-                onExpandedChange = { viewModel.onGenderDropdownExpandedChanged(it) }
-            ) {
-                OutlinedTextField(
-                    value = uiState.selectedGender?.description ?: "",
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(Res.string.gender)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    trailingIcon = {
-                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = uiState.isGenderDropdownExpanded)
-                    },
-                    enabled = !uiState.isLoading,
-                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
-                )
-                ExposedDropdownMenu(
-                    expanded = uiState.isGenderDropdownExpanded,
-                    onDismissRequest = { viewModel.onGenderDropdownExpandedChanged(false) }
-                ) {
-                    uiState.genders.forEach { gender ->
-                        DropdownMenuItem(
-                            text = { Text(gender.description) },
-                            onClick = { viewModel.onGenderSelected(gender) }
-                        )
-                    }
-                }
-            }
-
-
-            ExposedDropdownMenuBox(
-                expanded = uiState.isWhoCanTalkDropdownExpanded,
-                onExpandedChange = { viewModel.onWhoCanTalkDropdownExpandedChanged(it) }
-            ) {
-                OutlinedTextField(
-                    value = uiState.selectedWhoCanTalk.joinToString(", ") { it.description },
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(Res.string.who_can_talk)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    trailingIcon = {
-                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = uiState.isWhoCanTalkDropdownExpanded)
-                    },
-                    enabled = !uiState.isLoading,
-                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
-                )
-                ExposedDropdownMenu(
-                    expanded = uiState.isWhoCanTalkDropdownExpanded,
-                    onDismissRequest = { viewModel.onWhoCanTalkDropdownExpandedChanged(false) }
-                ) {
-                    uiState.genders.forEach { gender ->
-                        DropdownMenuItem(
-                            text = {
-                                Row(modifier = Modifier.fillMaxWidth()) {
-                                    Checkbox(
-                                        checked = uiState.selectedWhoCanTalk.any { it.id == gender.id },
-                                        onCheckedChange = { viewModel.onWhoCanTalkSelected(gender) }
-                                    )
-                                    Text(gender.description, modifier = Modifier.padding(start = 8.dp))
-                                }
-                            },
-                            onClick = { viewModel.onWhoCanTalkSelected(gender) }
-                        )
-                    }
-                }
-            }
-
-            Button(
-                onClick = viewModel::register,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp),
-                enabled = !uiState.isLoading
-            ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text(stringResource(Res.string.register))
-                }
-            }
+@Composable
+private fun RegisterHeader(
+    onNavigateBack: () -> Unit
+) {
+    Row {
+        IconButton(
+            onClick = onNavigateBack,
+            modifier = Modifier.padding(start = 8.dp, top = 8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = Color.Black
+            )
+        }
+        Column(modifier = Modifier.padding(start = 8.dp, top = 8.dp)) {
+            Text(
+                text = stringResource(Res.string.join_the_community),
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(Res.string.connect_with_people_near_you),
+                fontSize = 16.sp,
+                color = Color.Gray,
+            )
         }
     }
 }
+
+@Composable
+private fun RegisterFormFields(
+    name: String,
+    surName: String,
+    email: String,
+    password: String,
+    isLoading: Boolean,
+    onNameChanged: (String) -> Unit,
+    onSurNameChanged: (String) -> Unit,
+    onEmailChanged: (String) -> Unit,
+    onPasswordChanged: (String) -> Unit,
+    accentColor: Color
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = onNameChanged,
+            label = { Text(stringResource(Res.string.name)) },
+            placeholder = { Text("") },
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+            enabled = !isLoading,
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = Color.LightGray,
+                focusedBorderColor = accentColor
+            )
+        )
+
+        OutlinedTextField(
+            value = surName,
+            onValueChange = onSurNameChanged,
+            label = { Text(stringResource(Res.string.surname)) },
+            placeholder = { Text("") },
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+            enabled = !isLoading,
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = Color.LightGray,
+                focusedBorderColor = accentColor
+            )
+        )
+    }
+
+    OutlinedTextField(
+        value = email,
+        onValueChange = onEmailChanged,
+        label = { Text(stringResource(Res.string.email)) },
+        placeholder = { Text("your@email.com") },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+        singleLine = true,
+        enabled = !isLoading,
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedBorderColor = Color.LightGray,
+            focusedBorderColor = accentColor
+        )
+    )
+
+    OutlinedSecureTextField(
+        value = password,
+        onValueChange = onPasswordChanged,
+        label = { Text(stringResource(Res.string.password)) },
+        placeholder = { Text("Create a password") },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        enabled = !isLoading,
+        unfocusedBorderColor = Color.LightGray,
+        focusedBorderColor = accentColor
+    )
+}
+
+@Composable
+private fun GenderSelectionSection(
+    selectedGender: GenderModel?,
+    genders: List<GenderModel>,
+    isLoading: Boolean,
+    onGenderSelected: (GenderModel) -> Unit,
+    accentColor: Color
+) {
+    Text(
+        text = stringResource(Res.string.my_gender),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        color = Color.Gray,
+        modifier = Modifier.padding(horizontal = 24.dp)
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        GenderButton(
+            text = stringResource(Res.string.male),
+            isSelected = selectedGender?.description?.lowercase() == "male",
+            onClick = {
+                genders.find { it.description.lowercase() == "male" }
+                    ?.let { onGenderSelected(it) }
+            },
+            modifier = Modifier.weight(1f),
+            selectedColor = accentColor,
+            enabled = !isLoading
+        )
+
+        GenderButton(
+            text = stringResource(Res.string.female),
+            isSelected = selectedGender?.description?.lowercase() == "female",
+            onClick = {
+                genders.find { it.description.lowercase() == "female" }
+                    ?.let { onGenderSelected(it) }
+            },
+            modifier = Modifier.weight(1f),
+            selectedColor = accentColor,
+            enabled = !isLoading
+        )
+
+        GenderButton(
+            text = stringResource(Res.string.gender_other),
+            isSelected = selectedGender?.description?.lowercase() == "other",
+            onClick = {
+                genders.find { it.description.lowercase() == "other" }
+                    ?.let { onGenderSelected(it) }
+            },
+            modifier = Modifier.weight(1f),
+            selectedColor = accentColor,
+            enabled = !isLoading
+        )
+    }
+}
+
+@Composable
+private fun InterestedInSection(
+    selectedWhoCanTalk: List<GenderModel>,
+    genders: List<GenderModel>,
+    isLoading: Boolean,
+    onWhoCanTalkSelected: (GenderModel) -> Unit,
+    accentColor: Color
+) {
+    Text(
+        text = stringResource(Res.string.i_am_interested_in),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.Bold,
+        color = Color.Gray,
+        modifier = Modifier.padding(horizontal = 24.dp)
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        val maleGender = genders.find { it.description.lowercase() == "male" }
+        val femaleGender = genders.find { it.description.lowercase() == "female" }
+        val hasBothSelected = maleGender != null && femaleGender != null &&
+                selectedWhoCanTalk.any { it.id == maleGender.id } &&
+                selectedWhoCanTalk.any { it.id == femaleGender.id }
+
+        GenderButton(
+            text = stringResource(Res.string.male),
+            isSelected = !hasBothSelected && selectedWhoCanTalk.any { it.description.lowercase() == "male" },
+            onClick = {
+                maleGender?.let { male ->
+                    femaleGender?.let { female ->
+                        if (selectedWhoCanTalk.any { it.id == female.id }) {
+                            onWhoCanTalkSelected(female)
+                        }
+                    }
+                    onWhoCanTalkSelected(male)
+                }
+            },
+            modifier = Modifier.weight(1f),
+            selectedColor = accentColor,
+            enabled = !isLoading
+        )
+
+        GenderButton(
+            text = stringResource(Res.string.female),
+            isSelected = !hasBothSelected && selectedWhoCanTalk.any { it.description.lowercase() == "female" },
+            onClick = {
+                femaleGender?.let { female ->
+                    maleGender?.let { male ->
+                        if (selectedWhoCanTalk.any { it.id == male.id }) {
+                            onWhoCanTalkSelected(male)
+                        }
+                    }
+                    onWhoCanTalkSelected(female)
+                }
+            },
+            modifier = Modifier.weight(1f),
+            selectedColor = accentColor,
+            enabled = !isLoading
+        )
+
+        GenderButton(
+            text = stringResource(Res.string.both),
+            isSelected = hasBothSelected,
+            onClick = {
+                maleGender?.let { male ->
+                    femaleGender?.let { female ->
+                        val hasEither = selectedWhoCanTalk.any { it.id == male.id || it.id == female.id }
+                        if (!hasEither) {
+                            onWhoCanTalkSelected(male)
+                            onWhoCanTalkSelected(female)
+                        } else {
+                            if (!selectedWhoCanTalk.any { it.id == male.id }) {
+                                onWhoCanTalkSelected(male)
+                            }
+                            if (!selectedWhoCanTalk.any { it.id == female.id }) {
+                                onWhoCanTalkSelected(female)
+                            }
+                        }
+                    }
+                }
+            },
+            modifier = Modifier.weight(1f),
+            selectedColor = accentColor,
+            enabled = !isLoading
+        )
+    }
+}
+
+@Composable
+private fun RegisterFooter(
+    isLoading: Boolean,
+    onRegisterClick: () -> Unit,
+    accentColor: Color
+) {
+    Text(
+        text = stringResource(Res.string.terms_agreement),
+        fontSize = 12.sp,
+        color = Color.Gray,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp)
+    )
+
+    Button(
+        onClick = onRegisterClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .padding(top = 8.dp, bottom = 24.dp)
+            .height(56.dp),
+        enabled = !isLoading,
+        shape = RoundedCornerShape(28.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = accentColor,
+            disabledContainerColor = accentColor.copy(alpha = 0.6f)
+        )
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(24.dp),
+                color = Color.White
+            )
+        } else {
+            Text(
+                text = stringResource(Res.string.join_now),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun GenderButton(
+    text: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    selectedColor: Color = Color(0xFF00BCD4),
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.height(48.dp),
+        enabled = enabled,
+        shape = RoundedCornerShape(24.dp),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (isSelected) selectedColor else Color.Transparent,
+            contentColor = if (isSelected) Color.White else Color.Gray,
+            disabledContainerColor = if (isSelected) selectedColor.copy(alpha = 0.6f) else Color.Transparent,
+            disabledContentColor = if (isSelected) Color.White.copy(alpha = 0.6f) else Color.Gray.copy(alpha = 0.6f)
+        ),
+    ) {
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewGenderButton() {
+    Surface {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            GenderButton(
+                text = "Male",
+                isSelected = true,
+                onClick = {},
+                modifier = Modifier.weight(1f)
+            )
+            GenderButton(
+                text = "Female",
+                isSelected = false,
+                onClick = {},
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRegisterHeader() {
+    Surface {
+        Column {
+            RegisterHeader(onNavigateBack = {})
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRegisterFormFields() {
+    Surface {
+        Column {
+            RegisterFormFields(
+                name = "Alex",
+                surName = "Rivera",
+                email = "alex@example.com",
+                password = "password123",
+                isLoading = false,
+                onNameChanged = {},
+                onSurNameChanged = {},
+                onEmailChanged = {},
+                onPasswordChanged = {},
+                accentColor = Color(0xFF00BCD4)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewGenderSelectionSection() {
+    val sampleGenders = listOf(
+        GenderModel(id = "1", description = "Male"),
+        GenderModel(id = "2", description = "Female"),
+        GenderModel(id = "3", description = "Other")
+    )
+
+    Surface {
+        Column {
+            GenderSelectionSection(
+                selectedGender = sampleGenders[0],
+                genders = sampleGenders,
+                isLoading = false,
+                onGenderSelected = {},
+                accentColor = Color(0xFF00BCD4)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewInterestedInSection() {
+    val sampleGenders = listOf(
+        GenderModel(id = "1", description = "Male"),
+        GenderModel(id = "2", description = "Female"),
+        GenderModel(id = "3", description = "Other")
+    )
+
+    Surface {
+        Column {
+            InterestedInSection(
+                selectedWhoCanTalk = listOf(sampleGenders[0], sampleGenders[1]),
+                genders = sampleGenders,
+                isLoading = false,
+                onWhoCanTalkSelected = {},
+                accentColor = Color(0xFF00BCD4)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRegisterFooter() {
+    Surface {
+        Column {
+            RegisterFooter(
+                isLoading = false,
+                onRegisterClick = {},
+                accentColor = Color(0xFF00BCD4)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRegisterFooterLoading() {
+    Surface {
+        Column {
+            RegisterFooter(
+                isLoading = true,
+                onRegisterClick = {},
+                accentColor = Color(0xFF00BCD4)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewRegisterScreenContent() {
+    val sampleGenders = listOf(
+        GenderModel(id = "1", description = "Male"),
+        GenderModel(id = "2", description = "Female"),
+        GenderModel(id = "3", description = "Other")
+    )
+
+    Surface {
+        RegisterScreenContent(
+            name = "Alex",
+            surName = "Rivera",
+            email = "alex@example.com",
+            password = "password123",
+            selectedGender = sampleGenders[0],
+            selectedWhoCanTalk = listOf(sampleGenders[1]),
+            genders = sampleGenders,
+            isLoading = false,
+            onNameChanged = {},
+            onSurNameChanged = {},
+            onEmailChanged = {},
+            onPasswordChanged = {},
+            onGenderSelected = {},
+            onWhoCanTalkSelected = {},
+            onRegisterClick = {},
+            onNavigateBack = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
+}
+

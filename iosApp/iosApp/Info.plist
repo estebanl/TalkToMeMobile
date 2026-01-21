@@ -4,20 +4,23 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>This app needs location access to detect nearby users using iBeacon technology.</string>
 
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app needs location access to detect nearby users using iBeacon technology.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>This app needs location access to detect nearby users using iBeacon technology even when the app is in the background.</string>
 
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This app needs location access to detect nearby users using iBeacon technology even when the app is in the background.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>This app needs location access to detect nearby users using iBeacon even when the app is not in use.</string>
 
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>This app needs location access to detect nearby users using iBeacon even when the app is not in use.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>This app needs Bluetooth to discover and connect with nearby users using iBeacon.</string>
 
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>This app needs Bluetooth to discover and connect with nearby users using iBeacon.</string>
-
-	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>This app needs Bluetooth to advertise your presence to nearby users using iBeacon.</string>
+    <key>NSBluetoothPeripheralUsageDescription</key>
+    <string>This app needs Bluetooth to advertise your presence to nearby users using iBeacon.</string>
 </dict>
 </plist>

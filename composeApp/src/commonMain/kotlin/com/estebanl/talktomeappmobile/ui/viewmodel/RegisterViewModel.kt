@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.data.network.models.RegisterUserRequest.Companion.generateRandomFcmToken
-import com.estebanl.talktomeappmobile.data.repository.LookupRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.testingData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,30 +37,34 @@ data class RegisterUiState(
 
 class RegisterViewModel(
     private val userRepository: UserRepository,
-    private val lookupRepository: LookupRepository
+    private val genderCacheService: GenderCacheService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
     init {
-        fetchGenders()
+        observeGenderCache()
     }
 
-    private fun fetchGenders() {
+    private fun observeGenderCache() {
         viewModelScope.launch {
-            val result = lookupRepository.getGenders()
-            result.fold(
-                onSuccess = { genders ->
-                    _uiState.value = _uiState.value.copy(genders = genders)
-                },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        errorMessage = error.message ?: "Failed to load genders"
-                    )
-                }
-            )
+            genderCacheService.genders.collect { genders ->
+                _uiState.value = _uiState.value.copy(genders = genders)
+            }
         }
+
+        viewModelScope.launch {
+            genderCacheService.error.collect { error ->
+                if (error != null) {
+                    _uiState.value = _uiState.value.copy(errorMessage = error)
+                }
+            }
+        }
+    }
+
+    fun retryLoadGenders() {
+        genderCacheService.retry()
     }
 
     fun onGenderSelected(gender: GenderModel) {

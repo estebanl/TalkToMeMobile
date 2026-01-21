@@ -27,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.notifications.FcmManager
+import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatMessageScreen
@@ -94,8 +95,8 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
         val isLoggedIn by preferencesManager.isLoggedIn.collectAsState(initial = null)
         val profilePhotoUrl by preferencesManager.profilePhotoUrl.collectAsState(initial = null)
         val fcmManager: FcmManager = koinInject()
+        @Suppress("UnusedVariable") val genderCacheService: GenderCacheService = koinInject()
 
-        // Start/stop FCM observation based on login state so we only register tokens for authenticated users
         LaunchedEffect(isLoggedIn) {
             if (isLoggedIn == true) {
                 fcmManager.start()

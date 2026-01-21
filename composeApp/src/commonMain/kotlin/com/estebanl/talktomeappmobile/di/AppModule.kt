@@ -16,6 +16,7 @@ import com.estebanl.talktomeappmobile.data.repository.ChatRepository
 import com.estebanl.talktomeappmobile.data.repository.LookupRepository
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatMessageViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
@@ -54,6 +55,7 @@ fun appModule() = module {
     single { TokenManager(get(), get(), get()) }
     single { UserRepository(get(), get(), get()) }
     single { LookupRepository(get(), get()) }
+    single { GenderCacheService(get(), get()) }
     single { ProfileRepository(get(), get(),get()) }
     // FCM manager: observes token and registers it for authenticated users
     single { FcmManager(get(), get(), get()) }

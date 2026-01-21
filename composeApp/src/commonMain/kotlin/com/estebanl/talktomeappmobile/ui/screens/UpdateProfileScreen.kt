@@ -60,12 +60,14 @@ import talktomeappmobile.composeapp.generated.resources.bio
 import talktomeappmobile.composeapp.generated.resources.both
 import talktomeappmobile.composeapp.generated.resources.change_photo
 import talktomeappmobile.composeapp.generated.resources.edit_profile
+import talktomeappmobile.composeapp.generated.resources.error
 import talktomeappmobile.composeapp.generated.resources.female
 import talktomeappmobile.composeapp.generated.resources.gender_other
 import talktomeappmobile.composeapp.generated.resources.i_am_interested_in
 import talktomeappmobile.composeapp.generated.resources.male
 import talktomeappmobile.composeapp.generated.resources.my_gender
 import talktomeappmobile.composeapp.generated.resources.name
+import talktomeappmobile.composeapp.generated.resources.retry
 import talktomeappmobile.composeapp.generated.resources.save_changes
 import talktomeappmobile.composeapp.generated.resources.surname
 import talktomeappmobile.composeapp.generated.resources.tap_to_update
@@ -153,7 +155,7 @@ fun UpdateProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Error",
+                            text = stringResource(Res.string.error),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.error
                         )
@@ -162,7 +164,7 @@ fun UpdateProfileScreen(
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Button(onClick = { viewModel.loadProfile() }) {
-                            Text("Retry")
+                            Text(stringResource(Res.string.retry))
                         }
                     }
                 }

@@ -233,7 +233,7 @@ private fun RegisterFormFields(
         value = email,
         onValueChange = onEmailChanged,
         label = { Text(stringResource(Res.string.email)) },
-        placeholder = { Text("your@email.com") },
+        placeholder = { Text(stringResource(Res.string.email_placeholder)) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
@@ -251,7 +251,7 @@ private fun RegisterFormFields(
         value = password,
         onValueChange = onPasswordChanged,
         label = { Text(stringResource(Res.string.password)) },
-        placeholder = { Text("Create a password") },
+        placeholder = { Text(stringResource(Res.string.password_placeholder)) },
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),

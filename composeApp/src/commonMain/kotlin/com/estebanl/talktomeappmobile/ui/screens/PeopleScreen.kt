@@ -36,8 +36,19 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.bluetooth_off
+import talktomeappmobile.composeapp.generated.resources.bluetooth_on
+import talktomeappmobile.composeapp.generated.resources.check_bluetooth_status
+import talktomeappmobile.composeapp.generated.resources.content_desc_bluetooth_status
+import talktomeappmobile.composeapp.generated.resources.content_desc_message
+import talktomeappmobile.composeapp.generated.resources.content_desc_profile_photo
+import talktomeappmobile.composeapp.generated.resources.content_desc_refresh_status
+import talktomeappmobile.composeapp.generated.resources.dismiss
+import talktomeappmobile.composeapp.generated.resources.grant_permissions
+import talktomeappmobile.composeapp.generated.resources.message
 import talktomeappmobile.composeapp.generated.resources.no_users_found_tap_refresh
 import talktomeappmobile.composeapp.generated.resources.people_around_you
+import talktomeappmobile.composeapp.generated.resources.scanning_for_devices
 import talktomeappmobile.composeapp.generated.resources.search
 import talktomeappmobile.composeapp.generated.resources.stop
 
@@ -184,11 +195,11 @@ fun HeaderSection(
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Refresh Status",
+                    contentDescription = stringResource(Res.string.content_desc_refresh_status),
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Check Bluetooth Status")
+                Text(stringResource(Res.string.check_bluetooth_status))
             }
         }
     }
@@ -205,13 +216,13 @@ fun BluetoothStatusRow(
     ) {
         Icon(
             imageVector = if (isBluetoothEnabled) Icons.Default.Bluetooth else Icons.Default.BluetoothDisabled,
-            contentDescription = "Bluetooth Status",
+            contentDescription = stringResource(Res.string.content_desc_bluetooth_status),
             tint = if (isBluetoothEnabled) Color.Green else Color.Red,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(
-            text = if (isBluetoothEnabled) "Bluetooth On" else "Bluetooth Off",
+            text = if (isBluetoothEnabled) stringResource(Res.string.bluetooth_on) else stringResource(Res.string.bluetooth_off),
             style = MaterialTheme.typography.bodySmall.copy(
                 color = if (isBluetoothEnabled) Color.Green else Color.Red
             )
@@ -256,10 +267,10 @@ fun ErrorCard(
                         ),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Grant Permissions")
+                        Text(stringResource(Res.string.grant_permissions))
                     }
                     TextButton(onClick = onDismiss) {
-                        Text("Dismiss", color = Color(0xFFFF5252))
+                        Text(stringResource(Res.string.dismiss), color = Color(0xFFFF5252))
                     }
                 }
             } else {
@@ -269,7 +280,7 @@ fun ErrorCard(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Dismiss", color = Color(0xFFFF5252))
+                        Text(stringResource(Res.string.dismiss), color = Color(0xFFFF5252))
                     }
                 }
             }
@@ -311,7 +322,7 @@ fun ScanningIndicator(modifier: Modifier = Modifier) {
             CircularProgressIndicator(color = Color(0xFF6C63FF))
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Scanning for devices...",
+                text = stringResource(Res.string.scanning_for_devices),
                 color = Color.White,
                 style = MaterialTheme.typography.bodyLarge
             )
@@ -428,12 +439,12 @@ fun BluetoothDeviceItem(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Chat,
-                                contentDescription = "Message",
+                                contentDescription = stringResource(Res.string.content_desc_message),
                                 tint = Color.White,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Message", color = Color.White)
+                            Text(stringResource(Res.string.message), color = Color.White)
                         }
                     }
                 }
@@ -453,7 +464,7 @@ fun BluetoothDeviceItem(
                 if (device.profilePhotoUrl != null) {
                     AsyncImage(
                         model = device.profilePhotoUrl,
-                        contentDescription = "Profile Photo",
+                        contentDescription = stringResource(Res.string.content_desc_profile_photo),
                         modifier = Modifier
                             .size(60.dp)
                             .clip(CircleShape)

@@ -82,5 +82,69 @@
     <string name="say_something_nice">Di algo agradable…</string>
     <string name="message_location_hint">El mensaje se enviará con tu ubicación actual</string>
     <string name="send_message">Enviar Mensaje</string>
+
+    <!-- Confirm Account screen (Spanish) -->
+    <string name="go_to_login">Ir al Inicio de Sesión</string>
+    <string name="success">¡Éxito!</string>
+    <string name="account_verified_success">Tu cuenta ha sido verificada exitosamente.</string>
+    <string name="confirm">Confirmar</string>
+    <string name="account">Cuenta</string>
+    <string name="verification_code_instructions">Por favor ingresa el código de verificación enviado a tu correo</string>
+    <string name="verification_code">Código de Verificación</string>
+    <string name="enter_code_placeholder">Ingresar código</string>
+
+    <!-- Chat screen (Spanish) -->
+    <string name="find_people_nearby">Encontrar Gente Cercana</string>
+    <string name="messages">Mensajes</string>
+    <string name="no_conversations_yet">Aún no hay conversaciones</string>
+    <string name="looking_for_more_connections">¿Buscas más conexiones?</string>
+
+    <!-- People screen (Spanish) -->
+    <string name="check_bluetooth_status">Verificar Estado del Bluetooth</string>
+    <string name="grant_permissions">Otorgar Permisos</string>
+    <string name="dismiss">Descartar</string>
+    <string name="message">Mensaje</string>
+    <string name="scanning_for_devices">Buscando dispositivos...</string>
+    <string name="bluetooth_on">Bluetooth Encendido</string>
+    <string name="bluetooth_off">Bluetooth Apagado</string>
+
+    <!-- Register screen (Spanish) -->
+    <string name="email_placeholder">tu@email.com</string>
+    <string name="password_placeholder">Crear una contraseña</string>
+
+    <!-- Update Profile screen (Spanish) -->
+    <string name="retry">Reintentar</string>
+    <string name="error">Error</string>
+
+    <!-- Users screen (Spanish) -->
+    <string name="users">Usuarios</string>
+    <string name="close">Cerrar</string>
+
+    <!-- Ranking screen (Spanish) -->
+    <string name="ranking">Clasificación</string>
+    <string name="rankings_placeholder">Las clasificaciones y tablas de posiciones aparecerán aquí</string>
+
+    <!-- Walking screen (Spanish) -->
+    <string name="walking">Caminata</string>
+    <string name="walking_placeholder">El seguimiento de actividad de caminata aparecerá aquí</string>
+
+    <!-- Content descriptions (Spanish) -->
+    <string name="content_desc_back">Atrás</string>
+    <string name="content_desc_close">Cerrar</string>
+    <string name="content_desc_profile_photo">Foto de Perfil</string>
+    <string name="content_desc_profile_picture">Imagen de Perfil</string>
+    <string name="content_desc_info">Información</string>
+    <string name="content_desc_navigation">Navegación</string>
+    <string name="content_desc_add">Agregar</string>
+    <string name="content_desc_emoji">Emoji</string>
+    <string name="content_desc_send">Enviar</string>
+    <string name="content_desc_new_message">Nuevo Mensaje</string>
+    <string name="content_desc_search">Buscar</string>
+    <string name="content_desc_refresh_status">Actualizar Estado</string>
+    <string name="content_desc_bluetooth_status">Estado del Bluetooth</string>
+    <string name="content_desc_message">Mensaje</string>
+
+    <!-- Android Service (Spanish) -->
+    <string name="scanning_for_nearby_users">Buscando usuarios cercanos</string>
 </resources>
 

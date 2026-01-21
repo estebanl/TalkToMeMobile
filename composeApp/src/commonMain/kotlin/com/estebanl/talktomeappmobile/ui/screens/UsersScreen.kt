@@ -16,6 +16,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import org.jetbrains.compose.resources.stringResource
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.close
+import talktomeappmobile.composeapp.generated.resources.content_desc_close
+import talktomeappmobile.composeapp.generated.resources.content_desc_profile_photo
+import talktomeappmobile.composeapp.generated.resources.users
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,14 +52,14 @@ fun UsersScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Users",
+                        text = stringResource(Res.string.users),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close"
+                            contentDescription = stringResource(Res.string.content_desc_close)
                         )
                     }
                 }
@@ -101,7 +107,7 @@ private fun UserListItem(
             if (profilePhotoUrl != null) {
                 AsyncImage(
                     model = profilePhotoUrl,
-                    contentDescription = "Profile photo",
+                    contentDescription = stringResource(Res.string.content_desc_profile_photo),
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape),

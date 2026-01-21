@@ -10,6 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.ranking
+import talktomeappmobile.composeapp.generated.resources.rankings_placeholder
 
 @Composable
 fun RankingScreen() {
@@ -22,11 +26,11 @@ fun RankingScreen() {
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Ranking",
+                text = stringResource(Res.string.ranking),
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(
-                text = "Rankings and leaderboards will appear here",
+                text = stringResource(Res.string.rankings_placeholder),
                 style = MaterialTheme.typography.bodyMedium
             )
         }

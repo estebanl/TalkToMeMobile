@@ -16,7 +16,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.account
+import talktomeappmobile.composeapp.generated.resources.account_verified_success
+import talktomeappmobile.composeapp.generated.resources.confirm
+import talktomeappmobile.composeapp.generated.resources.email_address
+import talktomeappmobile.composeapp.generated.resources.enter_code_placeholder
+import talktomeappmobile.composeapp.generated.resources.go_to_login
+import talktomeappmobile.composeapp.generated.resources.success
+import talktomeappmobile.composeapp.generated.resources.verification_code
+import talktomeappmobile.composeapp.generated.resources.verification_code_instructions
 
 @Composable
 fun ConfirmAccountScreen(
@@ -43,19 +54,19 @@ fun ConfirmAccountScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6A40D7))
                 ) {
-                    Text("Go to Login")
+                    Text(stringResource(Res.string.go_to_login))
                 }
             },
             title = {
                 Text(
-                    text = "Success!",
+                    text = stringResource(Res.string.success),
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
                 )
             },
             text = {
                 Text(
-                    text = uiState.successMessage ?: "Your account has been verified successfully.",
+                    text = uiState.successMessage ?: stringResource(Res.string.account_verified_success),
                     color = Color.Black
                 )
             },
@@ -77,7 +88,7 @@ fun ConfirmAccountScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "CONFIRM",
+                text = stringResource(Res.string.confirm),
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -86,7 +97,7 @@ fun ConfirmAccountScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Account",
+                text = stringResource(Res.string.account),
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -95,7 +106,7 @@ fun ConfirmAccountScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Please enter the verification code sent to your email",
+                text = stringResource(Res.string.verification_code_instructions),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = Color.White.copy(alpha = 0.7f)
                 ),
@@ -109,7 +120,7 @@ fun ConfirmAccountScreen(
                     .padding(24.dp)
             ) {
                 Text(
-                    text = "Email address",
+                    text = stringResource(Res.string.email_address),
                     color = Color.White,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -130,7 +141,7 @@ fun ConfirmAccountScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Verification Code",
+                    text = stringResource(Res.string.verification_code),
                     color = Color.White,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -152,7 +163,7 @@ fun ConfirmAccountScreen(
                         unfocusedIndicatorColor = Color.Transparent,
                     ),
                     enabled = !uiState.isLoading,
-                    placeholder = { Text("Enter code", color = Color.Gray) },
+                    placeholder = { Text(stringResource(Res.string.enter_code_placeholder), color = Color.Gray) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
                 
@@ -183,7 +194,7 @@ fun ConfirmAccountScreen(
                             color = Color.White
                         )
                     } else {
-                        Text(text = "Confirm", fontSize = 18.sp)
+                        Text(text = stringResource(Res.string.confirm), fontSize = 18.sp)
                     }
                 }
             }

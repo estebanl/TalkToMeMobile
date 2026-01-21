@@ -44,7 +44,7 @@ import talktomeappmobile.composeapp.generated.resources.stop
 @Composable
 fun PeopleScreen(
     viewModel: UsersAroundViewModel = koinViewModel(),
-    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> }
+    onSendMessage: (device: BluetoothDevice) -> Unit = { _ -> }
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -88,7 +88,7 @@ fun UsersAroundContent(
     onScanToggle: () -> Unit,
     onRequestPermissions: () -> Unit,
     onDismissError: () -> Unit,
-    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
+    onSendMessage: (device: BluetoothDevice) -> Unit = { _ -> },
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -281,7 +281,7 @@ fun ErrorCard(
 fun DeviceListContent(
     devices: List<BluetoothDevice>,
     isScanning: Boolean,
-    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
+    onSendMessage: (device: BluetoothDevice) -> Unit = { _ -> },
     modifier: Modifier = Modifier
 ) {
     when {
@@ -336,7 +336,7 @@ fun EmptyDeviceState(modifier: Modifier = Modifier) {
 @Composable
 fun DeviceList(
     devices: List<BluetoothDevice>,
-    onSendMessage: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
+    onSendMessage: (device: BluetoothDevice) -> Unit = { _ -> },
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -373,7 +373,7 @@ fun ScanFab(
 @Composable
 fun BluetoothDeviceItem(
     device: BluetoothDevice,
-    onMessageClick: (userId: String?, fullName: String?, username: String?) -> Unit = { _, _, _ -> },
+    onMessageClick: (device: BluetoothDevice) -> Unit = { _ -> },
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -421,7 +421,7 @@ fun BluetoothDeviceItem(
                     Spacer(modifier = Modifier.height(8.dp))
                     Row {
                         Button(
-                            onClick = { onMessageClick(device.userId, device.fullName, device.username) },
+                            onClick = { onMessageClick(device) },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF6C63FF)
                             )

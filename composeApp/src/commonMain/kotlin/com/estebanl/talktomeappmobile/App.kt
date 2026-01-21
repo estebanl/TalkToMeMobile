@@ -217,15 +217,29 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                         }
                     )
                 }
-                composable<StartChatRoute> { backStackEntry ->
+                dialog<StartChatRoute> { backStackEntry ->
                     val route: StartChatRoute = backStackEntry.toRoute()
-                    StartChatScreen(route.userId)
+                    StartChatScreen(
+                        userId = route.userId,
+                        fullName = route.fullName,
+                        profilePhotoUrl = route.profilePhotoUrl,
+                        distance = route.distance,
+                        onDismiss = { navController.popBackStack() }
+                    )
                 }
                 composable<PeopleRoute> {
                     PeopleScreen(
-                        onSendMessage = { userId, fullName, username ->
+                        onSendMessage = { device ->
                             onRequestNotificationPermissions()
-                            navController.navigate(StartChatRoute(userId = userId!!))
+                            navController.navigate(
+                                StartChatRoute(
+                                    userId = device.userId ?: "",
+                                    fullName = device.fullName ?: device.name,
+                                    username = device.username ?: "",
+                                    profilePhotoUrl = device.profilePhotoUrl,
+                                    distance = device.distance
+                                )
+                            )
                         }
                     )
                 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.data.network.models.RegisterUserRequest.Companion.generateRandomFcmToken
+import com.estebanl.talktomeappmobile.data.repository.LookupRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.testingData
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +36,8 @@ data class RegisterUiState(
 )
 
 class RegisterViewModel(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val lookupRepository: LookupRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
@@ -47,7 +49,7 @@ class RegisterViewModel(
 
     private fun fetchGenders() {
         viewModelScope.launch {
-            val result = userRepository.getGenders()
+            val result = lookupRepository.getGenders()
             result.fold(
                 onSuccess = { genders ->
                     _uiState.value = _uiState.value.copy(genders = genders)

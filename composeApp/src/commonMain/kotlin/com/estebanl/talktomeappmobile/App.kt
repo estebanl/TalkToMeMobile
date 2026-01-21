@@ -41,6 +41,7 @@ import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
 import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.UsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import org.koin.compose.koinInject
 import kotlin.reflect.KClass
 
@@ -89,7 +90,7 @@ object NavItems {
 
 @Composable
 fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationPermissions: (() -> Unit) = {}) {
-    MaterialTheme {
+    AppTheme {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
         val isLoggedIn by preferencesManager.isLoggedIn.collectAsState(initial = null)
@@ -108,7 +109,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
 
         if (isLoggedIn == null) {
             LoadingScreen()
-            return@MaterialTheme
+            return@AppTheme
         }
 
         val startDestination = if (isLoggedIn == true) PeopleRoute() else LoginRoute()

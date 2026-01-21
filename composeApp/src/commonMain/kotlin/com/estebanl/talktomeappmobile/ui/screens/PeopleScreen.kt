@@ -31,6 +31,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.UsersAroundViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -532,7 +533,7 @@ fun DeviceInfoChip(
 @Preview
 @Composable
 fun PreviewHeaderSection() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             HeaderSection(
                 isBluetoothEnabled = true,
@@ -544,7 +545,7 @@ fun PreviewHeaderSection() {
 @Preview
 @Composable
 fun PreviewHeaderSectionBluetoothOff() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             HeaderSection(
                 isBluetoothEnabled = false,
@@ -556,7 +557,7 @@ fun PreviewHeaderSectionBluetoothOff() {
 @Preview
 @Composable
 fun PreviewBluetoothStatusRow() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             BluetoothStatusRow(isBluetoothEnabled = true)
         }
@@ -566,7 +567,7 @@ fun PreviewBluetoothStatusRow() {
 @Preview
 @Composable
 fun PreviewErrorCard() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             ErrorCard(
                 error = "Bluetooth permissions are required to scan for devices",
@@ -580,7 +581,7 @@ fun PreviewErrorCard() {
 @Preview
 @Composable
 fun PreviewErrorCardGeneric() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             ErrorCard(
                 error = "Failed to start Bluetooth scanning",
@@ -594,7 +595,7 @@ fun PreviewErrorCardGeneric() {
 @Preview
 @Composable
 fun PreviewScanningIndicator() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).size(300.dp)) {
             ScanningIndicator()
         }
@@ -604,7 +605,7 @@ fun PreviewScanningIndicator() {
 @Preview
 @Composable
 fun PreviewEmptyDeviceState() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).size(300.dp)) {
             EmptyDeviceState()
         }
@@ -614,7 +615,7 @@ fun PreviewEmptyDeviceState() {
 @Preview
 @Composable
 fun PreviewScanFab() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             ScanFab(
                 isScanning = false,
@@ -628,7 +629,7 @@ fun PreviewScanFab() {
 @Preview
 @Composable
 fun PreviewScanFabScanning() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             ScanFab(
                 isScanning = true,
@@ -642,7 +643,7 @@ fun PreviewScanFabScanning() {
 @Preview
 @Composable
 fun PreviewBluetoothDeviceItem() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             BluetoothDeviceItem(
                 device = BluetoothDevice(
@@ -664,7 +665,7 @@ fun PreviewBluetoothDeviceItem() {
 @Preview
 @Composable
 fun PreviewBluetoothDeviceItemUnpaired() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             BluetoothDeviceItem(
                 device = BluetoothDevice(
@@ -686,7 +687,7 @@ fun PreviewBluetoothDeviceItemUnpaired() {
 @Preview
 @Composable
 fun PreviewDeviceList() {
-    MaterialTheme {
+    AppTheme {
         Box(modifier = Modifier.background(Color(0xFF1E1A33)).padding(16.dp)) {
             DeviceList(
                 devices = listOf(

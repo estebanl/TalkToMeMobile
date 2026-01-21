@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.data.network.models.RegisterUserRequest.Companion.generateRandomFcmToken
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.testingData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,30 +36,35 @@ data class RegisterUiState(
 )
 
 class RegisterViewModel(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val genderCacheService: GenderCacheService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
     init {
-        fetchGenders()
+        observeGenderCache()
     }
 
-    private fun fetchGenders() {
+    private fun observeGenderCache() {
         viewModelScope.launch {
-            val result = userRepository.getGenders()
-            result.fold(
-                onSuccess = { genders ->
-                    _uiState.value = _uiState.value.copy(genders = genders)
-                },
-                onFailure = { error ->
-                    _uiState.value = _uiState.value.copy(
-                        errorMessage = error.message ?: "Failed to load genders"
-                    )
-                }
-            )
+            genderCacheService.genders.collect { genders ->
+                _uiState.value = _uiState.value.copy(genders = genders)
+            }
         }
+
+        viewModelScope.launch {
+            genderCacheService.error.collect { error ->
+                if (error != null) {
+                    _uiState.value = _uiState.value.copy(errorMessage = error)
+                }
+            }
+        }
+    }
+
+    fun retryLoadGenders() {
+        genderCacheService.retry()
     }
 
     fun onGenderSelected(gender: GenderModel) {
@@ -153,42 +159,6 @@ class RegisterViewModel(
         return "$year-${pad(month)}-${pad(day)}T${pad(hours)}:${pad(minutes)}:${pad(secs)}.${msStr}Z"
     }
 
-    fun formatDateForDisplay(millis: Long?): String {
-        if (millis == null) return ""
-
-        val seconds = millis / 1000
-        val totalDays = seconds / (24 * 3600)
-
-        var year = 1970
-        var daysLeft = totalDays
-
-        while (true) {
-            val daysInYear = if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) 366L else 365L
-            if (daysLeft < daysInYear) break
-            daysLeft -= daysInYear
-            year++
-        }
-
-        val isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
-        val daysInMonths = if (isLeapYear) intArrayOf(31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31) else intArrayOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-
-        var month = 0
-        var day = daysLeft.toInt() + 1
-
-        for (i in daysInMonths.indices) {
-            if (day <= daysInMonths[i]) {
-                month = i + 1
-                break
-            }
-            day -= daysInMonths[i]
-        }
-
-        val monthNames = arrayOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-        val monthName = monthNames.getOrNull(month - 1) ?: "Jan"
-
-        return "$monthName $day, $year"
-    }
-
     fun onWhoCanTalkSelected(gender: GenderModel) {
         val currentSelected = _uiState.value.selectedWhoCanTalk.toMutableList()
         if (currentSelected.any { it.id == gender.id }) {
@@ -221,10 +191,11 @@ class RegisterViewModel(
 
         viewModelScope.launch {
             val whoCanTalkIds = state.selectedWhoCanTalk.map { it.id }.takeIf { it.isNotEmpty() }
-            val birthdayToUse = if (state.birthday.isBlank()) {
-                formatDateToIso8601(Clock.System.now().toEpochMilliseconds() - (365.25 * 20).days.inWholeMilliseconds)
-            } else {
-                state.birthday
+            val birthdayToUse = state.birthday.ifBlank {
+                formatDateToIso8601(
+                    Clock.System.now()
+                        .toEpochMilliseconds() - (365.25 * 20).days.inWholeMilliseconds
+                )
             }
 
             val result = userRepository.registerAndLogin(

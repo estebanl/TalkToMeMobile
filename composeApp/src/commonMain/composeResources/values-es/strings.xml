@@ -74,5 +74,13 @@
     <string name="bio">Biografía</string>
     <string name="save_changes">Guardar Cambios</string>
     <string name="non_binary">No binario</string>
+
+    <!-- Start Chat Dialog (Spanish) -->
+    <string name="start_chat_with">Inicia un chat con %s</string>
+    <string name="meters_away">A %sm</string>
+    <string name="active_now">Activo ahora</string>
+    <string name="say_something_nice">Di algo agradable…</string>
+    <string name="message_location_hint">El mensaje se enviará con tu ubicación actual</string>
+    <string name="send_message">Enviar Mensaje</string>
 </resources>
 

@@ -1,26 +1,15 @@
 package com.estebanl.talktomeappmobile
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.estebanl.talktomeappmobile.di.androidModule
 import com.estebanl.talktomeappmobile.di.appModule
@@ -67,88 +56,8 @@ class MainActivity : ComponentActivity() {
                     firebaseInitializer.initialize()
                 }
                 
-                App(onRequestBluetoothPermissions = { requestBluetoothPermissions() })
+                App(onRequestBluetoothPermissions = { requestBluetoothPermissions() }, onRequestNotificationPermissions = { requestNotificationPermission() })
             }
-        }
-
-        // Request runtime notification permission when app starts (Android 13+)
-        requestNotificationPermission()
-    }
-
-    fun getBackgroundLabel(context: Context): CharSequence {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Returns localized text like "Allow all the time"
-            context.packageManager.backgroundPermissionOptionLabel
-        } else {
-            "Allow all the time"
-        }
-    }
-
-    @Composable
-    fun BackgroundLocationScreen(context: Context) {
-        // State to control the visibility of the disclosure dialog
-        var showRationale by remember { mutableStateOf(false) }
-
-        // 1. Logic to handle the background permission result
-        val backgroundLauncher = rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission()
-        ) { isGranted ->
-            if (isGranted) {
-                // Permission granted in settings
-            }
-        }
-
-        // 2. Logic to handle initial foreground permission
-        val foregroundLauncher = rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestMultiplePermissions()
-        ) { permissions ->
-            val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
-            if (fineGranted) {
-                // Foreground granted! Now we show the background rationale
-                showRationale = true
-            }
-        }
-
-        // Button to start the flow
-        Button(onClick = {
-            foregroundLauncher.launch(arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ))
-        }) {
-            Text("Enable Full Tracking")
-        }
-
-        // 3. The Prominent Disclosure Dialog
-        if (showRationale) {
-            val label = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                context.packageManager.backgroundPermissionOptionLabel
-            } else {
-                "Allow all the time"
-            }
-
-            AlertDialog(
-                onDismissRequest = { showRationale = false },
-                title = { Text("Background Location Access") },
-                text = {
-                    // Must include "location" and "when the app is closed or not in use"
-                    Text("This app collects location data to enable [Feature Name] even when the app is closed or not in use. " +
-                            "To enable this, select '$label' in the next screen.")
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showRationale = false
-                        backgroundLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                    }) {
-                        Text("Settings")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showRationale = false }) {
-                        Text("Cancel")
-                    }
-                }
-            )
         }
     }
 

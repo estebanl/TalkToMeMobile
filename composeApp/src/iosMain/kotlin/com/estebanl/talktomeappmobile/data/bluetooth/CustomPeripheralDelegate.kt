@@ -25,6 +25,15 @@ class CustomPeripheralDelegate : NSObject(), CBPeripheralManagerDelegateProtocol
     override fun peripheralManagerDidUpdateState(peripheral: CBPeripheralManager) {
         isBluetoothEnabled.value = peripheral.isBluetoothPoweredOn()
         println("Peripheral manager state updated: ${peripheral.state} - Is on: ${peripheral.isBluetoothPoweredOn()}")
+
+        if (peripheral.isBluetoothPoweredOn() && peripheral.isAdvertising) {
+            println("Peripheral restored and advertising")
+            isAdvertising.value = true
+        }
+    }
+
+    override fun peripheralManager(peripheral: CBPeripheralManager, willRestoreState: Map<Any?, *>) {
+        println("Peripheral manager will restore state: $willRestoreState")
     }
 }
 

@@ -147,21 +147,6 @@ class UserRepository(
         }
     }
 
-    suspend fun getGenders(): Result<List<com.estebanl.talktomeappmobile.data.network.models.GenderModel>> {
-        return try {
-            val response = userApiService.getGenders()
-
-            if (response.isSuccess && response.data != null) {
-                Result.success(response.data)
-            } else {
-                logger.e(TAG, "Failed to fetch genders: $response")
-                Result.failure(Exception(response.message ?: "Failed to fetch genders"))
-            }
-        } catch (e: Exception) {
-            logger.e(TAG, "Error fetching genders", e)
-            Result.failure(e)
-        }
-    }
 
     suspend fun logout() {
         preferencesManager.clearUserSession()

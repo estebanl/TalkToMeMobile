@@ -27,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.notifications.FcmManager
+import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatMessageScreen
@@ -87,17 +88,18 @@ object NavItems {
 }
 
 @Composable
-fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
+fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationPermissions: (() -> Unit) = {}) {
     MaterialTheme {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
         val isLoggedIn by preferencesManager.isLoggedIn.collectAsState(initial = null)
         val profilePhotoUrl by preferencesManager.profilePhotoUrl.collectAsState(initial = null)
         val fcmManager: FcmManager = koinInject()
+        @Suppress("UnusedVariable") val genderCacheService: GenderCacheService = koinInject()
 
-        // Start/stop FCM observation based on login state so we only register tokens for authenticated users
         LaunchedEffect(isLoggedIn) {
             if (isLoggedIn == true) {
+                onRequestBluetoothPermissions.invoke()
                 fcmManager.start()
             } else {
                 fcmManager.stop()
@@ -170,7 +172,6 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                 composable<LoginRoute> {
                     LoginScreen(
                         onLoginSuccess = {
-                            onRequestBluetoothPermissions.invoke()
                             navController.navigate(PeopleRoute()) {
                                 popUpTo(LoginRoute()) { inclusive = true }
                             }
@@ -195,9 +196,10 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                 }
                 composable<RegisterRoute> {
                     RegisterScreen(
-                        onRegistrationSuccess = { email ->
-                            navController.navigate(ConfirmAccountRoute(email = email))
-                            println("Registration successful! Navigating to confirm account for $email")
+                        onRegistrationSuccess = { _ ->
+                            navController.navigate(PeopleRoute()) {
+                                popUpTo(LoginRoute()) { inclusive = true }
+                            }
                         },
                         onNavigateBack = {
                             navController.popBackStack()
@@ -215,15 +217,28 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}) {
                         }
                     )
                 }
-                composable<StartChatRoute> { backStackEntry ->
+                dialog<StartChatRoute> { backStackEntry ->
                     val route: StartChatRoute = backStackEntry.toRoute()
-                    StartChatScreen(route.userId)
+                    StartChatScreen(
+                        userId = route.userId,
+                        fullName = route.fullName,
+                        profilePhotoUrl = route.profilePhotoUrl,
+                        distance = route.distance,
+                        onDismiss = { navController.popBackStack() }
+                    )
                 }
                 composable<PeopleRoute> {
                     PeopleScreen(
-                        onSendMessage = { userId, fullName, username ->
+                        onSendMessage = { device ->
+                            onRequestNotificationPermissions()
                             navController.navigate(
-                                StartChatRoute(userId = userId!!)
+                                StartChatRoute(
+                                    userId = device.userId ?: "",
+                                    fullName = device.fullName ?: device.name,
+                                    username = device.username ?: "",
+                                    profilePhotoUrl = device.profilePhotoUrl,
+                                    distance = device.distance
+                                )
                             )
                         }
                     )

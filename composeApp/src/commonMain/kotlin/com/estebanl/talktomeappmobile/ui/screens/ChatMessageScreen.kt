@@ -77,7 +77,7 @@ fun ChatMessageScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatMessageTopBar(
-    displayName: String = "ADD NAME",
+    displayName: String = "Name",
     photoUrl: String? = null,
     onBackClick: () -> Unit = {},
     onInfoClick: () -> Unit = {}

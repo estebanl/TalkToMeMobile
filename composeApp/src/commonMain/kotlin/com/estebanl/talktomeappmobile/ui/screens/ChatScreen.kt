@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,22 +48,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.data.network.models.ChatItemDto
+import com.estebanl.talktomeappmobile.data.network.models.ChatParticipant
+import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatViewModel
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun ChatScreen(
     viewModel: ChatViewModel = koinViewModel(),
     onChatClick: (String) -> Unit = {},
-    onFindPeopleClick: () -> Unit = {}
+    onFindPeopleClick: () -> Unit = {},
+    onNewChatClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val chatsState by viewModel.chatsState.collectAsState()
@@ -70,10 +75,6 @@ fun ChatScreen(
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedTabIndex by remember { mutableStateOf(0) }
-    val tabs = listOf("All Chats", "Nearby (2km)", "Events")
-
-    val turquoise = Color(0xFF00BCD4)
-    val lightBackground = Color(0xFFF5F5F5)
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
@@ -96,207 +97,84 @@ fun ChatScreen(
         }
     }
 
+    ChatScreenContent(
+        chats = chatsState.chats,
+        isLoading = chatsState.isLoading,
+        searchQuery = searchQuery,
+        onSearchQueryChange = { searchQuery = it },
+        selectedTabIndex = selectedTabIndex,
+        onTabSelected = { selectedTabIndex = it },
+        onChatClick = onChatClick,
+        onFindPeopleClick = onFindPeopleClick,
+        onNewChatClick = onNewChatClick,
+        snackbarHostState = snackbarHostState
+    )
+}
+
+@Composable
+fun ChatScreenContent(
+    chats: List<ChatItemDto>,
+    isLoading: Boolean,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    selectedTabIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    onChatClick: (String) -> Unit,
+    onFindPeopleClick: () -> Unit,
+    onNewChatClick: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier
+) {
+    val turquoise = Color(0xFF00BCD4)
+    val lightBackground = Color(0xFFF5F5F5)
+    val tabs = listOf("All Chats", "Nearby (2km)", "Events")
+
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(lightBackground)
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            // Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White)
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Message,
-                        contentDescription = "Messages",
-                        tint = turquoise,
-                        modifier = Modifier
-                            .size(32.dp)
-                            .background(turquoise.copy(alpha = 0.1f), CircleShape)
-                            .padding(6.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "Messages",
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                }
-                IconButton(
-                    onClick = { /* Navigate to new chat */ },
-                    modifier = Modifier
-                        .background(turquoise.copy(alpha = 0.1f), CircleShape)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Create,
-                        contentDescription = "New Message",
-                        tint = turquoise
-                    )
-                }
-            }
-
-            // Search Bar
-            TextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                placeholder = {
-                    Text(
-                        "Search conversations...",
-                        color = Color.Gray
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
-                        tint = Color.Gray
-                    )
-                },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
-                ),
-                shape = RoundedCornerShape(16.dp)
+            ChatHeader(
+                turquoise = turquoise,
+                onNewChatClick = onNewChatClick
             )
 
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(tabs.size) { index ->
-                    val title = tabs[index]
-                    val isSelected = selectedTabIndex == index
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { selectedTabIndex = index },
-                        label = {
-                            Text(
-                                text = title,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                fontSize = 14.sp
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = turquoise,
-                            selectedLabelColor = Color.White,
-                            containerColor = Color.White,
-                            labelColor = Color.Gray
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = isSelected,
-                            borderColor = if (isSelected) turquoise else Color.LightGray,
-                            selectedBorderColor = turquoise,
-                            borderWidth = 1.dp
-                        )
-                    )
-                }
-            }
+            ChatSearchBar(
+                searchQuery = searchQuery,
+                onSearchQueryChange = onSearchQueryChange
+            )
+
+            ChatTabRow(
+                tabs = tabs,
+                selectedTabIndex = selectedTabIndex,
+                onTabSelected = onTabSelected,
+                turquoise = turquoise
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Chat List
-            if (chatsState.isLoading) {
+            if (isLoading) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(color = turquoise)
                 }
-            } else if (chatsState.chats.isEmpty()) {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = "No conversations yet",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "Looking for more connections?",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = onFindPeopleClick,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = turquoise
-                        ),
-                        shape = RoundedCornerShape(24.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Find People Nearby", color = Color.White)
-                    }
-                }
+            } else if (chats.isEmpty()) {
+                EmptyChatState(
+                    turquoise = turquoise,
+                    onFindPeopleClick = onFindPeopleClick
+                )
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp)
-                ) {
-                    items(chatsState.chats) { chat ->
-                        ChatListItem(
-                            chat = chat,
-                            onClick = { onChatClick(chat.chatId) },
-                            turquoise = turquoise
-                        )
-                    }
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "Looking for more connections?",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.Gray
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Button(
-                                onClick = onFindPeopleClick,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = turquoise
-                                ),
-                                shape = RoundedCornerShape(24.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Search,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Find People Nearby", color = Color.White)
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-                }
+                ChatList(
+                    chats = chats,
+                    turquoise = turquoise,
+                    onChatClick = onChatClick,
+                    onFindPeopleClick = onFindPeopleClick
+                )
             }
         }
 
@@ -308,13 +186,236 @@ fun ChatScreen(
 }
 
 @Composable
-private fun ChatListItem(
-    chat: ChatItemDto,
-    onClick: () -> Unit,
-    turquoise: Color
+fun ChatHeader(
+    turquoise: Color,
+    onNewChatClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color.White)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Message,
+                contentDescription = "Messages",
+                tint = turquoise,
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(turquoise.copy(alpha = 0.1f), CircleShape)
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = "Messages",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
+        }
+        IconButton(
+            onClick = onNewChatClick,
+            modifier = Modifier
+                .background(turquoise.copy(alpha = 0.1f), CircleShape)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Create,
+                contentDescription = "New Message",
+                tint = turquoise
+            )
+        }
+    }
+}
+
+@Composable
+fun ChatSearchBar(
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TextField(
+        value = searchQuery,
+        onValueChange = onSearchQueryChange,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        placeholder = {
+            Text(
+                "Search conversations...",
+                color = Color.Gray
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = "Search",
+                tint = Color.Gray
+            )
+        },
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.White,
+            unfocusedContainerColor = Color.White,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        ),
+        shape = RoundedCornerShape(16.dp)
+    )
+}
+
+@Composable
+fun ChatTabRow(
+    tabs: List<String>,
+    selectedTabIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    turquoise: Color,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(tabs.size) { index ->
+            val title = tabs[index]
+            val isSelected = selectedTabIndex == index
+            FilterChip(
+                selected = isSelected,
+                onClick = { onTabSelected(index) },
+                label = {
+                    Text(
+                        text = title,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = 14.sp
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = turquoise,
+                    selectedLabelColor = Color.White,
+                    containerColor = Color.White,
+                    labelColor = Color.Gray
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = isSelected,
+                    borderColor = if (isSelected) turquoise else Color.LightGray,
+                    selectedBorderColor = turquoise,
+                    borderWidth = 1.dp
+                )
+            )
+        }
+    }
+}
+
+@Composable
+fun EmptyChatState(
+    turquoise: Color,
+    onFindPeopleClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "No conversations yet",
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color.Gray
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = "Looking for more connections?",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Gray
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            onClick = onFindPeopleClick,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = turquoise
+            ),
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Find People Nearby", color = Color.White)
+        }
+    }
+}
+
+@Composable
+fun ChatList(
+    chats: List<ChatItemDto>,
+    turquoise: Color,
+    onChatClick: (String) -> Unit,
+    onFindPeopleClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp)
+    ) {
+        items(chats) { chat ->
+            ChatListItem(
+                chat = chat,
+                turquoise = turquoise,
+                onClick = { onChatClick(chat.chatId) }
+            )
+        }
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Looking for more connections?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Button(
+                    onClick = onFindPeopleClick,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = turquoise
+                    ),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Find People Nearby", color = Color.White)
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun ChatListItem(
+    chat: ChatItemDto,
+    turquoise: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val participant = chat.participants.firstOrNull()
+
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp)
             .clickable(onClick = onClick),
@@ -328,110 +429,147 @@ private fun ChatListItem(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Profile Image with Online Status
-            Box {
-                if (chat.participants.firstOrNull()?.profilePhotoUrl != null) {
-                    AsyncImage(
-                        model = chat.participants.first().profilePhotoUrl,
-                        contentDescription = "Profile Picture",
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(Color.LightGray),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(turquoise.copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = chat.participants.first().fullName.take(2),
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = turquoise
-                        )
-                    }
-                }
-
-                // Online status indicator
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .clip(CircleShape)
-                        .background(turquoise)
-                        .border(2.dp, Color.White, CircleShape)
-                        .align(Alignment.BottomEnd)
-                )
-            }
+            ChatParticipantAvatar(
+                participant = participant,
+                turquoise = turquoise
+            )
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Chat Info
-            Column(
+            ChatItemInfo(
+                participantName = participant?.fullName ?: "Unknown",
+                lastMessage = chat.lastMessage ?: "New conversation",
+                turquoise = turquoise,
                 modifier = Modifier.weight(1f)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = chat.participants.first().fullName,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    // Distance indicator (mock data for now)
-                    Text(
-                        text = "• ${(100..5000).random()}m away",
-                        fontSize = 12.sp,
-                        color = turquoise,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = chat.lastMessage ?: "New conversation",
-                    fontSize = 14.sp,
-                    color = Color.Gray,
-                    maxLines = 1
-                )
-            }
+            )
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Time and Unread Count
-            Column(
-                horizontalAlignment = Alignment.End
+            ChatItemMetadata(
+                timestamp = chat.lastMessageTimestamp,
+                showUnreadBadge = true
+            )
+        }
+    }
+}
+
+@Composable
+fun ChatParticipantAvatar(
+    participant: ChatParticipant?,
+    turquoise: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+        if (participant?.profilePhotoUrl != null) {
+            AsyncImage(
+                model = participant.profilePhotoUrl,
+                contentDescription = "Profile Picture",
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(Color.LightGray),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(turquoise.copy(alpha = 0.2f)),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = formatTimestamp(chat.lastMessageTimestamp),
-                    fontSize = 12.sp,
-                    color = Color.Gray
+                    text = participant?.fullName?.take(2) ?: "??",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = turquoise
                 )
+            }
+        }
 
-                // Mock unread count for first item
-                if (chat == chat) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .background(Color(0xFFFF6B6B), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "1",
-                            color = Color.White,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
+        Box(
+            modifier = Modifier
+                .size(16.dp)
+                .clip(CircleShape)
+                .background(turquoise)
+                .border(2.dp, Color.White, CircleShape)
+                .align(Alignment.BottomEnd)
+        )
+    }
+}
+
+@Composable
+fun ChatItemInfo(
+    participantName: String,
+    lastMessage: String,
+    turquoise: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = participantName,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "• ${(100..5000).random()}m away",
+                fontSize = 12.sp,
+                color = turquoise,
+                fontWeight = FontWeight.Medium
+            )
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = lastMessage,
+            fontSize = 14.sp,
+            color = Color.Gray,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun ChatItemMetadata(
+    timestamp: String?,
+    showUnreadBadge: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End
+    ) {
+        Text(
+            text = formatTimestamp(timestamp),
+            fontSize = 12.sp,
+            color = Color.Gray
+        )
+
+        if (showUnreadBadge) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .background(Color(0xFFFF6B6B), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "1",
+                    color = Color.White,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
@@ -448,3 +586,549 @@ private fun formatTimestamp(timestamp: String?): String {
         else -> timestamp.take(5)
     }
 }
+
+@Preview
+@Composable
+private fun ChatHeaderPreview() {
+    ChatHeader(
+        turquoise = Color(0xFF00BCD4),
+        onNewChatClick = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatSearchBarPreview() {
+    ChatSearchBar(
+        searchQuery = "John Doe",
+        onSearchQueryChange = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatTabRowPreview() {
+    ChatTabRow(
+        tabs = listOf("All Chats", "Nearby (2km)", "Events"),
+        selectedTabIndex = 0,
+        onTabSelected = {},
+        turquoise = Color(0xFF00BCD4)
+    )
+}
+
+@Preview
+@Composable
+private fun EmptyChatStatePreview() {
+    EmptyChatState(
+        turquoise = Color(0xFF00BCD4),
+        onFindPeopleClick = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatParticipantAvatarPreview() {
+    ChatParticipantAvatar(
+        participant = ChatParticipant(
+            id = "1",
+            fullName = "John Doe",
+            username = "johndoe",
+            profilePhotoUrl = null
+        ),
+        turquoise = Color(0xFF00BCD4)
+    )
+}
+
+@Preview
+@Composable
+private fun ChatItemInfoPreview() {
+    ChatItemInfo(
+        participantName = "John Doe",
+        lastMessage = "Hey! How are you doing?",
+        turquoise = Color(0xFF00BCD4)
+    )
+}
+
+@Preview
+@Composable
+private fun ChatItemInfoLongMessagePreview() {
+    ChatItemInfo(
+        participantName = "Jane Smith",
+        lastMessage = "Hey! I wanted to let you know that I'm going to be a bit late today because of the traffic. I'll be there as soon as I can!",
+        turquoise = Color(0xFF00BCD4)
+    )
+}
+
+@Preview
+@Composable
+private fun ChatItemInfoVeryLongMessagePreview() {
+    ChatItemInfo(
+        participantName = "Mike Johnson",
+        lastMessage = "This is an extremely long message that goes on and on and on and should definitely be truncated with an ellipsis because it contains way too much text to fit in a single line and would break the entire UI layout if we didn't handle it properly with the TextOverflow.Ellipsis property",
+        turquoise = Color(0xFF00BCD4)
+    )
+}
+
+@Preview
+@Composable
+private fun ChatItemInfoLongNameAndMessagePreview() {
+    ChatItemInfo(
+        participantName = "Alexander Christopher Montgomery",
+        lastMessage = "This is also a very long message combined with a long name to test the worst case scenario for our UI layout",
+        turquoise = Color(0xFF00BCD4)
+    )
+}
+
+@Preview
+@Composable
+private fun ChatItemMetadataPreview() {
+    ChatItemMetadata(
+        timestamp = "2 hours ago",
+        showUnreadBadge = true
+    )
+}
+
+@Preview
+@Composable
+private fun ChatListItemPreview() {
+    ChatListItem(
+        chat = ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "John Doe",
+                    username = "johndoe",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Hey! How are you doing?",
+            lastMessageTimestamp = "2 hours ago"
+        ),
+        turquoise = Color(0xFF00BCD4),
+        onClick = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatListItemLongMessagePreview() {
+    ChatListItem(
+        chat = ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "Sarah Johnson",
+                    username = "sarahj",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway. I'll be there as soon as I possibly can!",
+            lastMessageTimestamp = "5 min ago"
+        ),
+        turquoise = Color(0xFF00BCD4),
+        onClick = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatListItemLongNameAndMessagePreview() {
+    ChatListItem(
+        chat = ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "Alexander Christopher Montgomery III",
+                    username = "alexmontgomery",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "This is an extremely long message that should be truncated properly because it contains way too much text to fit in a single line without breaking the UI layout completely",
+            lastMessageTimestamp = "Yesterday"
+        ),
+        turquoise = Color(0xFF00BCD4),
+        onClick = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatListItemEmptyMessagePreview() {
+    ChatListItem(
+        chat = ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "Emma Wilson",
+                    username = "emmaw",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = null,
+            lastMessageTimestamp = "Just now"
+        ),
+        turquoise = Color(0xFF00BCD4),
+        onClick = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatListPreview() {
+    val sampleChats = listOf(
+        ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "John Doe",
+                    username = "johndoe",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Hey! How are you doing?",
+            lastMessageTimestamp = "2 hours ago"
+        ),
+        ChatItemDto(
+            chatId = "2",
+            participants = listOf(
+                ChatParticipant(
+                    id = "2",
+                    fullName = "Jane Smith",
+                    username = "janesmith",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "See you tomorrow!",
+            lastMessageTimestamp = "Yesterday"
+        ),
+        ChatItemDto(
+            chatId = "3",
+            participants = listOf(
+                ChatParticipant(
+                    id = "3",
+                    fullName = "Mike Johnson",
+                    username = "mikej",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Thanks for the help!",
+            lastMessageTimestamp = "3 days ago"
+        )
+    )
+
+    ChatList(
+        chats = sampleChats,
+        turquoise = Color(0xFF00BCD4),
+        onChatClick = {},
+        onFindPeopleClick = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatListLongMessagesPreview() {
+    val sampleChats = listOf(
+        ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "Sarah Martinez",
+                    username = "sarahm",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway",
+            lastMessageTimestamp = "5 min ago"
+        ),
+        ChatItemDto(
+            chatId = "2",
+            participants = listOf(
+                ChatParticipant(
+                    id = "2",
+                    fullName = "Alexander Christopher Montgomery",
+                    username = "alexm",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "This is an extremely long message that should be truncated properly because it contains way too much text to fit in a single line",
+            lastMessageTimestamp = "15 min ago"
+        ),
+        ChatItemDto(
+            chatId = "3",
+            participants = listOf(
+                ChatParticipant(
+                    id = "3",
+                    fullName = "Emma",
+                    username = "emma",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Short msg",
+            lastMessageTimestamp = "1 hour ago"
+        ),
+        ChatItemDto(
+            chatId = "4",
+            participants = listOf(
+                ChatParticipant(
+                    id = "4",
+                    fullName = "Dr. Jonathan Robert Williams Jr.",
+                    username = "drwilliams",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "I appreciate your help with the project yesterday. It really made a huge difference and I couldn't have done it without your support and expertise!",
+            lastMessageTimestamp = "Yesterday"
+        ),
+        ChatItemDto(
+            chatId = "5",
+            participants = listOf(
+                ChatParticipant(
+                    id = "5",
+                    fullName = "Lisa",
+                    username = "lisa",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = null,
+            lastMessageTimestamp = "2 days ago"
+        )
+    )
+
+    ChatList(
+        chats = sampleChats,
+        turquoise = Color(0xFF00BCD4),
+        onChatClick = {},
+        onFindPeopleClick = {}
+    )
+}
+
+@Preview
+@Composable
+private fun ChatScreenContentPreview() {
+    val sampleChats = listOf(
+        ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "John Doe John Doe John Doe",
+                    username = "johndoe",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Hey! How are you doing?",
+            lastMessageTimestamp = "2 hours ago"
+        ),
+        ChatItemDto(
+            chatId = "2",
+            participants = listOf(
+                ChatParticipant(
+                    id = "2",
+                    fullName = "Jane Smith",
+                    username = "janesmith",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "See you tomorrow!",
+            lastMessageTimestamp = "Yesterday"
+        )
+    )
+
+    ChatScreenContent(
+        chats = sampleChats,
+        isLoading = false,
+        searchQuery = "",
+        onSearchQueryChange = {},
+        selectedTabIndex = 0,
+        onTabSelected = {},
+        onChatClick = {},
+        onFindPeopleClick = {},
+        onNewChatClick = {},
+        snackbarHostState = SnackbarHostState()
+    )
+}
+
+@Preview
+@Composable
+private fun ChatScreenContentEmptyPreview() {
+    ChatScreenContent(
+        chats = emptyList(),
+        isLoading = false,
+        searchQuery = "",
+        onSearchQueryChange = {},
+        selectedTabIndex = 0,
+        onTabSelected = {},
+        onChatClick = {},
+        onFindPeopleClick = {},
+        onNewChatClick = {},
+        snackbarHostState = SnackbarHostState()
+    )
+}
+
+@Preview
+@Composable
+private fun ChatScreenContentLoadingPreview() {
+    ChatScreenContent(
+        chats = emptyList(),
+        isLoading = true,
+        searchQuery = "",
+        onSearchQueryChange = {},
+        selectedTabIndex = 0,
+        onTabSelected = {},
+        onChatClick = {},
+        onFindPeopleClick = {},
+        onNewChatClick = {},
+        snackbarHostState = SnackbarHostState()
+    )
+}
+
+@Preview
+@Composable
+private fun ChatScreenContentLongMessagesPreview() {
+    val sampleChats = listOf(
+        ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "Sarah Martinez Rodriguez",
+                    username = "sarahm",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway. I'll message you when I'm closer!",
+            lastMessageTimestamp = "5 min ago"
+        ),
+        ChatItemDto(
+            chatId = "2",
+            participants = listOf(
+                ChatParticipant(
+                    id = "2",
+                    fullName = "Alex",
+                    username = "alex",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "Cool!",
+            lastMessageTimestamp = "10 min ago"
+        ),
+        ChatItemDto(
+            chatId = "3",
+            participants = listOf(
+                ChatParticipant(
+                    id = "3",
+                    fullName = "Dr. Jonathan Robert Williams Jr.",
+                    username = "drwilliams",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "I really appreciate all the help you provided yesterday with the project. It made a significant difference and I couldn't have completed it without your expertise and support throughout the entire process!",
+            lastMessageTimestamp = "Yesterday"
+        ),
+        ChatItemDto(
+            chatId = "4",
+            participants = listOf(
+                ChatParticipant(
+                    id = "4",
+                    fullName = "Maria",
+                    username = "maria",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "This is a moderately long message that should demonstrate how the UI handles text that extends beyond a single short phrase but isn't extremely long either",
+            lastMessageTimestamp = "2 days ago"
+        ),
+        ChatItemDto(
+            chatId = "5",
+            participants = listOf(
+                ChatParticipant(
+                    id = "5",
+                    fullName = "Christopher Michael Alexander",
+                    username = "chris",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = null,
+            lastMessageTimestamp = "3 days ago"
+        )
+    )
+
+    ChatScreenContent(
+        chats = sampleChats,
+        isLoading = false,
+        searchQuery = "",
+        onSearchQueryChange = {},
+        selectedTabIndex = 0,
+        onTabSelected = {},
+        onChatClick = {},
+        onFindPeopleClick = {},
+        onNewChatClick = {},
+        snackbarHostState = SnackbarHostState()
+    )
+}
+
+@Preview
+@Composable
+private fun ChatScreenContentWorstCasePreview() {
+    val sampleChats = listOf(
+        ChatItemDto(
+            chatId = "1",
+            participants = listOf(
+                ChatParticipant(
+                    id = "1",
+                    fullName = "Alexander Christopher Montgomery Williams III",
+                    username = "alexwilliams",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "This is an extremely long message that contains a lot of information and should definitely be truncated with an ellipsis because nobody wants to read an entire paragraph in the chat preview list and it would completely break the UI layout if we didn't handle this properly with TextOverflow.Ellipsis!!!",
+            lastMessageTimestamp = "Just now"
+        ),
+        ChatItemDto(
+            chatId = "2",
+            participants = listOf(
+                ChatParticipant(
+                    id = "2",
+                    fullName = "Dr. Elizabeth Anne Richardson-Thompson PhD",
+                    username = "drelizabeth",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "I wanted to reach out regarding the meeting we had scheduled for next week. Unfortunately, due to unforeseen circumstances and scheduling conflicts, I need to reschedule to a later date that works better for both of us.",
+            lastMessageTimestamp = "5 min ago"
+        ),
+        ChatItemDto(
+            chatId = "3",
+            participants = listOf(
+                ChatParticipant(
+                    id = "3",
+                    fullName = "Robert",
+                    username = "rob",
+                    profilePhotoUrl = null
+                )
+            ),
+            lastMessage = "👍",
+            lastMessageTimestamp = "1 hour ago"
+        )
+    )
+
+    ChatScreenContent(
+        chats = sampleChats,
+        isLoading = false,
+        searchQuery = "",
+        onSearchQueryChange = {},
+        selectedTabIndex = 0,
+        onTabSelected = {},
+        onChatClick = {},
+        onFindPeopleClick = {},
+        onNewChatClick = {},
+        snackbarHostState = SnackbarHostState()
+    )
+}
+

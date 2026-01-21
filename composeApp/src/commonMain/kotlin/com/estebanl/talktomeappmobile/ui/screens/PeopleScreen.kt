@@ -196,11 +196,11 @@ fun HeaderSection(
             ) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Refresh Status",
+                    contentDescription = stringResource(Res.string.content_desc_refresh_status),
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Check Bluetooth Status")
+                Text(stringResource(Res.string.check_bluetooth_status))
             }
         }
     }

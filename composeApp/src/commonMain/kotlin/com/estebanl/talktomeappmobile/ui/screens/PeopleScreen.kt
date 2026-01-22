@@ -88,7 +88,7 @@ import talktomeappmobile.composeapp.generated.resources.stop_search
 import talktomeappmobile.composeapp.generated.resources.tap_button_to_start
 
 @Composable
-fun PeopleScreen(
+fun FindUsersScreen(
     viewModel: UsersAroundViewModel = koinViewModel(),
     onSendMessage: (device: BluetoothDevice) -> Unit = { _ -> }
 ) {

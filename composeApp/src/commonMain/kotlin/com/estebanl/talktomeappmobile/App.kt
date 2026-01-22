@@ -37,7 +37,7 @@ import com.estebanl.talktomeappmobile.ui.screens.PlatformUpdateProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 import com.estebanl.talktomeappmobile.ui.screens.ResetPasswordScreen
-import com.estebanl.talktomeappmobile.ui.screens.PeopleScreen
+import com.estebanl.talktomeappmobile.ui.screens.FindUsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.UsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
@@ -56,10 +56,10 @@ data class BottomNavItem<T : Any>(
 object NavItems {
     val bottomNavItems = listOf(
         BottomNavItem(
-            route = PeopleRoute(),
-            label = "People",
+            route = FindUsersRoute(),
+            label = "Search",
             icon = Icons.Default.Search,
-            routeClass = PeopleRoute::class
+            routeClass = FindUsersRoute::class
         ),
         BottomNavItem(
             route = ChatRoute(),
@@ -112,7 +112,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
             return@AppTheme
         }
 
-        val startDestination = if (isLoggedIn == true) PeopleRoute() else LoginRoute()
+        val startDestination = if (isLoggedIn == true) FindUsersRoute() else LoginRoute()
 
         val bottomNavItems = NavItems.bottomNavItems
 
@@ -173,7 +173,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                 composable<LoginRoute> {
                     LoginScreen(
                         onLoginSuccess = {
-                            navController.navigate(PeopleRoute()) {
+                            navController.navigate(FindUsersRoute()) {
                                 popUpTo(LoginRoute()) { inclusive = true }
                             }
                         },
@@ -198,7 +198,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                 composable<RegisterRoute> {
                     RegisterScreen(
                         onRegistrationSuccess = { _ ->
-                            navController.navigate(PeopleRoute()) {
+                            navController.navigate(FindUsersRoute()) {
                                 popUpTo(LoginRoute()) { inclusive = true }
                             }
                         },
@@ -228,8 +228,8 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                         onDismiss = { navController.popBackStack() }
                     )
                 }
-                composable<PeopleRoute> {
-                    PeopleScreen(
+                composable<FindUsersRoute> {
+                    FindUsersScreen(
                         onSendMessage = { device ->
                             onRequestNotificationPermissions()
                             navController.navigate(
@@ -251,8 +251,8 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                                 ChatMessageRoute(chatId = chatId)
                             )
                         },
-                        onFindPeopleClick = {
-                            navController.navigate(UsersRoute())
+                        onFindUsersClick = {
+                            navController.navigate(FindUsersRoute())
                         }
                     )
                 }

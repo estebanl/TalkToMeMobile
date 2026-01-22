@@ -38,6 +38,7 @@ import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 import com.estebanl.talktomeappmobile.ui.screens.ResetPasswordScreen
 import com.estebanl.talktomeappmobile.ui.screens.FindUsersScreen
+import com.estebanl.talktomeappmobile.ui.screens.ProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.UsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
@@ -68,10 +69,10 @@ object NavItems {
             routeClass = ChatRoute::class
         ),
         BottomNavItem(
-            route = UpdateProfileRoute(),
+            route = ProfileRoute(),
             label = "Profile",
             icon = Icons.Default.Person,
-            routeClass = UpdateProfileRoute::class
+            routeClass = ProfileRoute::class
         ),
         BottomNavItem(
             route = RankingRoute(),
@@ -263,8 +264,23 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                         onBackClick = { navController.popBackStack() }
                     )
                 }
+                composable<ProfileRoute> {
+                    ProfileScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onEditProfileClick = {
+                            navController.navigate(UpdateProfileRoute())
+                        },
+                        onSettingsClick = {
+                        },
+                        onAddPhotoClick = {
+                        },
+                        onViewAllPhotosClick = {
+                        }
+                    )
+                }
                 composable<UpdateProfileRoute> {
                     PlatformUpdateProfileScreen(
+                        onBackClick = { navController.popBackStack() },
                         onLogout = {
                             navController.navigate(LoginRoute()) {
                                 popUpTo(0) { inclusive = true }

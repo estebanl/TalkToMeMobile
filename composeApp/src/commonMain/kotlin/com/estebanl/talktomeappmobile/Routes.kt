@@ -53,6 +53,10 @@ data class ChatMessageRoute(val chatId: String)
 data class UpdateProfileRoute(val title: String = "Update Profile")
 
 @Serializable
+@SerialName("ProfileRoute")
+data class ProfileRoute(val title: String = "Profile")
+
+@Serializable
 @SerialName("RankingRoute")
 data class RankingRoute(val title: String = "Ranking")
 

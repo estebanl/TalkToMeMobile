@@ -158,5 +158,13 @@
 
     <!-- Android Service -->
     <string name="scanning_for_nearby_users">Scanning for nearby users</string>
+
+    <!-- Bluetooth Off / Permissions screen -->
+    <string name="bluetooth_disabled">Bluetooth is Disabled</string>
+    <string name="bluetooth_disabled_message">To discover people nearby, please enable Bluetooth in your device settings.</string>
+    <string name="enable_bluetooth">Enable Bluetooth</string>
+    <string name="permissions_required">Permissions Required</string>
+    <string name="permissions_required_message">To discover people nearby, please grant the necessary permissions.</string>
+    <string name="open_settings">Open Settings</string>
 </resources>
 

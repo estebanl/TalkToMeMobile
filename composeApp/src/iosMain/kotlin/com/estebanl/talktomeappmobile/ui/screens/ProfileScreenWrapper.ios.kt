@@ -10,7 +10,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 actual fun PlatformUpdateProfileScreen(
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onBackClick: () -> Unit
 ) {
     val viewModel: ProfileViewModel = koinViewModel()
     val imagePicker = remember { ImagePicker() }
@@ -19,6 +20,7 @@ actual fun PlatformUpdateProfileScreen(
     UpdateProfileScreen(
         viewModel = viewModel,
         onLogout = onLogout,
+        onBack = onBackClick,
         onImagePick = { description, callback ->
             coroutineScope.launch {
                 val fileData = imagePicker.pickImage()

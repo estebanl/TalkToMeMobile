@@ -2,6 +2,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
@@ -23,7 +24,8 @@ data class ProfileUiState(
 
 class ProfileViewModel(
     private val profileRepository: ProfileRepository,
-    private val preferencesManager: UserPreferencesManager
+    private val preferencesManager: UserPreferencesManager,
+    private val bluetoothPermissions: IBluetoothPermissions,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -89,6 +91,10 @@ class ProfileViewModel(
             uploadSuccess = false,
             uploadError = null
         )
+    }
+
+    fun openBluetoothSettings() {
+        bluetoothPermissions.openPermissionsSettings()
     }
 
     fun clearError() {

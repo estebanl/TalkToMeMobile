@@ -1,5 +1,7 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,11 +23,14 @@ import org.jetbrains.compose.resources.stringResource
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.ui.components.OutlinedSecureTextField
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
+import com.estebanl.talktomeappmobile.utils.formatDateForDisplay
 import talktomeappmobile.composeapp.generated.resources.Res
 import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +62,8 @@ fun RegisterScreen(
         surName = uiState.surName,
         email = uiState.email,
         password = uiState.password,
+        birthdayMillis = uiState.birthdayMillis,
+        isDatePickerExpanded = uiState.isDatePickerExpanded,
         selectedGender = uiState.selectedGender,
         selectedWhoCanTalk = uiState.selectedWhoCanTalk,
         genders = uiState.genders,
@@ -65,6 +72,8 @@ fun RegisterScreen(
         onSurNameChanged = viewModel::onSurNameChanged,
         onEmailChanged = viewModel::onEmailChanged,
         onPasswordChanged = viewModel::onPasswordChanged,
+        onDatePickerExpandedChanged = viewModel::onDatePickerExpandedChanged,
+        onDateSelected = viewModel::onDateSelected,
         onGenderSelected = viewModel::onGenderSelected,
         onWhoCanTalkSelected = viewModel::onWhoCanTalkSelected,
         onRegisterClick = viewModel::register,
@@ -79,6 +88,8 @@ private fun RegisterScreenContent(
     surName: String,
     email: String,
     password: String,
+    birthdayMillis: Long?,
+    isDatePickerExpanded: Boolean,
     selectedGender: GenderModel?,
     selectedWhoCanTalk: List<GenderModel>,
     genders: List<GenderModel>,
@@ -87,6 +98,8 @@ private fun RegisterScreenContent(
     onSurNameChanged: (String) -> Unit,
     onEmailChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
+    onDatePickerExpandedChanged: (Boolean) -> Unit,
+    onDateSelected: (Long) -> Unit,
     onGenderSelected: (GenderModel) -> Unit,
     onWhoCanTalkSelected: (GenderModel) -> Unit,
     onRegisterClick: () -> Unit,
@@ -107,12 +120,15 @@ private fun RegisterScreenContent(
                 surName = surName,
                 email = email,
                 password = password,
+                birthdayMillis = birthdayMillis,
+                isDatePickerExpanded = isDatePickerExpanded,
                 isLoading = isLoading,
                 onNameChanged = onNameChanged,
                 onSurNameChanged = onSurNameChanged,
                 onEmailChanged = onEmailChanged,
                 onPasswordChanged = onPasswordChanged,
-                accentColor = MaterialTheme.colorScheme.primary
+                onDatePickerExpandedChanged = onDatePickerExpandedChanged,
+                onDateSelected = onDateSelected,
             )
 
             GenderSelectionSection(
@@ -120,7 +136,6 @@ private fun RegisterScreenContent(
                 genders = genders,
                 isLoading = isLoading,
                 onGenderSelected = onGenderSelected,
-                accentColor = MaterialTheme.colorScheme.primary
             )
 
             InterestedInSection(
@@ -128,7 +143,6 @@ private fun RegisterScreenContent(
                 genders = genders,
                 isLoading = isLoading,
                 onWhoCanTalkSelected = onWhoCanTalkSelected,
-                accentColor = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -136,7 +150,6 @@ private fun RegisterScreenContent(
             RegisterFooter(
                 isLoading = isLoading,
                 onRegisterClick = onRegisterClick,
-                accentColor = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -177,18 +190,22 @@ private fun RegisterHeader(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RegisterFormFields(
     name: String,
     surName: String,
     email: String,
     password: String,
+    birthdayMillis: Long?,
+    isDatePickerExpanded: Boolean,
     isLoading: Boolean,
     onNameChanged: (String) -> Unit,
     onSurNameChanged: (String) -> Unit,
     onEmailChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
-    accentColor: Color
+    onDatePickerExpandedChanged: (Boolean) -> Unit,
+    onDateSelected: (Long) -> Unit,
 ) {
     Row(
         modifier = Modifier
@@ -207,7 +224,7 @@ private fun RegisterFormFields(
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedBorderColor = Color.LightGray,
-                focusedBorderColor = accentColor
+                focusedBorderColor = MaterialTheme.colorScheme.primary
             )
         )
 
@@ -222,7 +239,7 @@ private fun RegisterFormFields(
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedBorderColor = Color.LightGray,
-                focusedBorderColor = accentColor
+                focusedBorderColor = MaterialTheme.colorScheme.primary
             )
         )
     }
@@ -241,7 +258,7 @@ private fun RegisterFormFields(
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedBorderColor = Color.LightGray,
-            focusedBorderColor = accentColor
+            focusedBorderColor = MaterialTheme.colorScheme.primary
         )
     )
 
@@ -255,8 +272,70 @@ private fun RegisterFormFields(
             .padding(horizontal = 24.dp),
         enabled = !isLoading,
         unfocusedBorderColor = Color.LightGray,
-        focusedBorderColor = accentColor
+        focusedBorderColor = MaterialTheme.colorScheme.primary
     )
+
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = birthdayMillis
+    )
+
+    OutlinedTextField(
+        value = birthdayMillis?.let { formatDateForDisplay(it) } ?: "",
+        onValueChange = {},
+        label = { Text(stringResource(Res.string.birthday)) },
+        placeholder = { Text(stringResource(Res.string.select_your_birthday)) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        readOnly = true,
+        enabled = !isLoading,
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedBorderColor = Color.LightGray,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            disabledBorderColor = Color.LightGray,
+            disabledTextColor = MaterialTheme.colorScheme.onSurface
+        ),
+        interactionSource = remember { MutableInteractionSource() }
+            .also { interactionSource ->
+                LaunchedEffect(interactionSource) {
+                    interactionSource.interactions.collect { interaction ->
+                        if (interaction is PressInteraction.Release) {
+                            onDatePickerExpandedChanged(true)
+                        }
+                    }
+                }
+            }
+    )
+
+    if (isDatePickerExpanded) {
+        DatePickerDialog(
+            onDismissRequest = { onDatePickerExpandedChanged(false) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { selectedMillis ->
+                            onDateSelected(selectedMillis)
+                        }
+                        onDatePickerExpandedChanged(false)
+                    }
+                ) {
+                    Text(stringResource(Res.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onDatePickerExpandedChanged(false) }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            }
+        ) {
+            DatePicker(
+                state = datePickerState,
+                showModeToggle = false
+            )
+        }
+    }
 }
 
 @Composable
@@ -265,7 +344,6 @@ private fun GenderSelectionSection(
     genders: List<GenderModel>,
     isLoading: Boolean,
     onGenderSelected: (GenderModel) -> Unit,
-    accentColor: Color
 ) {
     Text(
         text = stringResource(Res.string.my_gender),
@@ -289,7 +367,7 @@ private fun GenderSelectionSection(
                     ?.let { onGenderSelected(it) }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = accentColor,
+            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
 
@@ -301,7 +379,7 @@ private fun GenderSelectionSection(
                     ?.let { onGenderSelected(it) }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = accentColor,
+            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
 
@@ -313,7 +391,7 @@ private fun GenderSelectionSection(
                     ?.let { onGenderSelected(it) }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = accentColor,
+            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
     }
@@ -325,7 +403,6 @@ private fun InterestedInSection(
     genders: List<GenderModel>,
     isLoading: Boolean,
     onWhoCanTalkSelected: (GenderModel) -> Unit,
-    accentColor: Color
 ) {
     Text(
         text = stringResource(Res.string.i_am_interested_in),
@@ -361,7 +438,7 @@ private fun InterestedInSection(
                 }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = accentColor,
+            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
 
@@ -379,7 +456,7 @@ private fun InterestedInSection(
                 }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = accentColor,
+            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
 
@@ -405,7 +482,7 @@ private fun InterestedInSection(
                 }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = accentColor,
+            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
     }
@@ -415,7 +492,6 @@ private fun InterestedInSection(
 private fun RegisterFooter(
     isLoading: Boolean,
     onRegisterClick: () -> Unit,
-    accentColor: Color
 ) {
     Text(
         text = stringResource(Res.string.terms_agreement),
@@ -437,8 +513,8 @@ private fun RegisterFooter(
         enabled = !isLoading,
         shape = RoundedCornerShape(28.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = accentColor,
-            disabledContainerColor = accentColor.copy(alpha = 0.6f)
+            containerColor = MaterialTheme.colorScheme.primary,
+            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
         )
     ) {
         if (isLoading) {
@@ -489,23 +565,25 @@ private fun GenderButton(
 @Preview
 @Composable
 private fun PreviewGenderButton() {
-    Surface {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            GenderButton(
-                text = "Male",
-                isSelected = true,
-                onClick = {},
-                modifier = Modifier.weight(1f)
-            )
-            GenderButton(
-                text = "Female",
-                isSelected = false,
-                onClick = {},
-                modifier = Modifier.weight(1f)
-            )
+    AppTheme {
+        Surface {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                GenderButton(
+                    text = "Male",
+                    isSelected = true,
+                    onClick = {},
+                    modifier = Modifier.weight(1f)
+                )
+                GenderButton(
+                    text = "Female",
+                    isSelected = false,
+                    onClick = {},
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
@@ -513,9 +591,11 @@ private fun PreviewGenderButton() {
 @Preview
 @Composable
 private fun PreviewRegisterHeader() {
-    Surface {
-        Column {
-            RegisterHeader(onNavigateBack = {})
+    AppTheme {
+        Surface {
+            Column {
+                RegisterHeader(onNavigateBack = {})
+            }
         }
     }
 }
@@ -523,20 +603,25 @@ private fun PreviewRegisterHeader() {
 @Preview
 @Composable
 private fun PreviewRegisterFormFields() {
-    Surface {
-        Column {
-            RegisterFormFields(
-                name = "Alex",
-                surName = "Rivera",
-                email = "alex@example.com",
-                password = "password123",
-                isLoading = false,
-                onNameChanged = {},
-                onSurNameChanged = {},
-                onEmailChanged = {},
-                onPasswordChanged = {},
-                accentColor = Color(0xFF00BCD4)
-            )
+    AppTheme {
+        Surface {
+            Column {
+                RegisterFormFields(
+                    name = "Alex",
+                    surName = "Rivera",
+                    email = "alex@example.com",
+                    password = "password123",
+                    birthdayMillis = Clock.System.now().toEpochMilliseconds() - (365.25 * 25 * 24 * 3600 * 1000).toLong(),
+                    isDatePickerExpanded = false,
+                    isLoading = false,
+                    onNameChanged = {},
+                    onSurNameChanged = {},
+                    onEmailChanged = {},
+                    onPasswordChanged = {},
+                    onDatePickerExpandedChanged = {},
+                    onDateSelected = {},
+                )
+            }
         }
     }
 }
@@ -549,19 +634,20 @@ private fun PreviewGenderSelectionSection() {
         GenderModel(id = "2", description = "Female"),
         GenderModel(id = "3", description = "Other")
     )
-
-    Surface {
-        Column {
-            GenderSelectionSection(
-                selectedGender = sampleGenders[0],
-                genders = sampleGenders,
-                isLoading = false,
-                onGenderSelected = {},
-                accentColor = Color(0xFF00BCD4)
-            )
+    AppTheme {
+        Surface {
+            Column {
+                GenderSelectionSection(
+                    selectedGender = sampleGenders[0],
+                    genders = sampleGenders,
+                    isLoading = false,
+                    onGenderSelected = {},
+                )
+            }
         }
     }
 }
+
 
 @Preview
 @Composable
@@ -571,16 +657,16 @@ private fun PreviewInterestedInSection() {
         GenderModel(id = "2", description = "Female"),
         GenderModel(id = "3", description = "Other")
     )
-
-    Surface {
-        Column {
-            InterestedInSection(
-                selectedWhoCanTalk = listOf(sampleGenders[0], sampleGenders[1]),
-                genders = sampleGenders,
-                isLoading = false,
-                onWhoCanTalkSelected = {},
-                accentColor = Color(0xFF00BCD4)
-            )
+    AppTheme {
+        Surface {
+            Column {
+                InterestedInSection(
+                    selectedWhoCanTalk = listOf(sampleGenders[0], sampleGenders[1]),
+                    genders = sampleGenders,
+                    isLoading = false,
+                    onWhoCanTalkSelected = {},
+                )
+            }
         }
     }
 }
@@ -588,13 +674,14 @@ private fun PreviewInterestedInSection() {
 @Preview
 @Composable
 private fun PreviewRegisterFooter() {
-    Surface {
-        Column {
-            RegisterFooter(
-                isLoading = false,
-                onRegisterClick = {},
-                accentColor = Color(0xFF00BCD4)
-            )
+    AppTheme {
+        Surface {
+            Column {
+                RegisterFooter(
+                    isLoading = false,
+                    onRegisterClick = {},
+                )
+            }
         }
     }
 }
@@ -602,13 +689,14 @@ private fun PreviewRegisterFooter() {
 @Preview
 @Composable
 private fun PreviewRegisterFooterLoading() {
-    Surface {
-        Column {
-            RegisterFooter(
-                isLoading = true,
-                onRegisterClick = {},
-                accentColor = MaterialTheme.colorScheme.primary
-            )
+    AppTheme {
+        Surface {
+            Column {
+                RegisterFooter(
+                    isLoading = true,
+                    onRegisterClick = {},
+                )
+            }
         }
     }
 }
@@ -621,27 +709,32 @@ private fun PreviewRegisterScreenContent() {
         GenderModel(id = "2", description = "Female"),
         GenderModel(id = "3", description = "Other")
     )
-
-    Surface {
-        RegisterScreenContent(
-            name = "Alex",
-            surName = "Rivera",
-            email = "alex@example.com",
-            password = "password123",
-            selectedGender = sampleGenders[0],
-            selectedWhoCanTalk = listOf(sampleGenders[1]),
-            genders = sampleGenders,
-            isLoading = false,
-            onNameChanged = {},
-            onSurNameChanged = {},
-            onEmailChanged = {},
-            onPasswordChanged = {},
-            onGenderSelected = {},
-            onWhoCanTalkSelected = {},
-            onRegisterClick = {},
-            onNavigateBack = {},
-            snackbarHostState = SnackbarHostState()
-        )
+    AppTheme {
+        Surface {
+            RegisterScreenContent(
+                name = "Alex",
+                surName = "Rivera",
+                email = "alex@example.com",
+                password = "password123",
+                birthdayMillis = Clock.System.now().toEpochMilliseconds() - (365.25 * 25 * 24 * 3600 * 1000).toLong(),
+                isDatePickerExpanded = false,
+                selectedGender = sampleGenders[0],
+                selectedWhoCanTalk = listOf(sampleGenders[1]),
+                genders = sampleGenders,
+                isLoading = false,
+                onNameChanged = {},
+                onSurNameChanged = {},
+                onEmailChanged = {},
+                onPasswordChanged = {},
+                onDatePickerExpandedChanged = {},
+                onDateSelected = {},
+                onGenderSelected = {},
+                onWhoCanTalkSelected = {},
+                onRegisterClick = {},
+                onNavigateBack = {},
+                snackbarHostState = SnackbarHostState()
+            )
+        }
     }
 }
 

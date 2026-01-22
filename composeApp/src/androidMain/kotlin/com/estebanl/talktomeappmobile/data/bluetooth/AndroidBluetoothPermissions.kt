@@ -9,13 +9,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.util.Log
 import androidx.core.content.ContextCompat
+import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import android.bluetooth.BluetoothManager as SystemBluetoothManager
 
-class AndroidBluetoothPermissions(private val context: Context) : IBluetoothPermissions, BroadcastReceiver() {
+class AndroidBluetoothPermissions(private val context: Context,private val logger: Logger) : IBluetoothPermissions, BroadcastReceiver() {
 
     companion object {
         private const val TAG = "AndroidBluetoothPermissions"
@@ -40,7 +40,7 @@ class AndroidBluetoothPermissions(private val context: Context) : IBluetoothPerm
     override fun checkBluetooth() {
         val isEnabled = bluetoothAdapter?.isEnabled == true
         if (_isBluetoothEnabled.value != isEnabled) {
-            Log.d(TAG, "checkBluetooth: updating isBluetoothEnabled to $isEnabled")
+            logger.d(TAG, "checkBluetooth: updating isBluetoothEnabled to $isEnabled")
             _isBluetoothEnabled.value = isEnabled
         }
     }
@@ -60,28 +60,47 @@ class AndroidBluetoothPermissions(private val context: Context) : IBluetoothPerm
 
 
     private fun hasRequiredPermissions(): Boolean {
-        val basePermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_ADVERTISE) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val permissions = listOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.BLUETOOTH_ADVERTISE,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            )
+            for (permission in permissions)
+                if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
+                    logger.d(TAG, "Missing permission: $permission")
+                    return false
+                }
         } else {
-            ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_ADMIN) == PackageManager.PERMISSION_GRANTED &&
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val permissions = listOf(
+                Manifest.permission.BLUETOOTH,
+                Manifest.permission.BLUETOOTH_ADMIN,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            )
+            for (permission in permissions)
+                if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
+                    logger.d(TAG, "Missing permission: $permission")
+                    return false
+                }
         }
 
-        val backgroundLocation = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            for (permission in permissions) {
+                if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
+                    logger.d(TAG, "Missing permission: $permission")
+                    return false
+                }
+            }
         } else {
             true  // Not required for older versions
         }
-        Log.d(TAG, "Base permissions: $basePermissions, Background location: $backgroundLocation")
-        return basePermissions && backgroundLocation
+        return true
     }
 
     override fun onReceive(context: Context?, intent: Intent?) {
-        Log.d(TAG, "onReceive: ${intent?.action}")
+        logger.d(TAG, "onReceive: ${intent?.action}")
         if (intent?.action == BluetoothAdapter.ACTION_STATE_CHANGED) {
             val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
             _isBluetoothEnabled.value = state == BluetoothAdapter.STATE_ON

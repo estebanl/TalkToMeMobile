@@ -460,10 +460,10 @@ fun GenderButton(
         modifier = modifier.height(48.dp),
         shape = RoundedCornerShape(24.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) Color(0xFF00BCD4) else Color.White,
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
             contentColor = if (isSelected) Color.White else Color.Gray
         ),
-        border = if (!isSelected) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0E0E0)) else null
+        border = if (!isSelected) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Text(
             text = text,

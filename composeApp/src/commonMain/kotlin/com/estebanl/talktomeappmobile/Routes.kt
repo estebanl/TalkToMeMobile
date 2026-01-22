@@ -21,8 +21,8 @@ data class ResetPasswordRoute(val title: String = "Reset Password")
 data class ConfirmAccountRoute(val email: String = "")
 
 @Serializable
-@SerialName("PeopleRoute")
-data class PeopleRoute(val title: String = "People")
+@SerialName("FindUsersRoute")
+data class FindUsersRoute(val title: String = "Find Users")
 
 @Serializable
 @SerialName("StartChatRoute")
@@ -51,6 +51,10 @@ data class ChatMessageRoute(val chatId: String)
 @Serializable
 @SerialName("UpdateProfileRoute")
 data class UpdateProfileRoute(val title: String = "Update Profile")
+
+@Serializable
+@SerialName("ProfileRoute")
+data class ProfileRoute(val title: String = "Profile")
 
 @Serializable
 @SerialName("RankingRoute")

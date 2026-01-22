@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -70,13 +71,13 @@ import talktomeappmobile.composeapp.generated.resources.my_profile
 import talktomeappmobile.composeapp.generated.resources.photos
 import talktomeappmobile.composeapp.generated.resources.settings
 import talktomeappmobile.composeapp.generated.resources.view_all
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel = koinViewModel(),
     onBackClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {},
     onAddPhotoClick: () -> Unit = {},
     onViewAllPhotosClick: () -> Unit = {}
 ) {
@@ -88,7 +89,7 @@ fun ProfileScreen(
         error = uiState.error,
         onBackClick = onBackClick,
         onEditProfileClick = onEditProfileClick,
-        onSettingsClick = onSettingsClick,
+        onSettingsClick = { viewModel.openBluetoothSettings() },
         onAddPhotoClick = onAddPhotoClick,
         onViewAllPhotosClick = onViewAllPhotosClick,
         onRetry = { viewModel.loadProfile() }
@@ -184,39 +185,48 @@ fun ProfileScreenContent(
 @Composable
 fun ProfileTopBar(
     onBackClick: () -> Unit,
-    onMoreClick: () -> Unit
+    onMoreClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    TopAppBar(
-        title = {
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color.White)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = stringResource(Res.string.my_profile),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape)
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(Res.string.my_profile),
+                fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
+                color = Color.Black
             )
-        },
-        navigationIcon = {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(Res.string.back)
-                )
-            }
-        },
-        actions = {
-            IconButton(onClick = onMoreClick) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = stringResource(Res.string.settings)
-                )
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.White,
-            titleContentColor = Color.Black,
-            navigationIconContentColor = Color.Black,
-            actionIconContentColor = Color.Black
-        )
-    )
+        }
+        IconButton(
+            onClick = onMoreClick,
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape)
+        ) {
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = stringResource(Res.string.settings),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
 }
 
 @Composable
@@ -543,142 +553,164 @@ fun MorePhotosCard(count: Int) {
 @Preview(showBackground = true)
 @Composable
 fun ProfileScreenPreview() {
-    ProfileScreenContent(
-        profile = ProfileResponse(
-            id = "123",
-            email = "alex@example.com",
-            name = "Alex",
-            surname = "Johnson",
-            about = "Exploring the city one cafe at a time.\nArchitect by day, photographer by night. ☕📷",
-            profilePhotoUrl = "https://picsum.photos/seed/alex/400",
-            userIdHash = 12345L,
-            photosCounter = 10
-        ),
-        isLoading = false,
-        error = null,
-        onBackClick = {},
-        onEditProfileClick = {},
-        onSettingsClick = {},
-        onAddPhotoClick = {},
-        onViewAllPhotosClick = {},
-        onRetry = {}
-    )
+    AppTheme {
+        ProfileScreenContent(
+            profile = ProfileResponse(
+                id = "123",
+                email = "alex@example.com",
+                name = "Alex",
+                surname = "Johnson",
+                about = "Exploring the city one cafe at a time.\nArchitect by day, photographer by night. ☕📷",
+                profilePhotoUrl = "https://picsum.photos/seed/alex/400",
+                userIdHash = 12345L,
+                photosCounter = 10
+            ),
+            isLoading = false,
+            error = null,
+            onBackClick = {},
+            onEditProfileClick = {},
+            onSettingsClick = {},
+            onAddPhotoClick = {},
+            onViewAllPhotosClick = {},
+            onRetry = {}
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun ProfileScreenLoadingPreview() {
-    ProfileScreenContent(
-        profile = null,
-        isLoading = true,
-        error = null,
-        onBackClick = {},
-        onEditProfileClick = {},
-        onSettingsClick = {},
-        onAddPhotoClick = {},
-        onViewAllPhotosClick = {},
-        onRetry = {}
-    )
+    AppTheme {
+        ProfileScreenContent(
+            profile = null,
+            isLoading = true,
+            error = null,
+            onBackClick = {},
+            onEditProfileClick = {},
+            onSettingsClick = {},
+            onAddPhotoClick = {},
+            onViewAllPhotosClick = {},
+            onRetry = {}
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun ProfileScreenErrorPreview() {
-    ProfileScreenContent(
-        profile = null,
-        isLoading = false,
-        error = "Failed to load profile",
-        onBackClick = {},
-        onEditProfileClick = {},
-        onSettingsClick = {},
-        onAddPhotoClick = {},
-        onViewAllPhotosClick = {},
-        onRetry = {}
-    )
+    AppTheme {
+        ProfileScreenContent(
+            profile = null,
+            isLoading = false,
+            error = "Failed to load profile",
+            onBackClick = {},
+            onEditProfileClick = {},
+            onSettingsClick = {},
+            onAddPhotoClick = {},
+            onViewAllPhotosClick = {},
+            onRetry = {}
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun ProfileTopBarPreview() {
-    ProfileTopBar(
-        onBackClick = {},
-        onMoreClick = {}
-    )
+    AppTheme {
+        ProfileTopBar(
+            onBackClick = {},
+            onMoreClick = {}
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun ProfileHeaderPreview() {
-    ProfileHeader(
-        profile = ProfileResponse(
-            id = "123",
-            email = "alex@example.com",
-            name = "Alex",
-            surname = "Johnson",
-            about = "Exploring the city one cafe at a time.\nArchitect by day, photographer by night. ☕📷",
-            profilePhotoUrl = "https://picsum.photos/seed/alex/400",
-            userIdHash = 12345L,
-            photosCounter = 0
-        ),
-        onEditProfileClick = {},
-        onSettingsClick = {}
-    )
+    AppTheme {
+        ProfileHeader(
+            profile = ProfileResponse(
+                id = "123",
+                email = "alex@example.com",
+                name = "Alex",
+                surname = "Johnson",
+                about = "Exploring the city one cafe at a time.\nArchitect by day, photographer by night. ☕📷",
+                profilePhotoUrl = "https://picsum.photos/seed/alex/400",
+                userIdHash = 12345L,
+                photosCounter = 0
+            ),
+            onEditProfileClick = {},
+            onSettingsClick = {}
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun ProfileStatsPreview() {
-    ProfileStats(
-        friendsCount = "1.2k",
-        followingCount = "850",
-        photosCount = "42"
-    )
+    AppTheme {
+        ProfileStats(
+            friendsCount = "1.2k",
+            followingCount = "850",
+            photosCount = "42"
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun StatItemPreview() {
-    StatItem(
-        count = "1.2k",
-        label = "FRIENDS"
-    )
+    AppTheme {
+        StatItem(
+            count = "1.2k",
+            label = "FRIENDS"
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun PhotoGallerySectionPreview() {
-    PhotoGallerySection(
-        photos = listOf(
-            "https://picsum.photos/seed/photo1/300",
-            "https://picsum.photos/seed/photo2/300",
-            "https://picsum.photos/seed/photo3/300",
-            "https://picsum.photos/seed/photo4/300",
-            "https://picsum.photos/seed/photo5/300",
-            "https://picsum.photos/seed/photo6/300",
-            "https://picsum.photos/seed/photo7/300",
-            "https://picsum.photos/seed/photo8/300",
-            "https://picsum.photos/seed/photo9/300",
-            "https://picsum.photos/seed/photo10/300"
-        ),
-        onAddPhotoClick = {},
-        onViewAllClick = {}
-    )
+    AppTheme {
+        PhotoGallerySection(
+            photos = listOf(
+                "https://picsum.photos/seed/photo1/300",
+                "https://picsum.photos/seed/photo2/300",
+                "https://picsum.photos/seed/photo3/300",
+                "https://picsum.photos/seed/photo4/300",
+                "https://picsum.photos/seed/photo5/300",
+                "https://picsum.photos/seed/photo6/300",
+                "https://picsum.photos/seed/photo7/300",
+                "https://picsum.photos/seed/photo8/300",
+                "https://picsum.photos/seed/photo9/300",
+                "https://picsum.photos/seed/photo10/300"
+            ),
+            onAddPhotoClick = {},
+            onViewAllClick = {}
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun AddPhotoCardPreview() {
-    AddPhotoCard(onClick = {})
+    AppTheme {
+        AddPhotoCard(onClick = {})
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun PhotoCardPreview() {
-    PhotoCard(photoUrl = "https://picsum.photos/seed/photo1/300")
+    AppTheme {
+        PhotoCard(photoUrl = "https://picsum.photos/seed/photo1/300")
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun MorePhotosCardPreview() {
-    MorePhotosCard(count = 37)
+    AppTheme {
+        MorePhotosCard(count = 37)
+    }
 }

@@ -72,7 +72,7 @@ import talktomeappmobile.composeapp.generated.resources.no_conversations_yet
 fun ChatScreen(
     viewModel: ChatViewModel = koinViewModel(),
     onChatClick: (String) -> Unit = {},
-    onFindPeopleClick: () -> Unit = {},
+    onFindUsersClick: () -> Unit = {},
     onNewChatClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -111,7 +111,7 @@ fun ChatScreen(
         selectedTabIndex = selectedTabIndex,
         onTabSelected = { selectedTabIndex = it },
         onChatClick = onChatClick,
-        onFindPeopleClick = onFindPeopleClick,
+        onFindPeopleClick = onFindUsersClick,
         onNewChatClick = onNewChatClick,
         snackbarHostState = snackbarHostState
     )

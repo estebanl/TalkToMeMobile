@@ -7,12 +7,11 @@ import com.estebanl.talktomeappmobile.data.network.models.RegisterUserRequest.Co
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.testingData
+import com.estebanl.talktomeappmobile.utils.formatDateToIso8601
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
@@ -112,17 +111,6 @@ class RegisterViewModel(
         )
     }
 
-    private fun pad(n: Int): String = if (n < 10) "0$n" else n.toString()
-
-    fun formatDateForDisplay(millis: Long): String {
-        val instant = kotlinx.datetime.Instant.fromEpochMilliseconds(millis)
-        val localDate = instant.toLocalDateTime(TimeZone.currentSystemDefault()).date
-        return "${pad(localDate.monthNumber)}/${pad(localDate.dayOfMonth)}/${localDate.year}"
-    }
-
-    private fun formatDateToIso8601(millis: Long): String {
-        return kotlinx.datetime.Instant.fromEpochMilliseconds(millis).toString()
-    }
 
     fun onWhoCanTalkSelected(gender: GenderModel) {
         val currentSelected = _uiState.value.selectedWhoCanTalk.toMutableList()

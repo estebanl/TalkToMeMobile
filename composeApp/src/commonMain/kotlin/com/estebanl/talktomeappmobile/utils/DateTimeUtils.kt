@@ -1,6 +1,7 @@
 package com.estebanl.talktomeappmobile.utils
 
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
@@ -39,3 +40,27 @@ fun formatTimestamp(timestamp: String?): String {
         ""
     }
 }
+
+/**
+ * Formats a date in milliseconds to a user-friendly display format (MM/dd/yyyy).
+ *
+ * @param millis Timestamp in milliseconds since epoch
+ * @return Formatted date string like "01/22/2000"
+ */
+fun formatDateForDisplay(millis: Long): String {
+    val instant = Instant.fromEpochMilliseconds(millis)
+    val localDate = instant.toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+    return "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+}
+
+/**
+ * Formats a date in milliseconds to ISO 8601 format.
+ *
+ * @param millis Timestamp in milliseconds since epoch
+ * @return ISO 8601 formatted date string like "2000-01-22T12:00:00.000Z"
+ */
+fun formatDateToIso8601(millis: Long): String {
+    return Instant.fromEpochMilliseconds(millis).toString()
+}
+

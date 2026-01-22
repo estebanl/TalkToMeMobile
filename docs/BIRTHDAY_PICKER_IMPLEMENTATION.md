@@ -8,12 +8,8 @@ Added a modal date picker to the registration form to capture the user's birthda
 ### 1. RegisterViewModel.kt
 
 #### Added Functions
-- **`formatDateForDisplay(millis: Long): String`**: Converts milliseconds to a user-friendly date format (MM/dd/yyyy) for display in the UI.
-- **`isAtLeast18YearsOld(birthdayMillis: Long): Boolean`**: Private helper function that validates the user is at least 18 years old by comparing the birthday timestamp with the current time.
-
-#### Updated Functions
-- **`onDateSelected(dateMillis: Long)`**: Already existed, handles date selection from the date picker and updates both the display value (birthdayMillis) and the ISO 8601 formatted string for the server (birthday).
-- **`onDatePickerExpandedChanged(expanded: Boolean)`**: Already existed, controls the visibility of the date picker modal.
+- **`onDateSelected(dateMillis: Long)`**: Handles date selection from the date picker and updates both the display value (birthdayMillis) and the ISO 8601 formatted string for the server (birthday). Uses `formatDateToIso8601()` utility function.
+- **`onDatePickerExpandedChanged(expanded: Boolean)`**: Controls the visibility of the date picker modal.
 
 #### Updated State
 - **`RegisterUiState.birthdayMillis`**: Changed default from 20 years ago to 18 years ago (minimum age requirement).
@@ -27,11 +23,23 @@ Added a modal date picker to the registration form to capture the user's birthda
   }
   ```
 
-### 2. RegisterScreen.kt
+#### Helper Functions
+- **`isAtLeast18YearsOld(birthdayMillis: Long): Boolean`**: Private helper function that validates the user is at least 18 years old.
+
+### 2. DateTimeUtils.kt (New Utility Functions)
+
+Added two utility functions for date formatting:
+
+- **`formatDateForDisplay(millis: Long): String`**: Converts milliseconds to user-friendly format (MM/dd/yyyy)
+- **`formatDateToIso8601(millis: Long): String`**: Converts milliseconds to ISO 8601 format for the server
+
+These functions use the **kotlinx.datetime** library and are called as static functions throughout the app.
+
+### 3. RegisterScreen.kt
 
 #### Updated Imports
 - Added `MutableInteractionSource` and `PressInteraction` for handling tap events on the read-only text field
-- Added `kotlin.time.Clock` for preview composables
+- Added `import com.estebanl.talktomeappmobile.utils.formatDateForDisplay` to use the utility function
 
 #### Updated RegisterFormFields Composable
 Added new parameters:
@@ -39,7 +47,7 @@ Added new parameters:
 - `isDatePickerExpanded: Boolean` - Controls the date picker modal visibility
 - `onDatePickerExpandedChanged: (Boolean) -> Unit` - Callback to show/hide the date picker
 - `onDateSelected: (Long) -> Unit` - Callback when a date is selected
-- `formatDateForDisplay: (Long) -> String` - Function to format the date for display
+- `formatDateForDisplay: (Long) -> String` - Function reference to the utility function for formatting dates
 
 #### Added Date Picker UI
 - **Read-only TextField**: Displays the formatted birthday with a tap interaction to open the modal
@@ -66,12 +74,14 @@ Added new parameters:
 ### Display Format (User-Facing)
 - Format: **MM/dd/yyyy** (e.g., "01/22/2000")
 - Implementation: Uses **kotlinx.datetime** library's `Instant.fromEpochMilliseconds()` and `toLocalDateTime()` API
-- Simple 3-line implementation instead of manual calendar calculations
+- Location: **`utils/DateTimeUtils.kt`** as a utility function
+- Simple 4-line implementation:
 
 ```kotlin
 fun formatDateForDisplay(millis: Long): String {
     val instant = kotlinx.datetime.Instant.fromEpochMilliseconds(millis)
     val localDate = instant.toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
     return "${pad(localDate.monthNumber)}/${pad(localDate.dayOfMonth)}/${localDate.year}"
 }
 ```
@@ -79,15 +89,21 @@ fun formatDateForDisplay(millis: Long): String {
 ### Server Format (API)
 - Format: **ISO 8601** (e.g., "2000-01-22T12:00:00.000Z")
 - Implementation: Uses **kotlinx.datetime** library's `Instant.toString()` method
+- Location: **`utils/DateTimeUtils.kt`** as a utility function
 - Single line implementation:
 
 ```kotlin
-private fun formatDateToIso8601(millis: Long): String {
+fun formatDateToIso8601(millis: Long): String {
     return kotlinx.datetime.Instant.fromEpochMilliseconds(millis).toString()
 }
 ```
 
-**Note**: The initial implementation used manual date calculations (leap years, days in month, etc.) spanning 50+ lines. This was replaced with the simple kotlinx.datetime API which is already a project dependency and provides the same functionality in just a few lines.
+### Usage
+Both functions are now **utility functions** in `DateTimeUtils.kt` and can be called as static functions:
+- In **RegisterViewModel**: `formatDateToIso8601(dateMillis)` is used when handling date selection
+- In **RegisterScreen**: `::formatDateForDisplay` is passed as a function reference to composables and previews
+
+**Note**: The initial implementation used manual date calculations (leap years, days in month, etc.) spanning 50+ lines. This was replaced with the simple kotlinx.datetime API which is already a project dependency and provides the same functionality in just a few lines. The functions were then refactored from being ViewModel methods to being utility functions for better reusability.
 
 ## Validation
 

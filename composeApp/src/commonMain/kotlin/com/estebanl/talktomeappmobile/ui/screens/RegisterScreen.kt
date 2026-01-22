@@ -1,5 +1,7 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +28,8 @@ import talktomeappmobile.composeapp.generated.resources.Res
 import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.*
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.time.Clock
+import kotlinx.datetime.toLocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +61,8 @@ fun RegisterScreen(
         surName = uiState.surName,
         email = uiState.email,
         password = uiState.password,
+        birthdayMillis = uiState.birthdayMillis,
+        isDatePickerExpanded = uiState.isDatePickerExpanded,
         selectedGender = uiState.selectedGender,
         selectedWhoCanTalk = uiState.selectedWhoCanTalk,
         genders = uiState.genders,
@@ -65,6 +71,9 @@ fun RegisterScreen(
         onSurNameChanged = viewModel::onSurNameChanged,
         onEmailChanged = viewModel::onEmailChanged,
         onPasswordChanged = viewModel::onPasswordChanged,
+        onDatePickerExpandedChanged = viewModel::onDatePickerExpandedChanged,
+        onDateSelected = viewModel::onDateSelected,
+        formatDateForDisplay = viewModel::formatDateForDisplay,
         onGenderSelected = viewModel::onGenderSelected,
         onWhoCanTalkSelected = viewModel::onWhoCanTalkSelected,
         onRegisterClick = viewModel::register,
@@ -79,6 +88,8 @@ private fun RegisterScreenContent(
     surName: String,
     email: String,
     password: String,
+    birthdayMillis: Long?,
+    isDatePickerExpanded: Boolean,
     selectedGender: GenderModel?,
     selectedWhoCanTalk: List<GenderModel>,
     genders: List<GenderModel>,
@@ -87,6 +98,9 @@ private fun RegisterScreenContent(
     onSurNameChanged: (String) -> Unit,
     onEmailChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
+    onDatePickerExpandedChanged: (Boolean) -> Unit,
+    onDateSelected: (Long) -> Unit,
+    formatDateForDisplay: (Long) -> String,
     onGenderSelected: (GenderModel) -> Unit,
     onWhoCanTalkSelected: (GenderModel) -> Unit,
     onRegisterClick: () -> Unit,
@@ -107,11 +121,16 @@ private fun RegisterScreenContent(
                 surName = surName,
                 email = email,
                 password = password,
+                birthdayMillis = birthdayMillis,
+                isDatePickerExpanded = isDatePickerExpanded,
                 isLoading = isLoading,
                 onNameChanged = onNameChanged,
                 onSurNameChanged = onSurNameChanged,
                 onEmailChanged = onEmailChanged,
                 onPasswordChanged = onPasswordChanged,
+                onDatePickerExpandedChanged = onDatePickerExpandedChanged,
+                onDateSelected = onDateSelected,
+                formatDateForDisplay = formatDateForDisplay,
                 accentColor = MaterialTheme.colorScheme.primary
             )
 
@@ -177,17 +196,23 @@ private fun RegisterHeader(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RegisterFormFields(
     name: String,
     surName: String,
     email: String,
     password: String,
+    birthdayMillis: Long?,
+    isDatePickerExpanded: Boolean,
     isLoading: Boolean,
     onNameChanged: (String) -> Unit,
     onSurNameChanged: (String) -> Unit,
     onEmailChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
+    onDatePickerExpandedChanged: (Boolean) -> Unit,
+    onDateSelected: (Long) -> Unit,
+    formatDateForDisplay: (Long) -> String,
     accentColor: Color
 ) {
     Row(
@@ -257,6 +282,68 @@ private fun RegisterFormFields(
         unfocusedBorderColor = Color.LightGray,
         focusedBorderColor = accentColor
     )
+
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = birthdayMillis
+    )
+
+    OutlinedTextField(
+        value = birthdayMillis?.let { formatDateForDisplay(it) } ?: "",
+        onValueChange = {},
+        label = { Text(stringResource(Res.string.birthday)) },
+        placeholder = { Text(stringResource(Res.string.select_your_birthday)) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        readOnly = true,
+        enabled = !isLoading,
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedBorderColor = Color.LightGray,
+            focusedBorderColor = accentColor,
+            disabledBorderColor = Color.LightGray,
+            disabledTextColor = MaterialTheme.colorScheme.onSurface
+        ),
+        interactionSource = remember { MutableInteractionSource() }
+            .also { interactionSource ->
+                LaunchedEffect(interactionSource) {
+                    interactionSource.interactions.collect { interaction ->
+                        if (interaction is PressInteraction.Release) {
+                            onDatePickerExpandedChanged(true)
+                        }
+                    }
+                }
+            }
+    )
+
+    if (isDatePickerExpanded) {
+        DatePickerDialog(
+            onDismissRequest = { onDatePickerExpandedChanged(false) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { selectedMillis ->
+                            onDateSelected(selectedMillis)
+                        }
+                        onDatePickerExpandedChanged(false)
+                    }
+                ) {
+                    Text(stringResource(Res.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onDatePickerExpandedChanged(false) }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            }
+        ) {
+            DatePicker(
+                state = datePickerState,
+                showModeToggle = false
+            )
+        }
+    }
 }
 
 @Composable
@@ -530,11 +617,21 @@ private fun PreviewRegisterFormFields() {
                 surName = "Rivera",
                 email = "alex@example.com",
                 password = "password123",
+                birthdayMillis = Clock.System.now().toEpochMilliseconds() - (365.25 * 25 * 24 * 3600 * 1000).toLong(),
+                isDatePickerExpanded = false,
                 isLoading = false,
                 onNameChanged = {},
                 onSurNameChanged = {},
                 onEmailChanged = {},
                 onPasswordChanged = {},
+                onDatePickerExpandedChanged = {},
+                onDateSelected = {},
+                formatDateForDisplay = { millis ->
+                    val instant = kotlinx.datetime.Instant.fromEpochMilliseconds(millis)
+                    val localDate = instant.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
+                    val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+                    "${pad(localDate.monthNumber)}/${pad(localDate.dayOfMonth)}/${localDate.year}"
+                },
                 accentColor = Color(0xFF00BCD4)
             )
         }
@@ -628,6 +725,8 @@ private fun PreviewRegisterScreenContent() {
             surName = "Rivera",
             email = "alex@example.com",
             password = "password123",
+            birthdayMillis = Clock.System.now().toEpochMilliseconds() - (365.25 * 25 * 24 * 3600 * 1000).toLong(),
+            isDatePickerExpanded = false,
             selectedGender = sampleGenders[0],
             selectedWhoCanTalk = listOf(sampleGenders[1]),
             genders = sampleGenders,
@@ -636,6 +735,14 @@ private fun PreviewRegisterScreenContent() {
             onSurNameChanged = {},
             onEmailChanged = {},
             onPasswordChanged = {},
+            onDatePickerExpandedChanged = {},
+            onDateSelected = {},
+            formatDateForDisplay = { millis ->
+                val instant = kotlinx.datetime.Instant.fromEpochMilliseconds(millis)
+                val localDate = instant.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).date
+                val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+                "${pad(localDate.monthNumber)}/${pad(localDate.dayOfMonth)}/${localDate.year}"
+            },
             onGenderSelected = {},
             onWhoCanTalkSelected = {},
             onRegisterClick = {},

@@ -132,7 +132,7 @@ fun ChatScreenContent(
     modifier: Modifier = Modifier
 ) {
     val turquoise = MaterialTheme.colorScheme.primary
-    val lightBackground = Color(0xFFF5F5F5)
+    val lightBackground = MaterialTheme.colorScheme.background
     val tabs = listOf("All Chats", "Nearby (2km)", "Events")
 
     Box(

@@ -338,7 +338,7 @@ fun MessageItem(message: ChatMessage) {
                     }
 
                     Surface(
-                        color = if (message.isMine) MaterialTheme.colorScheme.primary else Color(0xFFF0F0F0),
+                        color = if (message.isMine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(
                             topStart = 18.dp,
                             topEnd = 18.dp,
@@ -472,7 +472,7 @@ fun ChatBottomBar(
                         .clip(CircleShape)
                         .background(
                             if (message.isNotBlank() && !isSending) MaterialTheme.colorScheme.primary
-                            else Color(0xFFE5E7EB)
+                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                         ),
                     contentAlignment = Alignment.Center
                 ) {

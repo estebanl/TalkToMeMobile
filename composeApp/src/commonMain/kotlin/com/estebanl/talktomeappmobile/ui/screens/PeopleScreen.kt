@@ -515,8 +515,9 @@ fun ScanningState(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        if (isScanning) ScanningIndicatorText()
-        else Text("")
+        if (isScanning) {
+            ScanningIndicatorText()
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
 

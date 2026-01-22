@@ -486,7 +486,7 @@ fun AddPhotoCard(onClick: () -> Unit) {
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFF0F9FA))
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
             .clickable { onClick() },
         contentAlignment = Alignment.Center

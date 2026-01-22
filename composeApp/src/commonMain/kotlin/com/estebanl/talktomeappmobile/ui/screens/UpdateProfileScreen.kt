@@ -265,7 +265,7 @@ fun UpdateProfileScreen(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedBorderColor = Color(0xFFE0E0E0),
+                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                                         focusedBorderColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
@@ -276,7 +276,7 @@ fun UpdateProfileScreen(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedBorderColor = Color(0xFFE0E0E0),
+                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                                         focusedBorderColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
@@ -414,7 +414,7 @@ fun UpdateProfileScreen(
                                 shape = RoundedCornerShape(28.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = Color.White
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             ) {
                                 if (uiState.isUploading) {
@@ -486,10 +486,10 @@ fun InterestButton(
         modifier = modifier.height(48.dp),
         shape = RoundedCornerShape(24.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
-            contentColor = if (isSelected) Color.White else Color.Gray
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
         ),
-        border = if (!isSelected) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0E0E0)) else null
+        border = if (!isSelected) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
     ) {
         Text(
             text = text,

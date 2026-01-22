@@ -25,7 +25,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Message
+import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PersonOff
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -77,7 +82,6 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = koinViewModel(),
     onBackClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {},
     onAddPhotoClick: () -> Unit = {},
     onViewAllPhotosClick: () -> Unit = {}
 ) {
@@ -89,7 +93,7 @@ fun ProfileScreen(
         error = uiState.error,
         onBackClick = onBackClick,
         onEditProfileClick = onEditProfileClick,
-        onSettingsClick = onSettingsClick,
+        onSettingsClick = { viewModel.openBluetoothSettings() },
         onAddPhotoClick = onAddPhotoClick,
         onViewAllPhotosClick = onViewAllPhotosClick,
         onRetry = { viewModel.loadProfile() }
@@ -185,39 +189,48 @@ fun ProfileScreenContent(
 @Composable
 fun ProfileTopBar(
     onBackClick: () -> Unit,
-    onMoreClick: () -> Unit
+    onMoreClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    TopAppBar(
-        title = {
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color.White)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = stringResource(Res.string.my_profile),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(32.dp)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape)
+                    .padding(6.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = stringResource(Res.string.my_profile),
+                fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
+                color = Color.Black
             )
-        },
-        navigationIcon = {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(Res.string.back)
-                )
-            }
-        },
-        actions = {
-            IconButton(onClick = onMoreClick) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = stringResource(Res.string.settings)
-                )
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.White,
-            titleContentColor = Color.Black,
-            navigationIconContentColor = Color.Black,
-            actionIconContentColor = Color.Black
-        )
-    )
+        }
+        IconButton(
+            onClick = onMoreClick,
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape)
+        ) {
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = stringResource(Res.string.settings),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
 }
 
 @Composable

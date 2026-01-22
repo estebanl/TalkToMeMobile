@@ -270,8 +270,6 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                         onEditProfileClick = {
                             navController.navigate(UpdateProfileRoute())
                         },
-                        onSettingsClick = {
-                        },
                         onAddPhotoClick = {
                         },
                         onViewAllPhotosClick = {

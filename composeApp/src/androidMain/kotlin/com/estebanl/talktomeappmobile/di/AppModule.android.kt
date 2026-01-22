@@ -14,7 +14,7 @@ import com.estebanl.talktomeappmobile.firebase.FirebaseInitializer
 import org.koin.dsl.module
 
 fun androidModule(context: Context) = module {
-    single<IBluetoothPermissions> { AndroidBluetoothPermissions(context) }
+    single<IBluetoothPermissions> { AndroidBluetoothPermissions(context,get()) }
     single<IBluetoothAdvertiser> { AndroidBluetoothAdvertiser(context) }
     single<IBluetoothScanner> { AndroidBluetoothScanner(context) }
     single<DataStore<Preferences>> { createDataStore(context) }

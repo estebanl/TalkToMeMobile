@@ -17,7 +17,7 @@ Added a modal date picker to the registration form to capture the user's birthda
 #### Updated Validation
 - Added age validation in `validateForm()` to ensure users are at least 18 years old:
   ```kotlin
-  state.birthdayMillis != null && !isAtLeast18YearsOld(state.birthdayMillis) -> {
+  state.birthdayMillis != null && !isAtLeast18YearsOld(state.birthdayMillis) {
       _uiState.value = state.copy(errorMessage = "You must be at least 18 years old")
       return false
   }

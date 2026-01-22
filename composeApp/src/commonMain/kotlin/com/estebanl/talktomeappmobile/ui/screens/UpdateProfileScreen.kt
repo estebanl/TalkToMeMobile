@@ -206,7 +206,7 @@ fun UpdateProfileScreen(
                                     modifier = Modifier
                                         .offset(x = 4.dp, y = 4.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFF00BCD4))
+                                        .background(MaterialTheme.colorScheme.primary)
                                         .size(36.dp)
                                 ) {
                                     Icon(
@@ -233,7 +233,7 @@ fun UpdateProfileScreen(
                                 Text(
                                     text = stringResource(Res.string.tap_to_update),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFF00BCD4)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -265,8 +265,8 @@ fun UpdateProfileScreen(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedBorderColor = Color(0xFFE0E0E0),
-                                        focusedBorderColor = Color(0xFF00BCD4)
+                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                        focusedBorderColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
                                 OutlinedTextField(
@@ -276,8 +276,8 @@ fun UpdateProfileScreen(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedBorderColor = Color(0xFFE0E0E0),
-                                        focusedBorderColor = Color(0xFF00BCD4)
+                                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                        focusedBorderColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
                             }
@@ -413,8 +413,8 @@ fun UpdateProfileScreen(
                                 enabled = !uiState.isUploading,
                                 shape = RoundedCornerShape(28.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF00BCD4),
-                                    contentColor = Color.White
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             ) {
                                 if (uiState.isUploading) {
@@ -486,10 +486,10 @@ fun InterestButton(
         modifier = modifier.height(48.dp),
         shape = RoundedCornerShape(24.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (isSelected) Color(0xFF00BCD4) else Color.White,
-            contentColor = if (isSelected) Color.White else Color.Gray
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
         ),
-        border = if (!isSelected) androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE0E0E0)) else null
+        border = if (!isSelected) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null
     ) {
         Text(
             text = text,

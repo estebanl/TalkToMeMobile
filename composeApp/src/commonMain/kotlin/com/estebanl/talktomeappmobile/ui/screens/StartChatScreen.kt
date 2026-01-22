@@ -21,7 +21,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SnackbarHostState
@@ -45,6 +44,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.StartChatViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -287,7 +287,7 @@ fun StartChatScreen(
 @Preview
 @Composable
 fun PreviewStartChatScreen() {
-    MaterialTheme {
+    AppTheme {
         StartChatScreen(
             userId = "123",
             fullName = "Sarah",

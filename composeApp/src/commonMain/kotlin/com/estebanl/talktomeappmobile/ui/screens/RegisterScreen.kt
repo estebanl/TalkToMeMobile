@@ -93,8 +93,6 @@ private fun RegisterScreenContent(
     onNavigateBack: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
-    val cyanColor = Color(0xFF00BCD4)
-
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -114,7 +112,7 @@ private fun RegisterScreenContent(
                 onSurNameChanged = onSurNameChanged,
                 onEmailChanged = onEmailChanged,
                 onPasswordChanged = onPasswordChanged,
-                accentColor = cyanColor
+                accentColor = MaterialTheme.colorScheme.primary
             )
 
             GenderSelectionSection(
@@ -122,7 +120,7 @@ private fun RegisterScreenContent(
                 genders = genders,
                 isLoading = isLoading,
                 onGenderSelected = onGenderSelected,
-                accentColor = cyanColor
+                accentColor = MaterialTheme.colorScheme.primary
             )
 
             InterestedInSection(
@@ -130,7 +128,7 @@ private fun RegisterScreenContent(
                 genders = genders,
                 isLoading = isLoading,
                 onWhoCanTalkSelected = onWhoCanTalkSelected,
-                accentColor = cyanColor
+                accentColor = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -138,7 +136,7 @@ private fun RegisterScreenContent(
             RegisterFooter(
                 isLoading = isLoading,
                 onRegisterClick = onRegisterClick,
-                accentColor = cyanColor
+                accentColor = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -465,7 +463,7 @@ private fun GenderButton(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    selectedColor: Color = Color(0xFF00BCD4),
+    selectedColor: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true
 ) {
     OutlinedButton(
@@ -609,7 +607,7 @@ private fun PreviewRegisterFooterLoading() {
             RegisterFooter(
                 isLoading = true,
                 onRegisterClick = {},
-                accentColor = Color(0xFF00BCD4)
+                accentColor = MaterialTheme.colorScheme.primary
             )
         }
     }

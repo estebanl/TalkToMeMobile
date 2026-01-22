@@ -24,7 +24,7 @@ fun OutlinedSecureTextField(
     enabled: Boolean = true,
     singleLine: Boolean = true,
     unfocusedBorderColor: Color = Color.LightGray,
-    focusedBorderColor: Color = Color(0xFF00BCD4)
+    focusedBorderColor: Color = MaterialTheme.colorScheme.primary
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
     OutlinedTextField(

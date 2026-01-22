@@ -131,8 +131,8 @@ fun ChatScreenContent(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
-    val turquoise = Color(0xFF00BCD4)
-    val lightBackground = Color(0xFFF5F5F5)
+    val turquoise = MaterialTheme.colorScheme.primary
+    val lightBackground = MaterialTheme.colorScheme.background
     val tabs = listOf("All Chats", "Nearby (2km)", "Events")
 
     Box(
@@ -587,7 +587,7 @@ fun ChatItemMetadata(
 @Composable
 private fun ChatHeaderPreview() {
     ChatHeader(
-        turquoise = Color(0xFF00BCD4),
+        turquoise = MaterialTheme.colorScheme.primary,
         onNewChatClick = {}
     )
 }
@@ -608,7 +608,7 @@ private fun ChatTabRowPreview() {
         tabs = listOf("All Chats", "Nearby (2km)", "Events"),
         selectedTabIndex = 0,
         onTabSelected = {},
-        turquoise = Color(0xFF00BCD4)
+        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -616,7 +616,7 @@ private fun ChatTabRowPreview() {
 @Composable
 private fun EmptyChatStatePreview() {
     EmptyChatState(
-        turquoise = Color(0xFF00BCD4),
+        turquoise = MaterialTheme.colorScheme.primary,
         onFindPeopleClick = {}
     )
 }
@@ -631,7 +631,7 @@ private fun ChatParticipantAvatarPreview() {
             username = "johndoe",
             profilePhotoUrl = null
         ),
-        turquoise = Color(0xFF00BCD4)
+        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -641,7 +641,7 @@ private fun ChatItemInfoPreview() {
     ChatItemInfo(
         participantName = "John Doe",
         lastMessage = "Hey! How are you doing?",
-        turquoise = Color(0xFF00BCD4)
+        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -651,7 +651,7 @@ private fun ChatItemInfoLongMessagePreview() {
     ChatItemInfo(
         participantName = "Jane Smith",
         lastMessage = "Hey! I wanted to let you know that I'm going to be a bit late today because of the traffic. I'll be there as soon as I can!",
-        turquoise = Color(0xFF00BCD4)
+        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -661,7 +661,7 @@ private fun ChatItemInfoVeryLongMessagePreview() {
     ChatItemInfo(
         participantName = "Mike Johnson",
         lastMessage = "This is an extremely long message that goes on and on and on and should definitely be truncated with an ellipsis because it contains way too much text to fit in a single line and would break the entire UI layout if we didn't handle it properly with the TextOverflow.Ellipsis property",
-        turquoise = Color(0xFF00BCD4)
+        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -671,7 +671,7 @@ private fun ChatItemInfoLongNameAndMessagePreview() {
     ChatItemInfo(
         participantName = "Alexander Christopher Montgomery",
         lastMessage = "This is also a very long message combined with a long name to test the worst case scenario for our UI layout",
-        turquoise = Color(0xFF00BCD4)
+        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -701,7 +701,7 @@ private fun ChatListItemPreview() {
             lastMessage = "Hey! How are you doing?",
             lastMessageTimestamp = "2 hours ago"
         ),
-        turquoise = Color(0xFF00BCD4),
+        turquoise = MaterialTheme.colorScheme.primary,
         onClick = {}
     )
 }
@@ -723,7 +723,7 @@ private fun ChatListItemLongMessagePreview() {
             lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway. I'll be there as soon as I possibly can!",
             lastMessageTimestamp = "5 min ago"
         ),
-        turquoise = Color(0xFF00BCD4),
+        turquoise = MaterialTheme.colorScheme.primary,
         onClick = {}
     )
 }
@@ -745,7 +745,7 @@ private fun ChatListItemLongNameAndMessagePreview() {
             lastMessage = "This is an extremely long message that should be truncated properly because it contains way too much text to fit in a single line without breaking the UI layout completely",
             lastMessageTimestamp = "Yesterday"
         ),
-        turquoise = Color(0xFF00BCD4),
+        turquoise = MaterialTheme.colorScheme.primary,
         onClick = {}
     )
 }
@@ -767,7 +767,7 @@ private fun ChatListItemEmptyMessagePreview() {
             lastMessage = null,
             lastMessageTimestamp = "Just now"
         ),
-        turquoise = Color(0xFF00BCD4),
+        turquoise = MaterialTheme.colorScheme.primary,
         onClick = {}
     )
 }
@@ -819,7 +819,7 @@ private fun ChatListPreview() {
 
     ChatList(
         chats = sampleChats,
-        turquoise = Color(0xFF00BCD4),
+        turquoise = MaterialTheme.colorScheme.primary,
         onChatClick = {},
         onFindPeopleClick = {}
     )
@@ -898,7 +898,7 @@ private fun ChatListLongMessagesPreview() {
 
     ChatList(
         chats = sampleChats,
-        turquoise = Color(0xFF00BCD4),
+        turquoise = MaterialTheme.colorScheme.primary,
         onChatClick = {},
         onFindPeopleClick = {}
     )

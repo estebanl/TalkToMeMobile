@@ -175,7 +175,8 @@ fun UsersAroundContent(
                 isScanning -> {
                     ScanningState(
                         devices = devices,
-                        onStopSearch = onScanToggle,
+                        isScanning = true,
+                        onToggleSearch = onScanToggle,
                         onSendMessage = onSendMessage,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -183,7 +184,8 @@ fun UsersAroundContent(
                 else -> {
                     ScanningState(
                         devices = devices,
-                        onStopSearch = onScanToggle,
+                        isScanning = false,
+                        onToggleSearch = onScanToggle,
                         onSendMessage = onSendMessage,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -473,7 +475,8 @@ fun LargeSearchButton(
 @Composable
 fun ScanningState(
     devices: List<BluetoothDevice>,
-    onStopSearch: () -> Unit,
+    isScanning: Boolean,
+    onToggleSearch: () -> Unit,
     onSendMessage: (device: BluetoothDevice) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -485,7 +488,7 @@ fun ScanningState(
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = onStopSearch,
+            onClick = onToggleSearch,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
@@ -495,24 +498,27 @@ fun ScanningState(
             shape = RoundedCornerShape(28.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.Close,
+                imageVector = if (isScanning) Icons.Default.Close else Icons.Default.Search,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = stringResource(Res.string.stop_search),
+                text = stringResource(
+                    if (isScanning) Res.string.stop_search else Res.string.start_search
+                ),
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold
                 )
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        ScanningIndicatorText()
+        if (isScanning) ScanningIndicatorText()
+        else Text("")
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -603,7 +609,7 @@ fun ScanningIndicatorText() {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(Res.string.scanning_for_nearby_friends),
@@ -939,7 +945,8 @@ fun PreviewScanningState() {
                     userHashId = 112L
                 )
             ),
-            onStopSearch = {},
+            isScanning = true,
+            onToggleSearch = {},
             onSendMessage = {}
         )
     }

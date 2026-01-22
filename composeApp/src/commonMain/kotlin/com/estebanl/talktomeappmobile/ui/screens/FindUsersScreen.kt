@@ -72,6 +72,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
 import talktomeappmobile.composeapp.generated.resources.active
 import talktomeappmobile.composeapp.generated.resources.away
+import talktomeappmobile.composeapp.generated.resources.bluetooth_disabled
+import talktomeappmobile.composeapp.generated.resources.bluetooth_disabled_message
 import talktomeappmobile.composeapp.generated.resources.bluetooth_discovery
 import talktomeappmobile.composeapp.generated.resources.chat
 import talktomeappmobile.composeapp.generated.resources.content_desc_profile_photo
@@ -80,6 +82,9 @@ import talktomeappmobile.composeapp.generated.resources.found
 import talktomeappmobile.composeapp.generated.resources.grant_permissions
 import talktomeappmobile.composeapp.generated.resources.inactive
 import talktomeappmobile.composeapp.generated.resources.nearby_people
+import talktomeappmobile.composeapp.generated.resources.open_settings
+import talktomeappmobile.composeapp.generated.resources.permissions_required
+import talktomeappmobile.composeapp.generated.resources.permissions_required_message
 import talktomeappmobile.composeapp.generated.resources.ready_to_discover
 import talktomeappmobile.composeapp.generated.resources.scanning_for_nearby_friends
 import talktomeappmobile.composeapp.generated.resources.settings
@@ -109,6 +114,7 @@ fun FindUsersScreen(
         devices = uiState.devices,
         isScanning = uiState.isScanning,
         isBluetoothEnabled = uiState.isBluetoothEnabled,
+        hasPermissions = uiState.hasPermissions,
         error = uiState.error,
         onScanToggle = {
             if (uiState.isBluetoothEnabled) {
@@ -130,6 +136,7 @@ fun UsersAroundContent(
     devices: List<BluetoothDevice>,
     isScanning: Boolean,
     isBluetoothEnabled: Boolean,
+    hasPermissions: Boolean,
     error: String?,
     onScanToggle: () -> Unit,
     onRequestPermissions: () -> Unit,
@@ -166,6 +173,14 @@ fun UsersAroundContent(
             }
 
             when {
+                !isBluetoothEnabled || !hasPermissions -> {
+                    BluetoothDisabledState(
+                        isBluetoothDisabled = !isBluetoothEnabled,
+                        isMissingPermissions = !hasPermissions,
+                        onActionClick = onRequestPermissions,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
                 !isScanning && devices.isEmpty() -> {
                     IdleState(
                         onStartSearch = onScanToggle,
@@ -283,6 +298,95 @@ fun HeaderSection(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun BluetoothDisabledState(
+    isBluetoothDisabled: Boolean,
+    isMissingPermissions: Boolean,
+    onActionClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier.size(140.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.errorContainer
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = if (isBluetoothDisabled) Icons.Default.Bluetooth else Icons.Default.LocationOn,
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Text(
+            text = stringResource(
+                if (isBluetoothDisabled) Res.string.bluetooth_disabled else Res.string.permissions_required
+            ),
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = stringResource(
+                if (isBluetoothDisabled) Res.string.bluetooth_disabled_message else Res.string.permissions_required_message
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Button(
+            onClick = onActionClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary
+            ),
+            shape = RoundedCornerShape(28.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Settings,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(
+                    if (isBluetoothDisabled) Res.string.open_settings else Res.string.grant_permissions
+                ),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.Bold
+                )
+            )
         }
     }
 }
@@ -772,7 +876,8 @@ fun ErrorCard(
                 text = error,
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center
             )
 
             if (error.contains("permissions", ignoreCase = true)) {
@@ -985,6 +1090,7 @@ fun PreviewUsersAroundContent() {
             ),
             isScanning = true,
             isBluetoothEnabled = true,
+            hasPermissions = true,
             error = null,
             onScanToggle = {},
             onRequestPermissions = {},
@@ -1002,6 +1108,7 @@ fun PreviewUsersAroundContentIdle() {
             devices = emptyList(),
             isScanning = false,
             isBluetoothEnabled = true,
+            hasPermissions = true,
             error = null,
             onScanToggle = {},
             onRequestPermissions = {},
@@ -1010,3 +1117,28 @@ fun PreviewUsersAroundContentIdle() {
         )
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun PreviewBluetoothDisabledState() {
+    AppTheme {
+        BluetoothDisabledState(
+            isBluetoothDisabled = true,
+            isMissingPermissions = false,
+            onActionClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PreviewPermissionsRequiredState() {
+    AppTheme {
+        BluetoothDisabledState(
+            isBluetoothDisabled = false,
+            isMissingPermissions = true,
+            onActionClick = {}
+        )
+    }
+}
+

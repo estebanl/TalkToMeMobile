@@ -32,6 +32,7 @@ import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatMessageScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
+import com.estebanl.talktomeappmobile.ui.screens.DemoScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
 import com.estebanl.talktomeappmobile.ui.screens.PlatformUpdateProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
@@ -56,6 +57,12 @@ data class BottomNavItem<T : Any>(
 
 object NavItems {
     val bottomNavItems = listOf(
+        BottomNavItem(
+            route = DemoRoute(),
+            label = "Demo",
+            icon = Icons.Default.Backpack,
+            routeClass = DemoRoute::class
+        ),
         BottomNavItem(
             route = FindUsersRoute(),
             label = "Search",
@@ -168,9 +175,13 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = startDestination,
+                startDestination = DemoRoute(),
                 modifier = Modifier.padding(innerPadding)
             ) {
+                composable<DemoRoute> {
+                    DemoScreen()
+                }
+
                 composable<LoginRoute> {
                     LoginScreen(
                         onLoginSuccess = {

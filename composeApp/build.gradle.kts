@@ -43,6 +43,7 @@ kotlin {
             implementation(libs.ktor.client.android)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.altbeacon)
+            //implementation(libs.juul.kable.default.permissions)
         }
         androidInstrumentedTest.dependencies {
             implementation(libs.junit)
@@ -83,6 +84,7 @@ kotlin {
             implementation(libs.okio)
             implementation(libs.firebase.app)
             implementation(libs.firebase.messaging)
+            implementation(libs.kable.core)
         }
         iosMain.dependencies {
             implementation(libs.koin.core)

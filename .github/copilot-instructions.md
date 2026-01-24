@@ -19,8 +19,6 @@ TalkToMe is a **Kotlin Multiplatform Mobile (KMP)** app for iOS and Android that
 - **iOS**: [`BluetoothManager.ios.kt`](composeApp/src/iosMain/kotlin/com/estebanl/talktomeappmobile/data/bluetooth/BluetoothManager.ios.kt) - Uses CLLocationManager for beacon ranging, CBPeripheralManager for advertising
 - **Encoding**: [`BeaconDataEncoder.kt`](composeApp/src/commonMain/kotlin/com/estebanl/talktomeappmobile/data/bluetooth/BeaconDataEncoder.kt) - Converts user UUIDs to Major/Minor using hash (32-bit: 16-bit major + 16-bit minor)
 
-**Important**: We use **iBeacon protocol only** (no GATT connections). Discovery happens through passive BLE advertisement scanning.
-
 #### 2. Network Layer
 - **HTTP Clients**: Two separate Ktor clients in [`HttpClientFactory.kt`](composeApp/src/commonMain/kotlin/com/estebanl/talktomeappmobile/data/network/HttpClientFactory.kt)
   - `authClient`: For login/registration (no auth headers)
@@ -163,12 +161,6 @@ See [`BEACON_USER_IDENTIFICATION_FLOW.md`](docs/BEACON_USER_IDENTIFICATION_FLOW.
 - **ALWAYS** use `import org.jetbrains.compose.ui.tooling.preview.Preview` for `@Preview` annotations (this is the correct Compose Multiplatform import)
 
 ## Common Pitfalls
-
-### Bluetooth Implementation
-- ❌ **Never** attempt GATT connections - we migrated away from GATT to pure iBeacon (see [`PART1_COMPLETE_STATUS.md`](docs/PART1_COMPLETE_STATUS.md))
-- ✅ Both advertising and scanning must use the same `IBEACON_UUID` constant
-- ✅ Android requires location services enabled for beacon scanning (not just permissions)
-- ✅ iOS requires location permissions (`NSLocationWhenInUseUsageDescription` in Info.plist)
 
 ### HTTP Client Confusion
 ```kotlin

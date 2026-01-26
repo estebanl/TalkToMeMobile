@@ -18,71 +18,112 @@ import android.util.Log
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 
 
 class BleAdvertiserService : Service() {
 
     companion object {
+        const val TAG = "BleAdvertiserService"
         const val CHANNEL_ID = "ble_advertiser_channel"
         const val NOTIFICATION_ID = 2
     }
 
     private val bluetoothAdapter: BluetoothAdapter? = BluetoothAdapter.getDefaultAdapter()
     private val advertiser: BluetoothLeAdvertiser? = bluetoothAdapter?.bluetoothLeAdvertiser
+    private val userPreferencesManager: UserPreferencesManager by inject()
+    
+    private val serviceScope = CoroutineScope(Dispatchers.IO + Job())
+    private var userUuid: String? = null
 
     val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
-            Log.d("BleAdvertiserService", "Advertising started: $settingsInEffect")
+            Log.d(TAG, "Advertising started: $settingsInEffect")
         }
 
         override fun onStartFailure(errorCode: Int) {
-            Log.d("BleAdvertiserService", "Advertising failed: $errorCode")
+            Log.e(TAG, "Advertising failed with error code: $errorCode")
         }
     }
 
     override fun onCreate() {
         super.onCreate()
+        Log.d(TAG, "BleAdvertiserService created")
+        
         createNotificationChannel()
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("BLE Advertiser")
-            .setContentText("Advertising BLE devices")
+            .setContentText("Broadcasting your presence")
             .setSmallIcon(android.R.drawable.star_on)
             .build()
 
         startForeground(NOTIFICATION_ID, notification)
-        startAdvertising()
+        
+        // Read user UUID from preferences and start advertising
+        serviceScope.launch {
+            try {
+                userUuid = userPreferencesManager.userId.first()
+                Log.d(TAG, "Retrieved user UUID: $userUuid")
+                
+                if (userUuid.isNullOrEmpty()) {
+                    Log.e(TAG, "No user UUID available, stopping service")
+                    stopSelf()
+                } else {
+                    startAdvertising(userUuid!!)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error retrieving user UUID", e)
+                stopSelf()
+            }
+        }
     }
 
-    private fun startAdvertising(){
+    private fun startAdvertising(uuid: String) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADVERTISE) != PackageManager.PERMISSION_GRANTED) {
-            Log.e("BleAdvertiserService", "BLUETOOTH_ADVERTISE permission not granted")
+            Log.e(TAG, "BLUETOOTH_ADVERTISE permission not granted")
+            stopSelf()
             return
         }
 
         try {
+            Log.d(TAG, "Starting BLE advertising with UUID: $uuid")
+            
             val settings = AdvertiseSettings.Builder()
                 .setAdvertiseMode(AdvertiseSettings.ADVERTISE_MODE_LOW_POWER)
                 .setTxPowerLevel(AdvertiseSettings.ADVERTISE_TX_POWER_MEDIUM)
                 .setConnectable(false)
                 .build()
 
+            // Use the user's UUID as the service UUID
+            val serviceUuid = ParcelUuid.fromString(uuid)
+            
             val data = AdvertiseData.Builder()
-                .addServiceUuid(ParcelUuid.fromString(IBluetoothManager.IBEACON_UUID))
-                .addServiceData(ParcelUuid.fromString(IBluetoothManager.IBEACON_UUID),null)
-                .setIncludeDeviceName(true)
+                .addServiceUuid(serviceUuid)
+                .setIncludeDeviceName(false)
                 .build()
+                
             advertiser?.startAdvertising(settings, data, advertiseCallback)
+            Log.d(TAG, "BLE advertising started successfully")
         } catch (e: Exception) {
-            Log.e("BleAdvertiserService", "Error starting advertising", e)
+            Log.e(TAG, "Error starting advertising", e)
+            stopSelf()
         }
     }
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_ADVERTISE)
     override fun onDestroy() {
+        Log.d(TAG, "BleAdvertiserService destroyed")
         try {
             advertiser?.stopAdvertising(advertiseCallback)
+            Log.d(TAG, "BLE advertising stopped successfully")
         } catch (e: Exception) {
-            Log.e("BleAdvertiserService", "Error stopping advertising", e)
+            Log.e(TAG, "Error stopping advertising", e)
         }
         super.onDestroy()
     }

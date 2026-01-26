@@ -103,7 +103,7 @@ class UsersAroundViewModel(
                 if (isReady){
                     logger.d("UsersAroundViewModel", "isReady: $isReady")
                     delay(1000)
-                    startAdvertising()
+                    //startAdvertising()
                 }
             }
         }

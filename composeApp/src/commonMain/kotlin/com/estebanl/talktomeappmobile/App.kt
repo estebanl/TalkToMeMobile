@@ -175,7 +175,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = DemoRoute(),
+                startDestination = startDestination, //DemoRoute(),
                 modifier = Modifier.padding(innerPadding)
             ) {
                 composable<DemoRoute> {

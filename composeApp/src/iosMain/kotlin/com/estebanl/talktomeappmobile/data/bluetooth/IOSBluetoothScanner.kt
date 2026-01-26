@@ -17,8 +17,8 @@ class IOSBluetoothScanner(private val locationManager: CLLocationManager) : IBlu
     private val _discoveredDevicesFlow = MutableStateFlow<List<BluetoothDevice>>(emptyList())
     override val discoveredDevicesFlow: StateFlow<List<BluetoothDevice>> = _discoveredDevicesFlow
     private var beaconRegion: CLBeaconRegion = CLBeaconRegion(
-        proximityUUID = NSUUID(BluetoothManager.IBEACON_UUID),
-        identifier = BluetoothManager.IBEACON_IDENTIFIER
+        proximityUUID = NSUUID(IBluetoothManager.IBEACON_UUID),
+        identifier = IBluetoothManager.IBEACON_IDENTIFIER
     )
 
     private inner class LocationDelegate : NSObject(), CLLocationManagerDelegateProtocol {

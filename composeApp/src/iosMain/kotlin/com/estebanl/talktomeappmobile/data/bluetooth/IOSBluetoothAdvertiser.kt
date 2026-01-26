@@ -19,18 +19,18 @@ class IOSBluetoothAdvertiser(
 
         println("IOSBluetoothAdvertiser: ${delegate.isBluetoothEnabled.value}")
         val (major, minor) = BeaconDataEncoder.encodeUserUuid(userId)
-        val uuid = NSUUID(BluetoothManager.IBEACON_UUID)
+        val uuid = NSUUID(IBluetoothManager.IBEACON_UUID)
         val beaconRegion = CLBeaconRegion(
             proximityUUID = uuid,
             major = major.toUShort(),
             minor = minor.toUShort(),
-            identifier = BluetoothManager.IBEACON_IDENTIFIER
+            identifier = IBluetoothManager.IBEACON_IDENTIFIER
         )
 
         @Suppress("UNCHECKED_CAST")
         val peripheralData = beaconRegion.peripheralDataWithMeasuredPower(null) as Map<Any?, *>
         peripheralManager.startAdvertising(peripheralData)
-        println("Started iBeacon advertising: UUID=${BluetoothManager.IBEACON_UUID}, Major=$major, Minor=$minor")
+        println("Started iBeacon advertising: UUID=${IBluetoothManager.IBEACON_UUID}, Major=$major, Minor=$minor")
 
     }
 

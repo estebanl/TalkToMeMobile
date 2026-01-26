@@ -16,7 +16,7 @@ import android.bluetooth.le.BluetoothLeAdvertiser
 import android.content.Context
 import android.os.ParcelUuid
 import androidx.annotation.RequiresPermission
-import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager.Companion.IBEACON_UUID
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothManager.Companion.IBEACON_UUID
 import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

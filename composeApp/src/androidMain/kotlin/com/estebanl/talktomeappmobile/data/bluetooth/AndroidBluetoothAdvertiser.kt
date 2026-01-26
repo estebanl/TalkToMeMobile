@@ -33,7 +33,7 @@ class AndroidBluetoothAdvertiser(private val context: Context) : IBluetoothAdver
 
         val beacon = Beacon.Builder()
             .setBluetoothName("TalkToMe User")
-            .setId1(BluetoothManager.IBEACON_UUID)
+            .setId1(IBluetoothManager.IBEACON_UUID)
             .setId2(major.toString())
             .setId3(minor.toString())
             .setManufacturer(0x004C) // Apple Inc.
@@ -44,7 +44,7 @@ class AndroidBluetoothAdvertiser(private val context: Context) : IBluetoothAdver
         beaconTransmitter.startAdvertising(beacon, object : AdvertiseCallback() {
             override fun onStartSuccess(settingsInEffect: AdvertiseSettings?) {
                 Log.d(TAG, "iBeacon advertising started successfully")
-                Log.d(TAG, "UUID: ${BluetoothManager.IBEACON_UUID}, Major: $major, Minor: $minor")
+                Log.d(TAG, "UUID: ${IBluetoothManager.IBEACON_UUID}, Major: $major, Minor: $minor")
                 _isAdvertising.value = true
             }
 

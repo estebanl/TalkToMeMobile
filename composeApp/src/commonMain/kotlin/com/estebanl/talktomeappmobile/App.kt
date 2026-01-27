@@ -58,12 +58,6 @@ data class BottomNavItem<T : Any>(
 object NavItems {
     val bottomNavItems = listOf(
         BottomNavItem(
-            route = DemoRoute(),
-            label = "Demo",
-            icon = Icons.Default.Backpack,
-            routeClass = DemoRoute::class
-        ),
-        BottomNavItem(
             route = FindUsersRoute(),
             label = "Search",
             icon = Icons.Default.Search,
@@ -175,7 +169,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = startDestination, //DemoRoute(),
+                startDestination = startDestination,
                 modifier = Modifier.padding(innerPadding)
             ) {
                 composable<DemoRoute> {

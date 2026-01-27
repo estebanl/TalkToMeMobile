@@ -84,7 +84,8 @@ kotlin {
             implementation(libs.okio)
             implementation(libs.firebase.app)
             implementation(libs.firebase.messaging)
-            implementation(libs.kable.core)
+            implementation("com.juul.kable:kable-core:0.41.0")
+            //implementation(libs.kable.core)
         }
         iosMain.dependencies {
             implementation(libs.koin.core)

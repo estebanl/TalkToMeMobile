@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.bluetooth.BasicAdvertiser
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothManager
 import com.estebanl.talktomeappmobile.logging.Logger
 import com.juul.kable.ExperimentalApi
 import com.juul.kable.Peripheral
@@ -19,20 +20,18 @@ import com.juul.kable.PlatformAdvertisement
 import com.juul.kable.Scanner
 import com.juul.kable.logs.Logging
 import com.juul.kable.logs.SystemLogEngine
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.collections.first
-import kotlin.math.pow
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 
 @Composable
@@ -41,11 +40,12 @@ fun DemoScreen(viewModel: DemoViewModel = koinViewModel()) {
     val collectAsState = viewModel.uiState.collectAsState()
 
     Column {
-        Button(onClick = { viewModel.startAdvertising() }) {
-            Text(text = "Start Advertising")
-        }
         Button(onClick = { viewModel.start() }) {
             Text(text = "Start")
+        }
+        
+        Button(onClick = { viewModel.stop() }) {
+            Text(text = "Stop")
         }
 
         viewModel.messageFlow.collectAsState().value.let {
@@ -54,12 +54,13 @@ fun DemoScreen(viewModel: DemoViewModel = koinViewModel()) {
 
         Text(text = collectAsState.value.name)
         Text(text = collectAsState.value.identifier)
-        Text(text = collectAsState.value.foundAt.toString())
+        Text(text = collectAsState.value.localDateTime.format(LocalDateTime.Formats.ISO))
+        Text(text = collectAsState.value.minutesSinceLastFound.toString())
         for (string in collectAsState.value.ids) {
             Text(text = string)
         }
         if (collectAsState.value.peripheral != null) {
-            Button(onClick = { viewModel.connect() }) {
+            Button(onClick = {  }) {
                 Text(text = "Connect")
             }
         }
@@ -78,7 +79,10 @@ data class DemoUiState(
     val peripheral: Peripheral? = null,
     val error: String? = null,
     val message: String? = null
-)
+) {
+    val localDateTime = foundAt.toLocalDateTime(TimeZone.currentSystemDefault())
+    val minutesSinceLastFound: Long = (Clock.System.now() - foundAt).inWholeMinutes
+}
 
 @OptIn(ExperimentalApi::class, ExperimentalUuidApi::class)
 class DemoViewModel(private val logger: Logger, private val basicAdvertiser: BasicAdvertiser) : ViewModel() {
@@ -86,6 +90,8 @@ class DemoViewModel(private val logger: Logger, private val basicAdvertiser: Bas
     private val _uiState = MutableStateFlow(DemoUiState())
     val uiState: StateFlow<DemoUiState> = _uiState.asStateFlow()
     val messageFlow = basicAdvertiser.myMessageFlow
+    
+    private var scanningJob: kotlinx.coroutines.Job? = null
 
     private val scanner = Scanner {
         filters {
@@ -99,140 +105,40 @@ class DemoViewModel(private val logger: Logger, private val basicAdvertiser: Bas
 
     fun start() {
         startScanner()
-        // connectAndChat()
     }
-
-    suspend fun connectAndChat() {
-        try {
-            val scanner = Scanner()
-            val advertisement = scanner.advertisements
-                .filter { it.name == "BluetoothChat" }
-                .first() // Get first matching advertisement
-
-            val peripheral = Peripheral(advertisement)
-            peripheral.connect()
-
-            // Discover services and characteristics
-            val services = peripheral.services.first() // Collect the list of services
-            val service = services!!.first { it.serviceUuid == Uuid.parse("D94F8C8C-9A7E-4AF5-9F51-2E4B2A6F9A1D") }
-            val messageChar = service.characteristics.first { it.characteristicUuid == Uuid.parse("D94F8C8C-9A7E-4AF5-9F51-2E4B2A6F9A3B") }
-
-            // Read a message (if readable)
-            val readValue = peripheral.read(messageChar)
-            val message = readValue.decodeToString()
-            _uiState.value = _uiState.value.copy(message = message)
-            logger.d("Demo", "Received: $message")
-
-            // Write a message
-            val data = "Hello from central".encodeToByteArray()
-            peripheral.write(messageChar, data)
-
-            // Listen for notifications
-            peripheral.observe(messageChar).collect { notificationData ->
-                val notifiedMessage = notificationData.decodeToString()
-                logger.d("Demo", "Notified: $notifiedMessage")
-            }
-
-            peripheral.disconnect()
-        } catch (e: Exception) {
-            _uiState.value = _uiState.value.copy(error = e.message)
-            logger.e("Demo", "Connection failed or lost: ${e.message}")
-        }
+    
+    fun stop() {
+        stopScanner()
     }
-
-    fun connect() {
-        viewModelScope.launch {
-            try {
-                _uiState.value = _uiState.value.copy(error = null)
-                val peripheral = _uiState.value.peripheral!!
-                peripheral.connect()
-
-                val services = peripheral.services.first()!!
-                val service = services.first { it.serviceUuid == Uuid.parse("D94F8C8C-9A7E-4AF5-9F51-2E4B2A6F9A1D") }
-                val messageChar = service.characteristics.first { it.characteristicUuid == Uuid.parse("D94F8C8C-9A7E-4AF5-9F51-2E4B2A6F9A3B") }
-
-                // Read with multiple retries and exponential backoff
-                val maxRetries = 5
-                var readValue: ByteArray? = null
-                for (attempt in 0 until maxRetries) {
-                    try {
-                        readValue = peripheral.read(messageChar)
-                        break // Success, exit loop
-                    } catch (e: Exception) {
-                        println("Read failed on attempt ${attempt + 1}: ${e.message}")
-                        if (attempt < maxRetries - 1) {
-                            val delayMs = (1000 * 2.0.pow(attempt)).toLong() // Exponential backoff
-                            delay(delayMs)
-                        } else {
-                            throw e // Re-throw after max retries
-                        }
-                    }
-                }
-                val message = readValue?.decodeToString() ?: "No data received"
-                println("Received: $message")
-
-                // Rest of the code...
-                peripheral.disconnect()
-
-
-
-             /*   peripheral!!.connect()
-                // Discover services and characteristics
-                val services = peripheral.services.first() // Collect the list of services
-                val service =
-                    services!!.first { it.serviceUuid == Uuid.parse("D94F8C8C-9A7E-4AF5-9F51-2E4B2A6F9A1D") }
-                val messageChar =
-                    service.characteristics.first { it.characteristicUuid == Uuid.parse("D94F8C8C-9A7E-4AF5-9F51-2E4B2A6F9A3B") }
-
-                // Read a message (if readable)
-                val readValue = peripheral.read(messageChar)
-                val message = readValue.decodeToString()
-                _uiState.value = _uiState.value.copy(message = message)
-                logger.d("Demo", "Received: $message")
-
-                // Write a message
-                val data = "Hello from central".encodeToByteArray()
-                peripheral.write(messageChar, data)
-
-                // Listen for notifications
-                peripheral.observe(messageChar).collect { notificationData ->
-                    val notifiedMessage = notificationData.decodeToString()
-                    logger.d("Demo", "Notified: $notifiedMessage")
-                }
-
-                peripheral.disconnect()*/
-
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(error = e.message)
-                logger.e("Demo", "Connection failed or lost: ${e.message}")
-            }
-        }
-    }
-
-    fun startAdvertising() {
-        basicAdvertiser.startAdvertising()
-    }
-
 
     @OptIn(ExperimentalUuidApi::class)
     private fun startScanner() {
-        viewModelScope.launch {
+        // Cancel any existing scanning job
+        scanningJob?.cancel()
+        
+        scanningJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(error = "", message = "", peripheral = null, ids = emptyList())
-            scanner.advertisements.collect { device ->
-                if ("BluetoothChat".equals(device.name, true)) {
-                    onDeviceFound(device)
-                } else if (device.uuids.any {
-                        "D94F8C8C-9A7E-4AF5-9F51-2E4B2A6F9A1D".equals(
-                            it.toString(),
-                            true
-                        )
-                    }) {
-                    onDeviceFound(device)
-                } else {
-                    logger.d("Demo", "Unknown device: ${device.name} ${device.identifier} ${device.uuids}")
+            try {
+                scanner.advertisements.collect { device ->
+                    if ("TalkToMe".equals(device.name, true)) {
+                        onDeviceFound(device)
+                    } else if (device.uuids.any { IBluetoothManager.isTalkToMeBeacon(it.toString()) }) {
+                        onDeviceFound(device)
+                    } else {
+                        logger.d("Demo", "Unknown device: ${device.name} ${device.identifier} ${device.uuids}")
+                    }
                 }
+            } catch (e: Exception) {
+                logger.e("Demo", "Scanning error", e)
+                _uiState.value = _uiState.value.copy(error = "Scanning error: ${e.message}")
             }
         }
+    }
+    
+    private fun stopScanner() {
+        scanningJob?.cancel()
+        scanningJob = null
+        _uiState.value = _uiState.value.copy(message = "Scanning stopped")
     }
 
     private fun onDeviceFound(advertisement: PlatformAdvertisement) {
@@ -245,5 +151,10 @@ class DemoViewModel(private val logger: Logger, private val basicAdvertiser: Bas
             ids = uuids.map { it.toString() },
             peripheral = Peripheral(advertisement)
         )
+    }
+    
+    override fun onCleared() {
+        super.onCleared()
+        stopScanner()
     }
 }

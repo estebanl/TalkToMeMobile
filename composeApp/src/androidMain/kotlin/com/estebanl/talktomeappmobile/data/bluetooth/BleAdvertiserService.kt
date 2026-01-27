@@ -100,16 +100,20 @@ class BleAdvertiserService : Service() {
                 .setConnectable(false)
                 .build()
 
-            // Use the user's UUID as the service UUID
-            val serviceUuid = ParcelUuid.fromString(uuid)
+            // Use a common service UUID for identification
+            val serviceUuid = ParcelUuid.fromString(IBluetoothManager.IBEACON_UUID)
+            
+            // Convert user UUID string to bytes for service data
+            val uuidBytes = uuid.toByteArray(Charsets.UTF_8)
             
             val data = AdvertiseData.Builder()
                 .addServiceUuid(serviceUuid)
+                .addServiceData(serviceUuid, uuidBytes)  // Add user UUID as service data
                 .setIncludeDeviceName(false)
                 .build()
                 
             advertiser?.startAdvertising(settings, data, advertiseCallback)
-            Log.d(TAG, "BLE advertising started successfully")
+            Log.d(TAG, "BLE advertising started successfully with user UUID in service data")
         } catch (e: Exception) {
             Log.e(TAG, "Error starting advertising", e)
             stopSelf()

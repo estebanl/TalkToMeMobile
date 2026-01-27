@@ -6,6 +6,7 @@ import platform.CoreLocation.CLBeaconRegion
 import platform.Foundation.NSUUID
 
 
+//allowsBackgroundLocationUpdates = true
 class IOSBluetoothAdvertiser(
     val peripheralManager: CBPeripheralManager,
     private val delegate: CustomPeripheralDelegate

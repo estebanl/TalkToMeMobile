@@ -101,7 +101,7 @@ class DemoViewModel(private val logger: Logger, private val basicAdvertiser: Bas
                 //services = listOf(Uuid.parse(IBluetoothManager.IBEACON_UUID))
             }
             match {
-                name = Filter.Name.Prefix("TalkToMe")
+                //name = Filter.Name.Prefix("TalkToMe")
             }
         }
         logging {

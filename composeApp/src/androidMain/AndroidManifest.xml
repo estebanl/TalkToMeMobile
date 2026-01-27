@@ -64,6 +64,11 @@
             android:foregroundServiceType="location"
             android:exported="false"/>
 
+        <service
+            android:name=".data.bluetooth.BeaconAdvertiserService"
+            android:foregroundServiceType="location"
+            android:exported="false"/>
+
     </application>
 
 </manifest>

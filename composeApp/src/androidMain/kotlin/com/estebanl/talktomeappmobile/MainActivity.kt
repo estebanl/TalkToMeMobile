@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.core.content.ContextCompat
+import com.estebanl.talktomeappmobile.data.bluetooth.BeaconAdvertiserService
 import com.estebanl.talktomeappmobile.data.bluetooth.BleAdvertiserService
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.di.androidModule
@@ -90,6 +91,14 @@ class MainActivity : ComponentActivity() {
             Log.d(TAG, "BLE advertiser service started successfully")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to start BLE advertiser service", e)
+        }
+
+        try {
+            val intent = Intent(this, BeaconAdvertiserService::class.java)
+            ContextCompat.startForegroundService(this, intent)
+            Log.d(TAG, "iBeacon advertiser service started successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to start iBeacon advertiser service", e)
         }
     }
 

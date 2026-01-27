@@ -32,7 +32,7 @@ class AndroidBluetoothAdvertiser(private val context: Context) : IBluetoothAdver
         val (major, minor) = BeaconDataEncoder.encodeUserUuid(userId)
 
         val beacon = Beacon.Builder()
-            .setBluetoothName("TalkToMe User")
+            .setBluetoothName("TalkToMe")
             .setId1(IBluetoothManager.IBEACON_UUID)
             .setId2(major.toString())
             .setId3(minor.toString())

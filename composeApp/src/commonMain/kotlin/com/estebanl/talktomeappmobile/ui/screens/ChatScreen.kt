@@ -52,6 +52,7 @@ import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.data.network.models.ChatItemDto
 import com.estebanl.talktomeappmobile.data.network.models.ChatParticipant
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatViewModel
 import com.estebanl.talktomeappmobile.utils.formatTimestamp
 import org.jetbrains.compose.resources.stringResource
@@ -510,534 +511,576 @@ fun ChatItemMetadata(
 
 
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatHeaderPreview() {
-    ChatHeader(
-        onNewChatClick = {}
-    )
+    AppTheme {
+        ChatHeader(
+            onNewChatClick = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatSearchBarPreview() {
-    ChatSearchBar(
-        searchQuery = "John Doe",
-        onSearchQueryChange = {}
-    )
+    AppTheme {
+        ChatSearchBar(
+            searchQuery = "John Doe",
+            onSearchQueryChange = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatTabRowPreview() {
-    ChatTabRow(
-        tabs = listOf("All Chats", "Nearby (2km)", "Events"),
-        selectedTabIndex = 0,
-        onTabSelected = {},
-    )
+    AppTheme {
+        ChatTabRow(
+            tabs = listOf("All Chats", "Nearby (2km)", "Events"),
+            selectedTabIndex = 0,
+            onTabSelected = {},
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun EmptyChatStatePreview() {
-    EmptyChatState(
-        onFindPeopleClick = {}
-    )
+    AppTheme {
+        EmptyChatState(
+            onFindPeopleClick = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatParticipantAvatarPreview() {
-    ChatParticipantAvatar(
-        participant = ChatParticipant(
-            id = "1",
-            fullName = "John Doe",
-            username = "johndoe",
-            profilePhotoUrl = null
-        ),
-    )
+    AppTheme {
+        ChatParticipantAvatar(
+            participant = ChatParticipant(
+                id = "1",
+                fullName = "John Doe",
+                username = "johndoe",
+                profilePhotoUrl = null
+            ),
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatItemInfoPreview() {
-    ChatItemInfo(
-        participantName = "John Doe",
-        lastMessage = "Hey! How are you doing?",
-    )
+    AppTheme {
+        ChatItemInfo(
+            participantName = "John Doe",
+            lastMessage = "Hey! How are you doing?",
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatItemInfoLongMessagePreview() {
-    ChatItemInfo(
-        participantName = "Jane Smith",
-        lastMessage = "Hey! I wanted to let you know that I'm going to be a bit late today because of the traffic. I'll be there as soon as I can!",
-    )
+    AppTheme {
+        ChatItemInfo(
+            participantName = "Jane Smith",
+            lastMessage = "Hey! I wanted to let you know that I'm going to be a bit late today because of the traffic. I'll be there as soon as I can!",
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatItemInfoVeryLongMessagePreview() {
-    ChatItemInfo(
-        participantName = "Mike Johnson",
-        lastMessage = "This is an extremely long message that goes on and on and on and should definitely be truncated with an ellipsis because it contains way too much text to fit in a single line and would break the entire UI layout if we didn't handle it properly with the TextOverflow.Ellipsis property",
-    )
+    AppTheme {
+        ChatItemInfo(
+            participantName = "Mike Johnson",
+            lastMessage = "This is an extremely long message that goes on and on and on and should definitely be truncated with an ellipsis because it contains way too much text to fit in a single line and would break the entire UI layout if we didn't handle it properly with the TextOverflow.Ellipsis property",
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatItemInfoLongNameAndMessagePreview() {
-    ChatItemInfo(
-        participantName = "Alexander Christopher Montgomery",
-        lastMessage = "This is also a very long message combined with a long name to test the worst case scenario for our UI layout",
-    )
+    AppTheme {
+        ChatItemInfo(
+            participantName = "Alexander Christopher Montgomery",
+            lastMessage = "This is also a very long message combined with a long name to test the worst case scenario for our UI layout",
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatItemMetadataPreview() {
-    ChatItemMetadata(
-        timestamp = "2 hours ago",
-        showUnreadBadge = true
-    )
+    AppTheme {
+        ChatItemMetadata(
+            timestamp = "2 hours ago",
+            showUnreadBadge = true
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatListItemPreview() {
-    ChatListItem(
-        chat = ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "John Doe",
-                    username = "johndoe",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        ChatListItem(
+            chat = ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "John Doe",
+                        username = "johndoe",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Hey! How are you doing?",
+                lastMessageTimestamp = "2 hours ago"
             ),
-            lastMessage = "Hey! How are you doing?",
-            lastMessageTimestamp = "2 hours ago"
-        ),
-        onClick = {}
-    )
+            onClick = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatListItemLongMessagePreview() {
-    ChatListItem(
-        chat = ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "Sarah Johnson",
-                    username = "sarahj",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        ChatListItem(
+            chat = ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "Sarah Johnson",
+                        username = "sarahj",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway. I'll be there as soon as I possibly can!",
+                lastMessageTimestamp = "5 min ago"
             ),
-            lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway. I'll be there as soon as I possibly can!",
-            lastMessageTimestamp = "5 min ago"
-        ),
-        onClick = {}
-    )
+            onClick = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatListItemLongNameAndMessagePreview() {
-    ChatListItem(
-        chat = ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "Alexander Christopher Montgomery III",
-                    username = "alexmontgomery",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        ChatListItem(
+            chat = ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "Alexander Christopher Montgomery III",
+                        username = "alexmontgomery",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "This is an extremely long message that should be truncated properly because it contains way too much text to fit in a single line without breaking the UI layout completely",
+                lastMessageTimestamp = "Yesterday"
             ),
-            lastMessage = "This is an extremely long message that should be truncated properly because it contains way too much text to fit in a single line without breaking the UI layout completely",
-            lastMessageTimestamp = "Yesterday"
-        ),
-        onClick = {}
-    )
+            onClick = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatListItemEmptyMessagePreview() {
-    ChatListItem(
-        chat = ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "Emma Wilson",
-                    username = "emmaw",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        ChatListItem(
+            chat = ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "Emma Wilson",
+                        username = "emmaw",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = null,
+                lastMessageTimestamp = "Just now"
             ),
-            lastMessage = null,
-            lastMessageTimestamp = "Just now"
-        ),
-        onClick = {}
-    )
+            onClick = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatListPreview() {
-    val sampleChats = listOf(
-        ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "John Doe",
-                    username = "johndoe",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        val sampleChats = listOf(
+            ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "John Doe",
+                        username = "johndoe",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Hey! How are you doing?",
+                lastMessageTimestamp = "2 hours ago"
             ),
-            lastMessage = "Hey! How are you doing?",
-            lastMessageTimestamp = "2 hours ago"
-        ),
-        ChatItemDto(
-            chatId = "2",
-            participants = listOf(
-                ChatParticipant(
-                    id = "2",
-                    fullName = "Jane Smith",
-                    username = "janesmith",
-                    profilePhotoUrl = null
-                )
+            ChatItemDto(
+                chatId = "2",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "2",
+                        fullName = "Jane Smith",
+                        username = "janesmith",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "See you tomorrow!",
+                lastMessageTimestamp = "Yesterday"
             ),
-            lastMessage = "See you tomorrow!",
-            lastMessageTimestamp = "Yesterday"
-        ),
-        ChatItemDto(
-            chatId = "3",
-            participants = listOf(
-                ChatParticipant(
-                    id = "3",
-                    fullName = "Mike Johnson",
-                    username = "mikej",
-                    profilePhotoUrl = null
-                )
-            ),
-            lastMessage = "Thanks for the help!",
-            lastMessageTimestamp = "3 days ago"
+            ChatItemDto(
+                chatId = "3",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "3",
+                        fullName = "Mike Johnson",
+                        username = "mikej",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Thanks for the help!",
+                lastMessageTimestamp = "3 days ago"
+            )
         )
-    )
 
-    ChatList(
-        chats = sampleChats,
-        onChatClick = {},
-        onFindPeopleClick = {}
-    )
+        ChatList(
+            chats = sampleChats,
+            onChatClick = {},
+            onFindPeopleClick = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatListLongMessagesPreview() {
-    val sampleChats = listOf(
-        ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "Sarah Martinez",
-                    username = "sarahm",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        val sampleChats = listOf(
+            ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "Sarah Martinez",
+                        username = "sarahm",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway",
+                lastMessageTimestamp = "5 min ago"
             ),
-            lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway",
-            lastMessageTimestamp = "5 min ago"
-        ),
-        ChatItemDto(
-            chatId = "2",
-            participants = listOf(
-                ChatParticipant(
-                    id = "2",
-                    fullName = "Alexander Christopher Montgomery",
-                    username = "alexm",
-                    profilePhotoUrl = null
-                )
+            ChatItemDto(
+                chatId = "2",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "2",
+                        fullName = "Alexander Christopher Montgomery",
+                        username = "alexm",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "This is an extremely long message that should be truncated properly because it contains way too much text to fit in a single line",
+                lastMessageTimestamp = "15 min ago"
             ),
-            lastMessage = "This is an extremely long message that should be truncated properly because it contains way too much text to fit in a single line",
-            lastMessageTimestamp = "15 min ago"
-        ),
-        ChatItemDto(
-            chatId = "3",
-            participants = listOf(
-                ChatParticipant(
-                    id = "3",
-                    fullName = "Emma",
-                    username = "emma",
-                    profilePhotoUrl = null
-                )
+            ChatItemDto(
+                chatId = "3",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "3",
+                        fullName = "Emma",
+                        username = "emma",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Short msg",
+                lastMessageTimestamp = "1 hour ago"
             ),
-            lastMessage = "Short msg",
-            lastMessageTimestamp = "1 hour ago"
-        ),
-        ChatItemDto(
-            chatId = "4",
-            participants = listOf(
-                ChatParticipant(
-                    id = "4",
-                    fullName = "Dr. Jonathan Robert Williams Jr.",
-                    username = "drwilliams",
-                    profilePhotoUrl = null
-                )
+            ChatItemDto(
+                chatId = "4",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "4",
+                        fullName = "Dr. Jonathan Robert Williams Jr.",
+                        username = "drwilliams",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "I appreciate your help with the project yesterday. It really made a huge difference and I couldn't have done it without your support and expertise!",
+                lastMessageTimestamp = "Yesterday"
             ),
-            lastMessage = "I appreciate your help with the project yesterday. It really made a huge difference and I couldn't have done it without your support and expertise!",
-            lastMessageTimestamp = "Yesterday"
-        ),
-        ChatItemDto(
-            chatId = "5",
-            participants = listOf(
-                ChatParticipant(
-                    id = "5",
-                    fullName = "Lisa",
-                    username = "lisa",
-                    profilePhotoUrl = null
-                )
-            ),
-            lastMessage = null,
-            lastMessageTimestamp = "2 days ago"
+            ChatItemDto(
+                chatId = "5",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "5",
+                        fullName = "Lisa",
+                        username = "lisa",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = null,
+                lastMessageTimestamp = "2 days ago"
+            )
         )
-    )
 
-    ChatList(
-        chats = sampleChats,
-        onChatClick = {},
-        onFindPeopleClick = {}
-    )
+        ChatList(
+            chats = sampleChats,
+            onChatClick = {},
+            onFindPeopleClick = {}
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatScreenContentPreview() {
-    val sampleChats = listOf(
-        ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "John Doe John Doe John Doe",
-                    username = "johndoe",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        val sampleChats = listOf(
+            ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "John Doe John Doe John Doe",
+                        username = "johndoe",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Hey! How are you doing?",
+                lastMessageTimestamp = "2 hours ago"
             ),
-            lastMessage = "Hey! How are you doing?",
-            lastMessageTimestamp = "2 hours ago"
-        ),
-        ChatItemDto(
-            chatId = "2",
-            participants = listOf(
-                ChatParticipant(
-                    id = "2",
-                    fullName = "Jane Smith",
-                    username = "janesmith",
-                    profilePhotoUrl = null
-                )
-            ),
-            lastMessage = "See you tomorrow!",
-            lastMessageTimestamp = "Yesterday"
+            ChatItemDto(
+                chatId = "2",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "2",
+                        fullName = "Jane Smith",
+                        username = "janesmith",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "See you tomorrow!",
+                lastMessageTimestamp = "Yesterday"
+            )
         )
-    )
 
-    ChatScreenContent(
-        chats = sampleChats,
-        isLoading = false,
-        searchQuery = "",
-        onSearchQueryChange = {},
-        selectedTabIndex = 0,
-        onTabSelected = {},
-        onChatClick = {},
-        onFindPeopleClick = {},
-        onNewChatClick = {},
-        snackbarHostState = SnackbarHostState()
-    )
+        ChatScreenContent(
+            chats = sampleChats,
+            isLoading = false,
+            searchQuery = "",
+            onSearchQueryChange = {},
+            selectedTabIndex = 0,
+            onTabSelected = {},
+            onChatClick = {},
+            onFindPeopleClick = {},
+            onNewChatClick = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatScreenContentEmptyPreview() {
-    ChatScreenContent(
-        chats = emptyList(),
-        isLoading = false,
-        searchQuery = "",
-        onSearchQueryChange = {},
-        selectedTabIndex = 0,
-        onTabSelected = {},
-        onChatClick = {},
-        onFindPeopleClick = {},
-        onNewChatClick = {},
-        snackbarHostState = SnackbarHostState()
-    )
+    AppTheme {
+        ChatScreenContent(
+            chats = emptyList(),
+            isLoading = false,
+            searchQuery = "",
+            onSearchQueryChange = {},
+            selectedTabIndex = 0,
+            onTabSelected = {},
+            onChatClick = {},
+            onFindPeopleClick = {},
+            onNewChatClick = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatScreenContentLoadingPreview() {
-    ChatScreenContent(
-        chats = emptyList(),
-        isLoading = true,
-        searchQuery = "",
-        onSearchQueryChange = {},
-        selectedTabIndex = 0,
-        onTabSelected = {},
-        onChatClick = {},
-        onFindPeopleClick = {},
-        onNewChatClick = {},
-        snackbarHostState = SnackbarHostState()
-    )
+    AppTheme {
+        ChatScreenContent(
+            chats = emptyList(),
+            isLoading = true,
+            searchQuery = "",
+            onSearchQueryChange = {},
+            selectedTabIndex = 0,
+            onTabSelected = {},
+            onChatClick = {},
+            onFindPeopleClick = {},
+            onNewChatClick = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatScreenContentLongMessagesPreview() {
-    val sampleChats = listOf(
-        ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "Sarah Martinez Rodriguez",
-                    username = "sarahm",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        val sampleChats = listOf(
+            ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "Sarah Martinez Rodriguez",
+                        username = "sarahm",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway. I'll message you when I'm closer!",
+                lastMessageTimestamp = "5 min ago"
             ),
-            lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway. I'll message you when I'm closer!",
-            lastMessageTimestamp = "5 min ago"
-        ),
-        ChatItemDto(
-            chatId = "2",
-            participants = listOf(
-                ChatParticipant(
-                    id = "2",
-                    fullName = "Alex",
-                    username = "alex",
-                    profilePhotoUrl = null
-                )
+            ChatItemDto(
+                chatId = "2",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "2",
+                        fullName = "Alex",
+                        username = "alex",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "Cool!",
+                lastMessageTimestamp = "10 min ago"
             ),
-            lastMessage = "Cool!",
-            lastMessageTimestamp = "10 min ago"
-        ),
-        ChatItemDto(
-            chatId = "3",
-            participants = listOf(
-                ChatParticipant(
-                    id = "3",
-                    fullName = "Dr. Jonathan Robert Williams Jr.",
-                    username = "drwilliams",
-                    profilePhotoUrl = null
-                )
+            ChatItemDto(
+                chatId = "3",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "3",
+                        fullName = "Dr. Jonathan Robert Williams Jr.",
+                        username = "drwilliams",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "I really appreciate all the help you provided yesterday with the project. It made a significant difference and I couldn't have completed it without your expertise and support throughout the entire process!",
+                lastMessageTimestamp = "Yesterday"
             ),
-            lastMessage = "I really appreciate all the help you provided yesterday with the project. It made a significant difference and I couldn't have completed it without your expertise and support throughout the entire process!",
-            lastMessageTimestamp = "Yesterday"
-        ),
-        ChatItemDto(
-            chatId = "4",
-            participants = listOf(
-                ChatParticipant(
-                    id = "4",
-                    fullName = "Maria",
-                    username = "maria",
-                    profilePhotoUrl = null
-                )
+            ChatItemDto(
+                chatId = "4",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "4",
+                        fullName = "Maria",
+                        username = "maria",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "This is a moderately long message that should demonstrate how the UI handles text that extends beyond a single short phrase but isn't extremely long either",
+                lastMessageTimestamp = "2 days ago"
             ),
-            lastMessage = "This is a moderately long message that should demonstrate how the UI handles text that extends beyond a single short phrase but isn't extremely long either",
-            lastMessageTimestamp = "2 days ago"
-        ),
-        ChatItemDto(
-            chatId = "5",
-            participants = listOf(
-                ChatParticipant(
-                    id = "5",
-                    fullName = "Christopher Michael Alexander",
-                    username = "chris",
-                    profilePhotoUrl = null
-                )
-            ),
-            lastMessage = null,
-            lastMessageTimestamp = "3 days ago"
+            ChatItemDto(
+                chatId = "5",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "5",
+                        fullName = "Christopher Michael Alexander",
+                        username = "chris",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = null,
+                lastMessageTimestamp = "3 days ago"
+            )
         )
-    )
 
-    ChatScreenContent(
-        chats = sampleChats,
-        isLoading = false,
-        searchQuery = "",
-        onSearchQueryChange = {},
-        selectedTabIndex = 0,
-        onTabSelected = {},
-        onChatClick = {},
-        onFindPeopleClick = {},
-        onNewChatClick = {},
-        snackbarHostState = SnackbarHostState()
-    )
+        ChatScreenContent(
+            chats = sampleChats,
+            isLoading = false,
+            searchQuery = "",
+            onSearchQueryChange = {},
+            selectedTabIndex = 0,
+            onTabSelected = {},
+            onChatClick = {},
+            onFindPeopleClick = {},
+            onNewChatClick = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ChatScreenContentWorstCasePreview() {
-    val sampleChats = listOf(
-        ChatItemDto(
-            chatId = "1",
-            participants = listOf(
-                ChatParticipant(
-                    id = "1",
-                    fullName = "Alexander Christopher Montgomery Williams III",
-                    username = "alexwilliams",
-                    profilePhotoUrl = null
-                )
+    AppTheme {
+        val sampleChats = listOf(
+            ChatItemDto(
+                chatId = "1",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "1",
+                        fullName = "Alexander Christopher Montgomery Williams III",
+                        username = "alexwilliams",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "This is an extremely long message that contains a lot of information and should definitely be truncated with an ellipsis because nobody wants to read an entire paragraph in the chat preview list and it would completely break the UI layout if we didn't handle this properly with TextOverflow.Ellipsis!!!",
+                lastMessageTimestamp = "Just now"
             ),
-            lastMessage = "This is an extremely long message that contains a lot of information and should definitely be truncated with an ellipsis because nobody wants to read an entire paragraph in the chat preview list and it would completely break the UI layout if we didn't handle this properly with TextOverflow.Ellipsis!!!",
-            lastMessageTimestamp = "Just now"
-        ),
-        ChatItemDto(
-            chatId = "2",
-            participants = listOf(
-                ChatParticipant(
-                    id = "2",
-                    fullName = "Dr. Elizabeth Anne Richardson-Thompson PhD",
-                    username = "drelizabeth",
-                    profilePhotoUrl = null
-                )
+            ChatItemDto(
+                chatId = "2",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "2",
+                        fullName = "Dr. Elizabeth Anne Richardson-Thompson PhD",
+                        username = "drelizabeth",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "I wanted to reach out regarding the meeting we had scheduled for next week. Unfortunately, due to unforeseen circumstances and scheduling conflicts, I need to reschedule to a later date that works better for both of us.",
+                lastMessageTimestamp = "5 min ago"
             ),
-            lastMessage = "I wanted to reach out regarding the meeting we had scheduled for next week. Unfortunately, due to unforeseen circumstances and scheduling conflicts, I need to reschedule to a later date that works better for both of us.",
-            lastMessageTimestamp = "5 min ago"
-        ),
-        ChatItemDto(
-            chatId = "3",
-            participants = listOf(
-                ChatParticipant(
-                    id = "3",
-                    fullName = "Robert",
-                    username = "rob",
-                    profilePhotoUrl = null
-                )
-            ),
-            lastMessage = "👍",
-            lastMessageTimestamp = "1 hour ago"
+            ChatItemDto(
+                chatId = "3",
+                participants = listOf(
+                    ChatParticipant(
+                        id = "3",
+                        fullName = "Robert",
+                        username = "rob",
+                        profilePhotoUrl = null
+                    )
+                ),
+                lastMessage = "👍",
+                lastMessageTimestamp = "1 hour ago"
+            )
         )
-    )
 
-    ChatScreenContent(
-        chats = sampleChats,
-        isLoading = false,
-        searchQuery = "",
-        onSearchQueryChange = {},
-        selectedTabIndex = 0,
-        onTabSelected = {},
-        onChatClick = {},
-        onFindPeopleClick = {},
-        onNewChatClick = {},
-        snackbarHostState = SnackbarHostState()
-    )
+        ChatScreenContent(
+            chats = sampleChats,
+            isLoading = false,
+            searchQuery = "",
+            onSearchQueryChange = {},
+            selectedTabIndex = 0,
+            onTabSelected = {},
+            onChatClick = {},
+            onFindPeopleClick = {},
+            onNewChatClick = {},
+            snackbarHostState = SnackbarHostState()
+        )
+    }
 }
 

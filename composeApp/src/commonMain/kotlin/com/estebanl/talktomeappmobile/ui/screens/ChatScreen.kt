@@ -1,7 +1,5 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,19 +23,16 @@ import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -131,20 +125,16 @@ fun ChatScreenContent(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
-    val turquoise = MaterialTheme.colorScheme.primary
-    val lightBackground = MaterialTheme.colorScheme.background
     val tabs = listOf("All Chats", "Nearby (2km)", "Events")
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(lightBackground)
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             ChatHeader(
-                turquoise = turquoise,
                 onNewChatClick = onNewChatClick
             )
 
@@ -157,7 +147,6 @@ fun ChatScreenContent(
                 tabs = tabs,
                 selectedTabIndex = selectedTabIndex,
                 onTabSelected = onTabSelected,
-                turquoise = turquoise
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -167,17 +156,15 @@ fun ChatScreenContent(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = turquoise)
+                    CircularProgressIndicator()
                 }
             } else if (chats.isEmpty()) {
                 EmptyChatState(
-                    turquoise = turquoise,
                     onFindPeopleClick = onFindPeopleClick
                 )
             } else {
                 ChatList(
                     chats = chats,
-                    turquoise = turquoise,
                     onChatClick = onChatClick,
                     onFindPeopleClick = onFindPeopleClick
                 )
@@ -193,14 +180,12 @@ fun ChatScreenContent(
 
 @Composable
 fun ChatHeader(
-    turquoise: Color,
     onNewChatClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.White)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -209,10 +194,8 @@ fun ChatHeader(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Message,
                 contentDescription = "Messages",
-                tint = turquoise,
                 modifier = Modifier
                     .size(32.dp)
-                    .background(turquoise.copy(alpha = 0.1f), CircleShape)
                     .padding(6.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
@@ -220,18 +203,15 @@ fun ChatHeader(
                 text = "Messages",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
             )
         }
         IconButton(
             onClick = onNewChatClick,
             modifier = Modifier
-                .background(turquoise.copy(alpha = 0.1f), CircleShape)
         ) {
             Icon(
                 imageVector = Icons.Default.Create,
                 contentDescription = "New Message",
-                tint = turquoise
             )
         }
     }
@@ -252,22 +232,14 @@ fun ChatSearchBar(
         placeholder = {
             Text(
                 "Search conversations...",
-                color = Color.Gray
             )
         },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = "Search",
-                tint = Color.Gray
             )
         },
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent
-        ),
         shape = RoundedCornerShape(16.dp)
     )
 }
@@ -277,7 +249,6 @@ fun ChatTabRow(
     tabs: List<String>,
     selectedTabIndex: Int,
     onTabSelected: (Int) -> Unit,
-    turquoise: Color,
     modifier: Modifier = Modifier
 ) {
     LazyRow(
@@ -298,19 +269,6 @@ fun ChatTabRow(
                         fontSize = 14.sp
                     )
                 },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = turquoise,
-                    selectedLabelColor = Color.White,
-                    containerColor = Color.White,
-                    labelColor = Color.Gray
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    enabled = true,
-                    selected = isSelected,
-                    borderColor = if (isSelected) turquoise else Color.LightGray,
-                    selectedBorderColor = turquoise,
-                    borderWidth = 1.dp
-                )
             )
         }
     }
@@ -318,7 +276,6 @@ fun ChatTabRow(
 
 @Composable
 fun EmptyChatState(
-    turquoise: Color,
     onFindPeopleClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -330,30 +287,24 @@ fun EmptyChatState(
         Text(
             text = stringResource(Res.string.no_conversations_yet),
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.Gray
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringResource(Res.string.looking_for_more_connections),
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.Gray
         )
         Spacer(modifier = Modifier.height(16.dp))
         Button(
             onClick = onFindPeopleClick,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = turquoise
-            ),
             shape = RoundedCornerShape(24.dp)
         ) {
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = null,
-                tint = Color.White,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(Res.string.find_people_nearby), color = Color.White)
+            Text(stringResource(Res.string.find_people_nearby))
         }
     }
 }
@@ -361,7 +312,6 @@ fun EmptyChatState(
 @Composable
 fun ChatList(
     chats: List<ChatItemDto>,
-    turquoise: Color,
     onChatClick: (String) -> Unit,
     onFindPeopleClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -373,7 +323,6 @@ fun ChatList(
         items(chats) { chat ->
             ChatListItem(
                 chat = chat,
-                turquoise = turquoise,
                 onClick = { onChatClick(chat.chatId) }
             )
         }
@@ -386,24 +335,19 @@ fun ChatList(
                 Text(
                     text = stringResource(Res.string.looking_for_more_connections),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.Gray
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(
                     onClick = onFindPeopleClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = turquoise
-                    ),
                     shape = RoundedCornerShape(24.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = null,
-                        tint = Color.White,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(Res.string.find_people_nearby), color = Color.White)
+                    Text(stringResource(Res.string.find_people_nearby))
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -414,7 +358,6 @@ fun ChatList(
 @Composable
 fun ChatListItem(
     chat: ChatItemDto,
-    turquoise: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -425,7 +368,6 @@ fun ChatListItem(
             .fillMaxWidth()
             .padding(vertical = 6.dp)
             .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -437,7 +379,6 @@ fun ChatListItem(
         ) {
             ChatParticipantAvatar(
                 participant = participant,
-                turquoise = turquoise
             )
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -445,7 +386,6 @@ fun ChatListItem(
             ChatItemInfo(
                 participantName = participant?.fullName ?: "Unknown",
                 lastMessage = chat.lastMessage ?: "New conversation",
-                turquoise = turquoise,
                 modifier = Modifier.weight(1f)
             )
 
@@ -462,7 +402,6 @@ fun ChatListItem(
 @Composable
 fun ChatParticipantAvatar(
     participant: ChatParticipant?,
-    turquoise: Color,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier) {
@@ -472,23 +411,20 @@ fun ChatParticipantAvatar(
                 contentDescription = "Profile Picture",
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(CircleShape)
-                    .background(Color.LightGray),
+                    .clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
         } else {
             Box(
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(CircleShape)
-                    .background(turquoise.copy(alpha = 0.2f)),
+                    .clip(CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = participant?.fullName?.take(2) ?: "??",
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
-                    color = turquoise
                 )
             }
         }
@@ -497,8 +433,6 @@ fun ChatParticipantAvatar(
             modifier = Modifier
                 .size(16.dp)
                 .clip(CircleShape)
-                .background(turquoise)
-                .border(2.dp, Color.White, CircleShape)
                 .align(Alignment.BottomEnd)
         )
     }
@@ -508,7 +442,6 @@ fun ChatParticipantAvatar(
 fun ChatItemInfo(
     participantName: String,
     lastMessage: String,
-    turquoise: Color,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -520,7 +453,6 @@ fun ChatItemInfo(
                 text = participantName,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false)
@@ -529,7 +461,6 @@ fun ChatItemInfo(
             Text(
                 text = "• ${(100..5000).random()}m away",
                 fontSize = 12.sp,
-                color = turquoise,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -539,7 +470,6 @@ fun ChatItemInfo(
         Text(
             text = lastMessage,
             fontSize = 14.sp,
-            color = Color.Gray,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -559,20 +489,17 @@ fun ChatItemMetadata(
         Text(
             text = formatTimestamp(timestamp),
             fontSize = 12.sp,
-            color = Color.Gray
         )
 
         if (showUnreadBadge) {
             Spacer(modifier = Modifier.height(4.dp))
             Box(
                 modifier = Modifier
-                    .size(20.dp)
-                    .background(Color(0xFFFF6B6B), CircleShape),
+                    .size(20.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "1",
-                    color = Color.White,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -587,7 +514,6 @@ fun ChatItemMetadata(
 @Composable
 private fun ChatHeaderPreview() {
     ChatHeader(
-        turquoise = MaterialTheme.colorScheme.primary,
         onNewChatClick = {}
     )
 }
@@ -608,7 +534,6 @@ private fun ChatTabRowPreview() {
         tabs = listOf("All Chats", "Nearby (2km)", "Events"),
         selectedTabIndex = 0,
         onTabSelected = {},
-        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -616,7 +541,6 @@ private fun ChatTabRowPreview() {
 @Composable
 private fun EmptyChatStatePreview() {
     EmptyChatState(
-        turquoise = MaterialTheme.colorScheme.primary,
         onFindPeopleClick = {}
     )
 }
@@ -631,7 +555,6 @@ private fun ChatParticipantAvatarPreview() {
             username = "johndoe",
             profilePhotoUrl = null
         ),
-        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -641,7 +564,6 @@ private fun ChatItemInfoPreview() {
     ChatItemInfo(
         participantName = "John Doe",
         lastMessage = "Hey! How are you doing?",
-        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -651,7 +573,6 @@ private fun ChatItemInfoLongMessagePreview() {
     ChatItemInfo(
         participantName = "Jane Smith",
         lastMessage = "Hey! I wanted to let you know that I'm going to be a bit late today because of the traffic. I'll be there as soon as I can!",
-        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -661,7 +582,6 @@ private fun ChatItemInfoVeryLongMessagePreview() {
     ChatItemInfo(
         participantName = "Mike Johnson",
         lastMessage = "This is an extremely long message that goes on and on and on and should definitely be truncated with an ellipsis because it contains way too much text to fit in a single line and would break the entire UI layout if we didn't handle it properly with the TextOverflow.Ellipsis property",
-        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -671,7 +591,6 @@ private fun ChatItemInfoLongNameAndMessagePreview() {
     ChatItemInfo(
         participantName = "Alexander Christopher Montgomery",
         lastMessage = "This is also a very long message combined with a long name to test the worst case scenario for our UI layout",
-        turquoise = MaterialTheme.colorScheme.primary
     )
 }
 
@@ -701,7 +620,6 @@ private fun ChatListItemPreview() {
             lastMessage = "Hey! How are you doing?",
             lastMessageTimestamp = "2 hours ago"
         ),
-        turquoise = MaterialTheme.colorScheme.primary,
         onClick = {}
     )
 }
@@ -723,7 +641,6 @@ private fun ChatListItemLongMessagePreview() {
             lastMessage = "Hey! I wanted to let you know that I'm going to be running late for our meeting today because there's unexpected traffic on the highway. I'll be there as soon as I possibly can!",
             lastMessageTimestamp = "5 min ago"
         ),
-        turquoise = MaterialTheme.colorScheme.primary,
         onClick = {}
     )
 }
@@ -745,7 +662,6 @@ private fun ChatListItemLongNameAndMessagePreview() {
             lastMessage = "This is an extremely long message that should be truncated properly because it contains way too much text to fit in a single line without breaking the UI layout completely",
             lastMessageTimestamp = "Yesterday"
         ),
-        turquoise = MaterialTheme.colorScheme.primary,
         onClick = {}
     )
 }
@@ -767,7 +683,6 @@ private fun ChatListItemEmptyMessagePreview() {
             lastMessage = null,
             lastMessageTimestamp = "Just now"
         ),
-        turquoise = MaterialTheme.colorScheme.primary,
         onClick = {}
     )
 }
@@ -819,7 +734,6 @@ private fun ChatListPreview() {
 
     ChatList(
         chats = sampleChats,
-        turquoise = MaterialTheme.colorScheme.primary,
         onChatClick = {},
         onFindPeopleClick = {}
     )
@@ -898,7 +812,6 @@ private fun ChatListLongMessagesPreview() {
 
     ChatList(
         chats = sampleChats,
-        turquoise = MaterialTheme.colorScheme.primary,
         onChatClick = {},
         onFindPeopleClick = {}
     )

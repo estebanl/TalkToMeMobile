@@ -15,6 +15,7 @@ import com.estebanl.talktomeappmobile.data.bluetooth.BasicAdvertiser
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothManager
 import com.estebanl.talktomeappmobile.logging.Logger
 import com.juul.kable.ExperimentalApi
+import com.juul.kable.Filter
 import com.juul.kable.Peripheral
 import com.juul.kable.PlatformAdvertisement
 import com.juul.kable.Scanner
@@ -32,6 +33,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 
 @Composable
@@ -95,7 +97,12 @@ class DemoViewModel(private val logger: Logger, private val basicAdvertiser: Bas
 
     private val scanner = Scanner {
         filters {
-
+            match {
+                //services = listOf(Uuid.parse(IBluetoothManager.IBEACON_UUID))
+            }
+            match {
+                name = Filter.Name.Prefix("TalkToMe")
+            }
         }
         logging {
             engine = SystemLogEngine

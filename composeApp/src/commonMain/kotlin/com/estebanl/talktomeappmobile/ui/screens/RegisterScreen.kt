@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -178,13 +179,13 @@ private fun RegisterHeader(
         Column(modifier = Modifier.padding(start = 8.dp, top = 8.dp)) {
             Text(
                 text = stringResource(Res.string.join_the_community),
-                fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge,
+                autoSize = TextAutoSize.StepBased(MaterialTheme.typography.titleSmall.fontSize,MaterialTheme.typography.titleLarge.fontSize),
             )
             Text(
                 text = stringResource(Res.string.connect_with_people_near_you),
-                fontSize = 16.sp,
-                color = Color.Gray,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
     }

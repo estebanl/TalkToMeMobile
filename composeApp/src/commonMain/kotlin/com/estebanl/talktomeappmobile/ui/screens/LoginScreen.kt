@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -123,20 +124,15 @@ fun LoginScreen(
 
             Text(
                 text = stringResource(Res.string.welcome_back),
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 32.sp
-                )
+                style = MaterialTheme.typography.titleLarge,
+                autoSize = TextAutoSize.StepBased(MaterialTheme.typography.titleSmall.fontSize,MaterialTheme.typography.titleLarge.fontSize),
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 text = stringResource(Res.string.login_subtitle),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 16.sp,
-                    textAlign = TextAlign.Center
-                ),
+                style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(horizontal = 32.dp)
             )
 

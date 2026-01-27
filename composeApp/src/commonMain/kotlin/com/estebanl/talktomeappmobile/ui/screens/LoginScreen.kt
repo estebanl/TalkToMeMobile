@@ -1,14 +1,33 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,7 +43,19 @@ import com.estebanl.talktomeappmobile.ui.viewmodel.LoginViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
-import talktomeappmobile.composeapp.generated.resources.*
+import talktomeappmobile.composeapp.generated.resources.dont_have_account
+import talktomeappmobile.composeapp.generated.resources.email_address
+import talktomeappmobile.composeapp.generated.resources.email_required
+import talktomeappmobile.composeapp.generated.resources.enter_email_placeholder
+import talktomeappmobile.composeapp.generated.resources.enter_password_placeholder
+import talktomeappmobile.composeapp.generated.resources.forgot_password
+import talktomeappmobile.composeapp.generated.resources.invalid_email_format
+import talktomeappmobile.composeapp.generated.resources.join_now_login
+import talktomeappmobile.composeapp.generated.resources.login_button
+import talktomeappmobile.composeapp.generated.resources.login_subtitle
+import talktomeappmobile.composeapp.generated.resources.password_label
+import talktomeappmobile.composeapp.generated.resources.password_required
+import talktomeappmobile.composeapp.generated.resources.welcome_back
 
 @Composable
 fun LoginScreen(
@@ -79,7 +110,6 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF5F5F5))
     ) {
         Column(
             modifier = Modifier
@@ -95,7 +125,6 @@ fun LoginScreen(
                 text = stringResource(Res.string.welcome_back),
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF2D2D2D),
                     fontSize = 32.sp
                 )
             )
@@ -105,7 +134,6 @@ fun LoginScreen(
             Text(
                 text = stringResource(Res.string.login_subtitle),
                 style = MaterialTheme.typography.bodyLarge.copy(
-                    color = Color(0xFF8E8E93),
                     fontSize = 16.sp,
                     textAlign = TextAlign.Center
                 ),
@@ -117,7 +145,6 @@ fun LoginScreen(
             Text(
                 text = stringResource(Res.string.email_address),
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    color = Color(0xFF2D2D2D),
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp
                 ),
@@ -136,21 +163,9 @@ fun LoginScreen(
                 placeholder = {
                     Text(
                         text = stringResource(Res.string.enter_email_placeholder),
-                        color = Color(0xFFC7C7CC)
                     )
                 },
                 shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedTextColor = Color(0xFF2D2D2D),
-                    unfocusedTextColor = Color(0xFF2D2D2D),
-                    focusedIndicatorColor = Color(0xFFE0E0E0),
-                    unfocusedIndicatorColor = Color(0xFFE0E0E0),
-                    errorContainerColor = Color.White,
-                    errorTextColor = Color(0xFF2D2D2D),
-                    errorIndicatorColor = Color.Red,
-                ),
                 isError = emailError != null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 singleLine = true
@@ -159,7 +174,7 @@ fun LoginScreen(
             if (emailError != null) {
                 Text(
                     text = emailError!!,
-                    color = Color.Red,
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -172,7 +187,6 @@ fun LoginScreen(
             Text(
                 text = stringResource(Res.string.password_label),
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    color = Color(0xFF2D2D2D),
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp
                 ),
@@ -191,17 +205,14 @@ fun LoginScreen(
                 placeholder = {
                     Text(
                         text = stringResource(Res.string.enter_password_placeholder),
-                        color = Color(0xFFC7C7CC)
                     )
                 },
-                unfocusedBorderColor = Color(0xFFE0E0E0),
-                focusedBorderColor = Color(0xFFE0E0E0)
             )
 
             if (passwordError != null) {
                 Text(
                     text = passwordError!!,
-                    color = Color.Red,
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -228,7 +239,7 @@ fun LoginScreen(
             if (uiState.error != null) {
                 Text(
                     text = uiState.error!!,
-                    color = Color.Red,
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -272,7 +283,6 @@ fun LoginScreen(
                 Text(
                     text = stringResource(Res.string.dont_have_account),
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        color = Color(0xFF8E8E93),
                         fontSize = 14.sp
                     )
                 )

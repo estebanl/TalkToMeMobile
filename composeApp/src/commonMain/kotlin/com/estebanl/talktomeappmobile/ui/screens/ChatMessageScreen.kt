@@ -1,12 +1,27 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -14,7 +29,15 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.outlined.EmojiEmotions
-import androidx.compose.material3.*
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -26,13 +49,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.data.network.models.MessageDto
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatMessageViewModel
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.back
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,75 +111,45 @@ fun ChatMessageTopBar(
     onBackClick: () -> Unit = {},
     onInfoClick: () -> Unit = {}
 ) {
-    Surface(
-        color = Color(0xFFF8F9FA),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color(0xFF3D4A5C)
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(Color.LightGray),
-                contentAlignment = Alignment.Center
-            ) {
+    CenterAlignedTopAppBar(
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (photoUrl != null) {
-                    coil3.compose.AsyncImage(
+                    AsyncImage(
                         model = photoUrl,
                         contentDescription = "Profile Photo",
                         modifier = Modifier
-                            .fillMaxSize()
+                            .size(48.dp)
                             .clip(CircleShape),
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop
                     )
                 }
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
                 Text(
                     text = displayName,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 18.sp
-                    ),
-                    color = Color(0xFF2D3648)
-                )
-                Text(
-                    text = "Active now",
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 13.sp
-                    ),
-                    color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = Ellipsis
                 )
             }
-
-            IconButton(onClick = onInfoClick) {
+        },
+        navigationIcon = {
+            IconButton(onClick = { onBackClick() }) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(Res.string.back)
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = { onInfoClick() }) {
                 Icon(
                     imageVector = Icons.Default.Info,
-                    contentDescription = "Info",
-                    tint = Color(0xFF3D4A5C)
+                    contentDescription = stringResource(Res.string.back)
                 )
             }
-        }
-    }
+        },
+        windowInsets = WindowInsets(0.dp)
+    )
 }
 
 @Composable
@@ -168,7 +167,7 @@ fun ChatMessageScreenContent(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
-    Box(modifier = modifier.background(Color(0xFFF5F7FA))) {
+    Box(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize()) {
             ChatMessageTopBar(
                 displayName = recipientName,
@@ -216,7 +215,6 @@ fun ChatMessageScreenContent(
                                 .padding(vertical = 16.dp),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFFB0B7C3)
                         )
                     }
                 }
@@ -249,7 +247,6 @@ fun ProximityCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
-        color = Color(0xFFD1F2F7),
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(
@@ -279,12 +276,10 @@ fun ProximityCard(
                     style = MaterialTheme.typography.titleSmall.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = Color(0xFF2D3648)
                 )
                 Text(
                     text = status,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF6B7280)
                 )
             }
         }
@@ -302,7 +297,6 @@ fun MessageItem(message: ChatMessage) {
                     .padding(vertical = 12.dp),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.Gray
             )
         }
         message.isStatus -> {
@@ -313,7 +307,6 @@ fun MessageItem(message: ChatMessage) {
                     .padding(end = 4.dp),
                 textAlign = TextAlign.End,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = Color.Gray
             )
         }
         else -> {
@@ -329,8 +322,7 @@ fun MessageItem(message: ChatMessage) {
                         Box(
                             modifier = Modifier
                                 .size(32.dp)
-                                .clip(CircleShape)
-                                .background(Color.LightGray),
+                                .clip(CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                         }
@@ -350,7 +342,6 @@ fun MessageItem(message: ChatMessage) {
                         Text(
                             text = message.text,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                            color = if (message.isMine) Color.White else Color(0xFF2D3648),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontSize = 15.sp
                             )
@@ -365,7 +356,6 @@ fun MessageItem(message: ChatMessage) {
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 11.sp
                         ),
-                        color = Color(0xFF9CA3AF)
                     )
                 }
             }
@@ -380,14 +370,10 @@ fun ChatBottomBar(
     onSend: () -> Unit,
     isSending: Boolean
 ) {
-    Surface(
-        color = Color.White,
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    Surface(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-                .navigationBarsPadding()
+                .padding(horizontal = 12.dp)
                 .imePadding(),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -398,14 +384,12 @@ fun ChatBottomBar(
                 Box(
                     modifier = Modifier
                         .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFE5E7EB)),
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = "Add",
-                        tint = Color(0xFF6B7280),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -416,7 +400,6 @@ fun ChatBottomBar(
             Surface(
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(24.dp),
-                color = Color(0xFFF3F4F6)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -427,18 +410,14 @@ fun ChatBottomBar(
                         onValueChange = onMessageChanged,
                         modifier = Modifier.weight(1f),
                         enabled = !isSending,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            color = Color(0xFF2D3648),
-                            fontSize = 15.sp
-                        ),
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        keyboardOptions = KeyboardOptions.Default,
+                        keyboardActions = KeyboardActions.Default,
                         decorationBox = { innerTextField ->
                             if (message.isEmpty()) {
                                 Text(
                                     text = "Message...",
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        color = Color(0xFF9CA3AF),
-                                        fontSize = 15.sp
-                                    )
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
                             }
                             innerTextField()
@@ -452,7 +431,6 @@ fun ChatBottomBar(
                         Icon(
                             imageVector = Icons.Outlined.EmojiEmotions,
                             contentDescription = "Emoji",
-                            tint = Color(0xFF9CA3AF),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -477,16 +455,11 @@ fun ChatBottomBar(
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSending) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            color = Color.White,
-                            strokeWidth = 2.dp
-                        )
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
                     } else {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = "Send",
-                            tint = if (message.isNotBlank()) Color.White else Color(0xFF9CA3AF),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -508,14 +481,14 @@ data class ChatMessage(
 @Composable
 fun ChatMessageScreenPreview() {
     val messages = listOf(
-        MessageDto(id = "1", chatId = "c", senderId = "u1", senderName = "Alice", recipientId = "u2", messageBody = "Hi there"),
-        MessageDto(id = "2", chatId = "c", senderId = "u2", senderName = "Bob", recipientId = "u1", messageBody = "Hello!"),
-        MessageDto(id = "3", chatId = "c", senderId = "u1", senderName = "Alice", recipientId = "u2", messageBody = "How are you?")
+        MessageDto(id = "1", chatId = "c", senderId = "u1", senderName = "Alice", recipientId = "u2", messageBody = "Hi there", createdAt = "2026-01-28T17:57:28.351856Z"),
+        MessageDto(id = "2", chatId = "c", senderId = "u2", senderName = "Bob", recipientId = "u1", messageBody = "Hello!", createdAt = "2026-01-28T16:57:28.351856Z"),
+        MessageDto(id = "3", chatId = "c", senderId = "u1", senderName = "Alice", recipientId = "u2", messageBody = "How are you?", createdAt = "2026-01-28T18:57:28.351856Z")
     )
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    Surface {
+    AppTheme {
         ChatMessageScreenContent(
             messages = messages,
             currentUserId = "u1",
@@ -528,7 +501,7 @@ fun ChatMessageScreenPreview() {
             modifier = Modifier.fillMaxSize(),
             recipientName = "Bob",
             onInfoClick = {},
-            recipientPhotoUrl = null
+            recipientPhotoUrl = null,
         )
     }
 }

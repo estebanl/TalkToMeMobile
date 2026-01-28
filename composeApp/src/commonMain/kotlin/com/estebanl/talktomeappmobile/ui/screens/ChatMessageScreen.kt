@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.outlined.EmojiEmotions
+import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,6 +58,7 @@ import com.estebanl.talktomeappmobile.data.network.models.MessageDto
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatMessageViewModel
+import com.estebanl.talktomeappmobile.utils.formatFullDateTime
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
@@ -206,17 +208,6 @@ fun ChatMessageScreenContent(
                             )
                         )
                     }
-
-                    item {
-                        Text(
-                            text = "TODAY",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 16.dp),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
                 }
             }
 
@@ -243,7 +234,7 @@ fun ProximityCard(
     distance: String,
     status: String
 ) {
-    Surface(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
@@ -311,7 +302,7 @@ fun MessageItem(message: ChatMessage) {
         }
         else -> {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                 horizontalAlignment = if (message.isMine) Alignment.End else Alignment.Start
             ) {
                 Row(
@@ -351,7 +342,7 @@ fun MessageItem(message: ChatMessage) {
 
                 message.timestamp?.let {
                     Text(
-                        text = it,
+                        text = formatFullDateTime(it),
                         modifier = Modifier.padding(top = 4.dp, start = if (message.isMine) 0.dp else 40.dp),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 11.sp

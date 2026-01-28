@@ -132,6 +132,7 @@
     <!-- Users screen (Spanish) -->
     <string name="users">Usuarios</string>
     <string name="close">Cerrar</string>
+    <string name="delete">Eliminar</string>
 
     <!-- Ranking screen (Spanish) -->
     <string name="ranking">Clasificación</string>

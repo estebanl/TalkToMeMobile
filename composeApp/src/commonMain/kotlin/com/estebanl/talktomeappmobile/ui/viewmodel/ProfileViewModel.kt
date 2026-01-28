@@ -176,6 +176,37 @@ class ProfileViewModel(
         }
     }
 
+    fun deletePhoto(photoId: String) {
+        viewModelScope.launch {
+            _photoGalleryState.value = _photoGalleryState.value.copy(
+                isLoadingPhotos = true,
+                photosError = null
+            )
+
+            val result = profileRepository.deleteUserPhoto(photoId)
+
+            result.fold(
+                onSuccess = {
+                    // Remove the photo from the list and update totalCount
+                    val updatedPhotos = _photoGalleryState.value.photos.filter { it.id != photoId }
+                    val newTotalCount = (_photoGalleryState.value.totalCount - 1).coerceAtLeast(0)
+                    
+                    _photoGalleryState.value = _photoGalleryState.value.copy(
+                        isLoadingPhotos = false,
+                        photos = updatedPhotos,
+                        totalCount = newTotalCount
+                    )
+                },
+                onFailure = { exception ->
+                    _photoGalleryState.value = _photoGalleryState.value.copy(
+                        isLoadingPhotos = false,
+                        photosError = exception.message ?: "Failed to delete photo"
+                    )
+                }
+            )
+        }
+    }
+
     fun clearUploadStatus() {
         _uploadState.value = _uploadState.value.copy(
             uploadSuccess = false,

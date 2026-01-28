@@ -155,6 +155,25 @@ class ProfileRepository(
         }
     }
 
+    suspend fun deleteUserPhoto(photoId: String): Result<Unit> {
+        return try {
+            logger.d(TAG, "Deleting user photo: $photoId")
+
+            val response = profileApiService.deleteUserPhoto(photoId)
+
+            if (response.isSuccess) {
+                logger.d(TAG, "User photo deleted successfully")
+                Result.success(Unit)
+            } else {
+                logger.e(TAG, "Failed to delete user photo: ${response.message}")
+                Result.failure(Exception(response.message ?: "Failed to delete user photo"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Error deleting user photo", e)
+            Result.failure(e)
+        }
+    }
+
     suspend fun updateFcmToken(fcmToken: String): Result<Unit> {
         return try {
             val model = UpdateFcmTokenRequestModel(fcmToken = fcmToken)

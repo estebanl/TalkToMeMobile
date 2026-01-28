@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -67,6 +68,7 @@ import talktomeappmobile.composeapp.generated.resources.Res
 import talktomeappmobile.composeapp.generated.resources.add
 import talktomeappmobile.composeapp.generated.resources.add_new
 import talktomeappmobile.composeapp.generated.resources.back
+import talktomeappmobile.composeapp.generated.resources.delete
 import talktomeappmobile.composeapp.generated.resources.edit_profile
 import talktomeappmobile.composeapp.generated.resources.following
 import talktomeappmobile.composeapp.generated.resources.friends
@@ -194,7 +196,7 @@ fun ProfileScreenContent(
                         )
                     } else {
                         PhotoGallerySectionContent(
-                            photos = profile.photos,
+                            photos = profile.photos.map { PhotoItem(id = null, url = it) },
                             onAddPhotoClick = onAddPhotoClick,
                             onViewAllClick = onViewAllPhotosClick
                         )
@@ -450,22 +452,33 @@ fun PhotoGallerySection(
 ) {
     val photoGalleryState by viewModel.photoGalleryState.collectAsState()
     
+    // Convert UserPhotoResponse to simple photo items with ID
+    val photoItems = if (photoGalleryState.photos.isNotEmpty()) {
+        photoGalleryState.photos.map { PhotoItem(id = it.id, url = it.photoUrl) }
+    } else {
+        fallbackPhotos.map { PhotoItem(id = null, url = it) }
+    }
+    
     PhotoGallerySectionContent(
-        photos = if (photoGalleryState.photos.isNotEmpty()) {
-            photoGalleryState.photos.map { it.photoUrl }
-        } else {
-            fallbackPhotos
-        },
+        photos = photoItems,
         onAddPhotoClick = onAddPhotoClick,
-        onViewAllClick = onViewAllClick
+        onViewAllClick = onViewAllClick,
+        onDeletePhoto = { photoId -> viewModel.deletePhoto(photoId) }
     )
 }
 
+// Simple data class to hold photo info
+data class PhotoItem(
+    val id: String?,
+    val url: String
+)
+
 @Composable
 fun PhotoGallerySectionContent(
-    photos: List<String>,
+    photos: List<PhotoItem>,
     onAddPhotoClick: () -> Unit,
-    onViewAllClick: () -> Unit
+    onViewAllClick: () -> Unit,
+    onDeletePhoto: ((String) -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -514,7 +527,11 @@ fun PhotoGallerySectionContent(
             }
 
             items(photos.take(8)) { photo ->
-                PhotoCard(photoUrl = photo)
+                PhotoCard(
+                    photoUrl = photo.url,
+                    photoId = photo.id,
+                    onDelete = onDeletePhoto
+                )
             }
 
             if (photos.size > 8) {
@@ -555,15 +572,45 @@ fun AddPhotoCard(onClick: () -> Unit) {
 }
 
 @Composable
-fun PhotoCard(photoUrl: String) {
-    AsyncImage(
-        model = photoUrl,
-        contentDescription = null,
+fun PhotoCard(
+    photoUrl: String,
+    photoId: String? = null,
+    onDelete: ((String) -> Unit)? = null
+) {
+    Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp)),
-        contentScale = ContentScale.Crop
-    )
+            .clip(RoundedCornerShape(12.dp))
+    ) {
+        AsyncImage(
+            model = photoUrl,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        
+        // Show delete button only if photoId and onDelete are provided
+        if (photoId != null && onDelete != null) {
+            IconButton(
+                onClick = { onDelete(photoId) },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+                    .size(32.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+                        shape = CircleShape
+                    )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(Res.string.delete),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -706,19 +753,20 @@ fun PhotoGallerySectionPreview() {
     AppTheme {
         PhotoGallerySectionContent(
             photos = listOf(
-                "https://picsum.photos/seed/photo1/300",
-                "https://picsum.photos/seed/photo2/300",
-                "https://picsum.photos/seed/photo3/300",
-                "https://picsum.photos/seed/photo4/300",
-                "https://picsum.photos/seed/photo5/300",
-                "https://picsum.photos/seed/photo6/300",
-                "https://picsum.photos/seed/photo7/300",
-                "https://picsum.photos/seed/photo8/300",
-                "https://picsum.photos/seed/photo9/300",
-                "https://picsum.photos/seed/photo10/300"
+                PhotoItem("1", "https://picsum.photos/seed/photo1/300"),
+                PhotoItem("2", "https://picsum.photos/seed/photo2/300"),
+                PhotoItem("3", "https://picsum.photos/seed/photo3/300"),
+                PhotoItem("4", "https://picsum.photos/seed/photo4/300"),
+                PhotoItem("5", "https://picsum.photos/seed/photo5/300"),
+                PhotoItem("6", "https://picsum.photos/seed/photo6/300"),
+                PhotoItem("7", "https://picsum.photos/seed/photo7/300"),
+                PhotoItem("8", "https://picsum.photos/seed/photo8/300"),
+                PhotoItem("9", "https://picsum.photos/seed/photo9/300"),
+                PhotoItem("10", "https://picsum.photos/seed/photo10/300")
             ),
             onAddPhotoClick = {},
-            onViewAllClick = {}
+            onViewAllClick = {},
+            onDeletePhoto = { }
         )
     }
 }

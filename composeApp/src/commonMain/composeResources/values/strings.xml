@@ -132,6 +132,7 @@
     <!-- Users screen -->
     <string name="users">Users</string>
     <string name="close">Close</string>
+    <string name="delete">Delete</string>
 
     <!-- Ranking screen -->
     <string name="ranking">Ranking</string>

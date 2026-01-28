@@ -97,5 +97,9 @@ class ProfileApiService(private val client: HttpClient) {
             parameter("pageSize", pageSize)
         }.body()
     }
+
+    suspend fun deleteUserPhoto(photoId: String): CustomResponse<Unit> {
+        return client.delete("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_PHOTO}/$photoId").body()
+    }
 }
 

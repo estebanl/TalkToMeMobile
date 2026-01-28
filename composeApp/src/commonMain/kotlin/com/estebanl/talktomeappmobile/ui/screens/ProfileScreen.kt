@@ -101,14 +101,8 @@ fun ProfileScreen(
         onSettingsClick = { viewModel.openBluetoothSettings() },
         onLogoutClick = { viewModel.logout() },
         onAddPhotoClick = {
-            onImagePick?.invoke(null) { fileData ->
-                viewModel.uploadUserPhoto(
-                    photoData = fileData.data,
-                    fileName = fileData.fileName,
-                    mimeType = fileData.mimeType,
-                    description = null
-                )
-            }
+            // Platform-specific wrappers handle the upload
+            onImagePick?.invoke(null) { }
         },
         onViewAllPhotosClick = onViewAllPhotosClick,
         onRetry = { viewModel.loadProfile() }

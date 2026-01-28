@@ -31,7 +31,6 @@ actual fun PlatformProfileScreen(
                         mimeType = it.mimeType,
                         description = null
                     )
-                    callback(it)
                 }
             }
         }

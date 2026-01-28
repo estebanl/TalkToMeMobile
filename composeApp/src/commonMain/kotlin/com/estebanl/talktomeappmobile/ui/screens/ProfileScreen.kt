@@ -30,6 +30,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +42,9 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +69,7 @@ import talktomeappmobile.composeapp.generated.resources.edit_profile
 import talktomeappmobile.composeapp.generated.resources.following
 import talktomeappmobile.composeapp.generated.resources.friends
 import talktomeappmobile.composeapp.generated.resources.gallery
+import talktomeappmobile.composeapp.generated.resources.logout
 import talktomeappmobile.composeapp.generated.resources.my_profile
 import talktomeappmobile.composeapp.generated.resources.photos
 import talktomeappmobile.composeapp.generated.resources.settings
@@ -93,6 +99,7 @@ fun ProfileScreen(
         error = uiState.error,
         onEditProfileClick = onEditProfileClick,
         onSettingsClick = { viewModel.openBluetoothSettings() },
+        onLogoutClick = { viewModel.logout() },
         onAddPhotoClick = {
             onImagePick?.invoke(null) { fileData ->
                 viewModel.uploadUserPhoto(
@@ -116,6 +123,7 @@ fun ProfileScreenContent(
     error: String?,
     onEditProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onLogoutClick: () -> Unit,
     onAddPhotoClick: () -> Unit,
     onViewAllPhotosClick: () -> Unit,
     onRetry: () -> Unit
@@ -123,7 +131,8 @@ fun ProfileScreenContent(
     Scaffold(
         topBar = {
             ProfileTopBar(
-                onMoreClick = onSettingsClick
+                onSettingsClick = onSettingsClick,
+                onLogoutClick = onLogoutClick
             )
         }
     ) { paddingValues ->
@@ -195,8 +204,10 @@ fun ProfileScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileTopBar(
-    onMoreClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onLogoutClick: () -> Unit
 ) {
+    var showMenu by remember { mutableStateOf(false) }
 
     CenterAlignedTopAppBar(
         title = {
@@ -214,11 +225,33 @@ fun ProfileTopBar(
             }
         },
         actions = {
-            IconButton(onClick = onMoreClick) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = stringResource(Res.string.settings)
-                )
+            Box {
+                IconButton(onClick = { showMenu = true }) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(Res.string.settings)
+                    )
+                }
+                
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.settings)) },
+                        onClick = {
+                            showMenu = false
+                            onSettingsClick()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.logout)) },
+                        onClick = {
+                            showMenu = false
+                            onLogoutClick()
+                        }
+                    )
+                }
             }
         },
         windowInsets = WindowInsets(0.dp)
@@ -534,6 +567,7 @@ fun ProfileScreenPreview() {
             error = null,
             onEditProfileClick = {},
             onSettingsClick = {},
+            onLogoutClick = {},
             onAddPhotoClick = {},
             onViewAllPhotosClick = {},
             onRetry = {}
@@ -552,6 +586,7 @@ fun ProfileScreenLoadingPreview() {
             error = null,
             onEditProfileClick = {},
             onSettingsClick = {},
+            onLogoutClick = {},
             onAddPhotoClick = {},
             onViewAllPhotosClick = {},
             onRetry = {}
@@ -570,6 +605,7 @@ fun ProfileScreenErrorPreview() {
             error = "Failed to load profile",
             onEditProfileClick = {},
             onSettingsClick = {},
+            onLogoutClick = {},
             onAddPhotoClick = {},
             onViewAllPhotosClick = {},
             onRetry = {}
@@ -582,7 +618,8 @@ fun ProfileScreenErrorPreview() {
 fun ProfileTopBarPreview() {
     AppTheme {
         ProfileTopBar(
-            onMoreClick = {}
+            onSettingsClick = {},
+            onLogoutClick = {}
         )
     }
 }

@@ -60,6 +60,7 @@
     <string name="my_profile">Mi Perfil</string>
     <string name="edit_profile">Editar Perfil</string>
     <string name="settings">Configuración</string>
+    <string name="logout">Cerrar Sesión</string>
     <string name="friends">AMIGOS</string>
     <string name="following">SIGUIENDO</string>
     <string name="photos">FOTOS</string>

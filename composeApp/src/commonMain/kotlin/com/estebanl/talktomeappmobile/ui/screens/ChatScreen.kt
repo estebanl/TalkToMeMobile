@@ -37,7 +37,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -81,7 +80,6 @@ fun ChatScreen(
     val chatsState by viewModel.chatsState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var searchQuery by remember { mutableStateOf("") }
     var selectedTabIndex by remember { mutableStateOf(0) }
 
     LaunchedEffect(uiState.errorMessage) {
@@ -108,8 +106,6 @@ fun ChatScreen(
     ChatScreenContent(
         chats = chatsState.chats,
         isLoading = chatsState.isLoading,
-        searchQuery = searchQuery,
-        onSearchQueryChange = { searchQuery = it },
         selectedTabIndex = selectedTabIndex,
         onTabSelected = { selectedTabIndex = it },
         onChatClick = onChatClick,
@@ -123,8 +119,6 @@ fun ChatScreen(
 fun ChatScreenContent(
     chats: List<ChatItemDto>,
     isLoading: Boolean,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
     selectedTabIndex: Int,
     onTabSelected: (Int) -> Unit,
     onChatClick: (String) -> Unit,
@@ -144,11 +138,6 @@ fun ChatScreenContent(
         ) {
             ChatHeader(
                 onNewChatClick = onNewChatClick
-            )
-
-            ChatSearchBar(
-                searchQuery = searchQuery,
-                onSearchQueryChange = onSearchQueryChange
             )
 
             ChatTabRow(
@@ -215,33 +204,6 @@ fun ChatHeader(
             }
         },
         windowInsets = WindowInsets(0.dp)
-    )
-}
-
-@Composable
-fun ChatSearchBar(
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    TextField(
-        value = searchQuery,
-        onValueChange = onSearchQueryChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        placeholder = {
-            Text(
-                "Search conversations...",
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = "Search",
-            )
-        },
-        shape = RoundedCornerShape(16.dp)
     )
 }
 
@@ -513,17 +475,6 @@ private fun ChatHeaderPreview() {
     AppTheme {
         ChatHeader(
             onNewChatClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun ChatSearchBarPreview() {
-    AppTheme {
-        ChatSearchBar(
-            searchQuery = "John Doe",
-            onSearchQueryChange = {}
         )
     }
 }
@@ -882,8 +833,6 @@ private fun ChatScreenContentPreview() {
         ChatScreenContent(
             chats = sampleChats,
             isLoading = false,
-            searchQuery = "",
-            onSearchQueryChange = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},
@@ -901,8 +850,6 @@ private fun ChatScreenContentEmptyPreview() {
         ChatScreenContent(
             chats = emptyList(),
             isLoading = false,
-            searchQuery = "",
-            onSearchQueryChange = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},
@@ -920,8 +867,6 @@ private fun ChatScreenContentLoadingPreview() {
         ChatScreenContent(
             chats = emptyList(),
             isLoading = true,
-            searchQuery = "",
-            onSearchQueryChange = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},
@@ -1007,8 +952,6 @@ private fun ChatScreenContentLongMessagesPreview() {
         ChatScreenContent(
             chats = sampleChats,
             isLoading = false,
-            searchQuery = "",
-            onSearchQueryChange = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},
@@ -1068,8 +1011,6 @@ private fun ChatScreenContentWorstCasePreview() {
         ChatScreenContent(
             chats = sampleChats,
             isLoading = false,
-            searchQuery = "",
-            onSearchQueryChange = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},

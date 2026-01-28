@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,7 +28,9 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,6 +66,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
 import talktomeappmobile.composeapp.generated.resources.find_people_nearby
 import talktomeappmobile.composeapp.generated.resources.looking_for_more_connections
+import talktomeappmobile.composeapp.generated.resources.message
+import talktomeappmobile.composeapp.generated.resources.messages
 import talktomeappmobile.composeapp.generated.resources.no_conversations_yet
 
 @Composable
@@ -181,43 +186,36 @@ fun ChatScreenContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatHeader(
     onNewChatClick: () -> Unit,
-    modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.Message,
-                contentDescription = "Messages",
-                modifier = Modifier
-                    .size(32.dp)
-                    .padding(6.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
+    CenterAlignedTopAppBar(
+        title = {
             Text(
-                text = "Messages",
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
+                text = stringResource(Res.string.messages),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
             )
-        }
-        IconButton(
-            onClick = onNewChatClick,
-            modifier = Modifier
-        ) {
-            Icon(
-                imageVector = Icons.Default.Create,
-                contentDescription = "New Message",
-            )
-        }
-    }
+        },
+        navigationIcon = {
+            IconButton(onClick = {}) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Message,
+                    contentDescription = stringResource(Res.string.messages)
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = onNewChatClick) {
+                Icon(
+                    imageVector = Icons.Default.Create,
+                    contentDescription = stringResource(Res.string.message)
+                )
+            }
+        },
+        windowInsets = WindowInsets(0.dp)
+    )
 }
 
 @Composable

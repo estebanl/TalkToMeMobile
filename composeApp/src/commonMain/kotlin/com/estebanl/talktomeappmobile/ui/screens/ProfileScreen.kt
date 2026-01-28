@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
@@ -535,10 +536,11 @@ fun AddPhotoCard(onClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = "🖼️",
-                fontSize = 32.sp
-            )
+            IconButton(onClick = onClick){
+                Icon(imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(Res.string.settings),
+                    modifier = Modifier.fillMaxSize())
+            }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(Res.string.add_new),

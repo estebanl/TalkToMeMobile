@@ -1,5 +1,6 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,11 +85,13 @@ fun ProfileScreen(
     onImagePick: ((String?, (FileData) -> Unit) -> Unit)? = null
 ) {
     val profileInfoState by viewModel.profileInfoState.collectAsState()
+    val uploadState by viewModel.uploadState.collectAsState()
 
     ProfileScreenContent(
         profile = profileInfoState.profile,
         isLoading = profileInfoState.isLoading,
         error = profileInfoState.error,
+        isUploading = uploadState.isUploading,
         onEditProfileClick = onEditProfileClick,
         onSettingsClick = { viewModel.openBluetoothSettings() },
         onLogoutClick = { viewModel.logout() },
@@ -107,6 +110,7 @@ fun ProfileScreenContent(
     profile: ProfileResponse?,
     isLoading: Boolean,
     error: String?,
+    isUploading: Boolean = false,
     onEditProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onLogoutClick: () -> Unit,
@@ -115,14 +119,15 @@ fun ProfileScreenContent(
     onRetry: () -> Unit,
     viewModel: ProfileViewModel? = null
 ) {
-    Scaffold(
-        topBar = {
-            ProfileTopBar(
-                onSettingsClick = onSettingsClick,
-                onLogoutClick = onLogoutClick
-            )
-        }
-    ) { paddingValues ->
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                ProfileTopBar(
+                    onSettingsClick = onSettingsClick,
+                    onLogoutClick = onLogoutClick
+                )
+            }
+        ) { paddingValues ->
         when {
             isLoading -> {
                 Box(
@@ -193,6 +198,19 @@ fun ProfileScreenContent(
 
                     Spacer(modifier = Modifier.height(24.dp))
                 }
+            }
+        }
+    }
+        
+        // Upload progress indicator overlay
+        if (isUploading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
             }
         }
     }

@@ -271,7 +271,6 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                 }
                 composable<ProfileRoute> {
                     ProfileScreen(
-                        onBackClick = { navController.popBackStack() },
                         onEditProfileClick = {
                             navController.navigate(UpdateProfileRoute())
                         },

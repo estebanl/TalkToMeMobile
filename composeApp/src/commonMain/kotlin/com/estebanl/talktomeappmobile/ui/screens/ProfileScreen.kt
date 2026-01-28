@@ -1,7 +1,5 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,11 +22,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,8 +34,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -47,7 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -71,12 +65,10 @@ import talktomeappmobile.composeapp.generated.resources.my_profile
 import talktomeappmobile.composeapp.generated.resources.photos
 import talktomeappmobile.composeapp.generated.resources.settings
 import talktomeappmobile.composeapp.generated.resources.view_all
-import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel = koinViewModel(),
-    onBackClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onAddPhotoClick: () -> Unit = {},
     onViewAllPhotosClick: () -> Unit = {}
@@ -87,7 +79,6 @@ fun ProfileScreen(
         profile = uiState.profile,
         isLoading = uiState.isLoading,
         error = uiState.error,
-        onBackClick = onBackClick,
         onEditProfileClick = onEditProfileClick,
         onSettingsClick = { viewModel.openBluetoothSettings() },
         onAddPhotoClick = onAddPhotoClick,
@@ -101,7 +92,6 @@ fun ProfileScreenContent(
     profile: ProfileResponse?,
     isLoading: Boolean,
     error: String?,
-    onBackClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAddPhotoClick: () -> Unit,
@@ -111,7 +101,6 @@ fun ProfileScreenContent(
     Scaffold(
         topBar = {
             ProfileTopBar(
-                onBackClick = onBackClick,
                 onMoreClick = onSettingsClick
             )
         }
@@ -184,7 +173,6 @@ fun ProfileScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileTopBar(
-    onBackClick: () -> Unit,
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -192,7 +180,6 @@ fun ProfileTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.White)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -201,10 +188,8 @@ fun ProfileTopBar(
             Icon(
                 imageVector = Icons.Default.Person,
                 contentDescription = stringResource(Res.string.my_profile),
-                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(32.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape)
                     .padding(6.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
@@ -212,18 +197,14 @@ fun ProfileTopBar(
                 text = stringResource(Res.string.my_profile),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
             )
         }
         IconButton(
             onClick = onMoreClick,
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape)
         ) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = stringResource(Res.string.settings),
-                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }
@@ -251,8 +232,7 @@ fun ProfileHeader(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(CircleShape)
-                    .border(4.dp, Color.White, CircleShape),
+                    .clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
 
@@ -260,7 +240,6 @@ fun ProfileHeader(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
                     .align(Alignment.BottomEnd)
                     .offset(x = (-8).dp, y = (-8).dp)
             )
@@ -269,10 +248,9 @@ fun ProfileHeader(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "${profile.name}, 26",
-            fontSize = 32.sp,
+            text = "${profile.name}, ${profile.age}",
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = Color.Black
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -289,7 +267,6 @@ fun ProfileHeader(
             Text(
                 text = "2 miles away",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -299,7 +276,6 @@ fun ProfileHeader(
         Text(
             text = profile.about ?: "Exploring the city one cafe at a time.\nArchitect by day, photographer by night. ☕📷",
             fontSize = 14.sp,
-            color = Color.Gray,
             textAlign = TextAlign.Center,
             lineHeight = 20.sp
         )
@@ -312,35 +288,19 @@ fun ProfileHeader(
         ) {
             Button(
                 onClick = onEditProfileClick,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                ),
-                shape = RoundedCornerShape(16.dp)
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = stringResource(Res.string.edit_profile),
-                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
-
             Button(
                 onClick = onSettingsClick,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF5F5F5),
-                    contentColor = Color.Black
-                ),
-                shape = RoundedCornerShape(16.dp)
+                modifier = Modifier.weight(1f),
             ) {
                 Text(
                     text = stringResource(Res.string.settings),
-                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -358,9 +318,6 @@ fun ProfileStats(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         ),
@@ -378,7 +335,6 @@ fun ProfileStats(
             )
             VerticalDivider(
                 modifier = Modifier.height(60.dp),
-                color = Color(0xFFE0E0E0)
             )
             StatItem(
                 count = followingCount,
@@ -386,7 +342,6 @@ fun ProfileStats(
             )
             VerticalDivider(
                 modifier = Modifier.height(60.dp),
-                color = Color(0xFFE0E0E0)
             )
             StatItem(
                 count = photosCount,
@@ -409,13 +364,11 @@ fun StatItem(
             text = count,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
             fontSize = 12.sp,
-            color = Color.Gray,
             fontWeight = FontWeight.Medium
         )
     }
@@ -441,7 +394,6 @@ fun PhotoGallerySection(
                 text = stringResource(Res.string.gallery),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
             )
 
             Row(
@@ -451,14 +403,12 @@ fun PhotoGallerySection(
                     text = "+ ${stringResource(Res.string.add)}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { onAddPhotoClick() }
                 )
                 Text(
                     text = stringResource(Res.string.view_all),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.Gray,
                     modifier = Modifier.clickable { onViewAllClick() }
                 )
             }
@@ -496,8 +446,6 @@ fun AddPhotoCard(onClick: () -> Unit) {
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -514,7 +462,6 @@ fun AddPhotoCard(onClick: () -> Unit) {
                 text = stringResource(Res.string.add_new),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -537,15 +484,13 @@ fun MorePhotosCard(count: Int) {
     Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color(0x80000000)),
+            .clip(RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = "+$count",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
         )
     }
 }
@@ -567,7 +512,6 @@ fun ProfileScreenPreview() {
             ),
             isLoading = false,
             error = null,
-            onBackClick = {},
             onEditProfileClick = {},
             onSettingsClick = {},
             onAddPhotoClick = {},
@@ -585,7 +529,6 @@ fun ProfileScreenLoadingPreview() {
             profile = null,
             isLoading = true,
             error = null,
-            onBackClick = {},
             onEditProfileClick = {},
             onSettingsClick = {},
             onAddPhotoClick = {},
@@ -603,7 +546,6 @@ fun ProfileScreenErrorPreview() {
             profile = null,
             isLoading = false,
             error = "Failed to load profile",
-            onBackClick = {},
             onEditProfileClick = {},
             onSettingsClick = {},
             onAddPhotoClick = {},
@@ -618,7 +560,6 @@ fun ProfileScreenErrorPreview() {
 fun ProfileTopBarPreview() {
     AppTheme {
         ProfileTopBar(
-            onBackClick = {},
             onMoreClick = {}
         )
     }

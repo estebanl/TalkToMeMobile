@@ -22,6 +22,17 @@ Content-Type: application/json
 
 > {% client.global.set("auth_token", response.body.data.token); %}
 
+###
+
+POST {{url}}/api/user/Refresh-Token
+Content-Type: application/json
+
+{
+    "refreshToken": "U8ngeioMda_xdlh4szWsJ9bMle9ynGPc2Mh6URD2l3nKv"
+}
+
+
+
 ### Reset password example
 POST {{url}}/api/UsersByHashes
 Authorization: Bearer {{auth_token}}

@@ -21,6 +21,8 @@ class TokenManager(
         val currentToken = preferencesManager.authToken.firstOrNull()
         val expiration = preferencesManager.tokenExpiration.firstOrNull()
 
+        logger.d("TokenManager", "Current token: $currentToken, expiration: $expiration")
+
         if (currentToken.isNullOrBlank()) {
             return null
         }

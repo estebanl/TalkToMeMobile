@@ -86,6 +86,34 @@ class ProfileViewModel(
         }
     }
 
+    fun uploadUserPhoto(photoData: ByteArray, fileName: String, mimeType: String, description: String? = null) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isUploading = true,
+                uploadError = null,
+                uploadSuccess = false
+            )
+
+            val result = profileRepository.uploadUserPhoto(photoData, fileName, mimeType, description)
+
+            result.fold(
+                onSuccess = { userPhotoResponse ->
+                    _uiState.value = _uiState.value.copy(
+                        isUploading = false,
+                        uploadSuccess = true
+                    )
+                    loadProfile()
+                },
+                onFailure = { exception ->
+                    _uiState.value = _uiState.value.copy(
+                        isUploading = false,
+                        uploadError = exception.message ?: "Failed to upload user photo"
+                    )
+                }
+            )
+        }
+    }
+
     fun clearUploadStatus() {
         _uiState.value = _uiState.value.copy(
             uploadSuccess = false,

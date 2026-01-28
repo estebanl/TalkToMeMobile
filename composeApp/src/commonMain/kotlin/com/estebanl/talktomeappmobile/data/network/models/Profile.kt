@@ -78,3 +78,12 @@ data class ProfilePhotoResponse(
     val userId: String? = null
 )
 
+@Serializable
+data class UserPhotoResponse(
+    val id: String,
+    val photoUrl: String,
+    val userId: String,
+    val description: String? = null,
+    val creationDate: String // ISO 8601 format
+)
+

@@ -6,6 +6,7 @@ import com.estebanl.talktomeappmobile.data.network.models.GetProfilesByHashIdsMo
 import com.estebanl.talktomeappmobile.data.network.models.ProfilePhotoResponse
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.data.network.models.UpdateFcmTokenRequestModel
+import com.estebanl.talktomeappmobile.data.network.models.UserPhotoResponse
 import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -98,6 +99,35 @@ class ProfileRepository(
             }
         } catch (e: Exception) {
             logger.e(TAG, "Error uploading photo", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun uploadUserPhoto(
+        photoData: ByteArray,
+        photoFileName: String,
+        photoMimeType: String,
+        description: String? = null
+    ): Result<UserPhotoResponse> {
+        return try {
+            logger.d(TAG, "Uploading user photo... $photoMimeType")
+
+            val response = profileApiService.uploadUserPhoto(
+                photoData = photoData,
+                photoFileName = photoFileName,
+                photoMimeType = photoMimeType,
+                description = description
+            )
+
+            if (response.isSuccess && response.data != null) {
+                logger.d(TAG, "User photo uploaded successfully: ${response.data}")
+                Result.success(response.data)
+            } else {
+                logger.e(TAG, "Failed to upload user photo: ${response.message}")
+                Result.failure(Exception(response.message ?: "Failed to upload user photo"))
+            }
+        } catch (e: Exception) {
+            logger.e(TAG, "Error uploading user photo", e)
             Result.failure(e)
         }
     }

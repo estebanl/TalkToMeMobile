@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.estebanl.talktomeappmobile.data.file.FileData
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
@@ -73,7 +74,8 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = koinViewModel(),
     onEditProfileClick: () -> Unit = {},
     onAddPhotoClick: () -> Unit = {},
-    onViewAllPhotosClick: () -> Unit = {}
+    onViewAllPhotosClick: () -> Unit = {},
+    onImagePick: ((String?, (FileData) -> Unit) -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -83,7 +85,16 @@ fun ProfileScreen(
         error = uiState.error,
         onEditProfileClick = onEditProfileClick,
         onSettingsClick = { viewModel.openBluetoothSettings() },
-        onAddPhotoClick = onAddPhotoClick,
+        onAddPhotoClick = {
+            onImagePick?.invoke(null) { fileData ->
+                viewModel.uploadUserPhoto(
+                    photoData = fileData.data,
+                    fileName = fileData.fileName,
+                    mimeType = fileData.mimeType,
+                    description = null
+                )
+            }
+        },
         onViewAllPhotosClick = onViewAllPhotosClick,
         onRetry = { viewModel.loadProfile() }
     )

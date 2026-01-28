@@ -66,5 +66,26 @@ class ProfileApiService(private val client: HttpClient) {
             ))
         }.body()
     }
+
+    suspend fun uploadUserPhoto(
+        photoData: ByteArray,
+        photoFileName: String,
+        photoMimeType: String,
+        description: String? = null
+    ): CustomResponse<UserPhotoResponse> {
+        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_PHOTO}") {
+            setBody(MultiPartFormDataContent(
+                formData {
+                    append("photo", photoData, Headers.build {
+                        append(HttpHeaders.ContentType, photoMimeType)
+                        append(HttpHeaders.ContentDisposition, "filename=\"${photoFileName}\"")
+                    })
+                    description?.let {
+                        append("description", it)
+                    }
+                }
+            ))
+        }.body()
+    }
 }
 

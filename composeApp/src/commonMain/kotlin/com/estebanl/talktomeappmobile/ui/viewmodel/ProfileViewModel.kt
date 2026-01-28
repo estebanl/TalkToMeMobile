@@ -25,7 +25,8 @@ data class PhotoGalleryState(
     val isLoadingPhotos: Boolean = false,
     val photosError: String? = null,
     val currentPage: Int = 1,
-    val hasMorePhotos: Boolean = false
+    val hasMorePhotos: Boolean = false,
+    val totalCount: Int = 0
 )
 
 data class UploadState(
@@ -155,7 +156,8 @@ class ProfileViewModel(
                         isLoadingPhotos = false,
                         photos = photos,
                         currentPage = response.page,
-                        hasMorePhotos = response.hasMorePages
+                        hasMorePhotos = response.hasMorePages,
+                        totalCount = response.totalCount
                     )
                 },
                 onFailure = { exception ->

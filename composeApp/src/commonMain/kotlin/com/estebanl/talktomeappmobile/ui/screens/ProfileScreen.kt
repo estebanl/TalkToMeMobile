@@ -87,12 +87,14 @@ fun ProfileScreen(
 ) {
     val profileInfoState by viewModel.profileInfoState.collectAsState()
     val uploadState by viewModel.uploadState.collectAsState()
+    val photoGalleryState by viewModel.photoGalleryState.collectAsState()
 
     ProfileScreenContent(
         profile = profileInfoState.profile,
         isLoading = profileInfoState.isLoading,
         error = profileInfoState.error,
         isUploading = uploadState.isUploading,
+        photosCount = photoGalleryState.totalCount,
         onEditProfileClick = onEditProfileClick,
         onSettingsClick = { viewModel.openBluetoothSettings() },
         onLogoutClick = { viewModel.logout() },
@@ -112,6 +114,7 @@ fun ProfileScreenContent(
     isLoading: Boolean,
     error: String?,
     isUploading: Boolean = false,
+    photosCount: Int = 0,
     onEditProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onLogoutClick: () -> Unit,
@@ -176,7 +179,7 @@ fun ProfileScreenContent(
                     ProfileStats(
                         friendsCount = "1.2k",
                         followingCount = "850",
-                        photosCount = profile.photosCounter.toString()
+                        photosCount = photosCount.toString()
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))

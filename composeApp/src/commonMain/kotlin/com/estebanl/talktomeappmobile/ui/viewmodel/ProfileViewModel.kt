@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
+import com.estebanl.talktomeappmobile.data.network.models.UserPhotoResponse
 import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.messaging.messaging
@@ -19,7 +20,12 @@ data class ProfileUiState(
     val profile: ProfileResponse? = null,
     val isUploading: Boolean = false,
     val uploadSuccess: Boolean = false,
-    val uploadError: String? = null
+    val uploadError: String? = null,
+    val userPhotos: List<UserPhotoResponse> = emptyList(),
+    val isLoadingPhotos: Boolean = false,
+    val photosError: String? = null,
+    val currentPage: Int = 1,
+    val hasMorePhotos: Boolean = false
 )
 
 class ProfileViewModel(
@@ -33,6 +39,7 @@ class ProfileViewModel(
 
     init {
         loadProfile()
+        loadUserPhotos()
     }
 
     fun loadProfile() {
@@ -103,6 +110,8 @@ class ProfileViewModel(
                         uploadSuccess = true
                     )
                     loadProfile()
+                    // Reload photos after successful upload
+                    loadUserPhotos(page = 1, reset = true)
                 },
                 onFailure = { exception ->
                     _uiState.value = _uiState.value.copy(
@@ -111,6 +120,46 @@ class ProfileViewModel(
                     )
                 }
             )
+        }
+    }
+
+    fun loadUserPhotos(page: Int = 1, pageSize: Int = 10, reset: Boolean = false) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoadingPhotos = true,
+                photosError = null
+            )
+
+            val result = profileRepository.getUserPhotos(page, pageSize)
+
+            result.fold(
+                onSuccess = { response ->
+                    val photos = if (reset) {
+                        response.photos
+                    } else {
+                        _uiState.value.userPhotos + response.photos
+                    }
+
+                    _uiState.value = _uiState.value.copy(
+                        isLoadingPhotos = false,
+                        userPhotos = photos,
+                        currentPage = response.page,
+                        hasMorePhotos = response.hasMorePages
+                    )
+                },
+                onFailure = { exception ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoadingPhotos = false,
+                        photosError = exception.message ?: "Failed to load user photos"
+                    )
+                }
+            )
+        }
+    }
+
+    fun loadMorePhotos() {
+        if (!_uiState.value.isLoadingPhotos && _uiState.value.hasMorePhotos) {
+            loadUserPhotos(page = _uiState.value.currentPage + 1, reset = false)
         }
     }
 

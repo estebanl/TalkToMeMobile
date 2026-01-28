@@ -79,8 +79,16 @@ fun ProfileScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    // Use paginated photos if available, otherwise fallback to profile photos
+    val photos = if (uiState.userPhotos.isNotEmpty()) {
+        uiState.userPhotos.map { it.photoUrl }
+    } else {
+        uiState.profile?.photos ?: emptyList()
+    }
+
     ProfileScreenContent(
         profile = uiState.profile,
+        photos = photos,
         isLoading = uiState.isLoading,
         error = uiState.error,
         onEditProfileClick = onEditProfileClick,
@@ -103,6 +111,7 @@ fun ProfileScreen(
 @Composable
 fun ProfileScreenContent(
     profile: ProfileResponse?,
+    photos: List<String>,
     isLoading: Boolean,
     error: String?,
     onEditProfileClick: () -> Unit,
@@ -171,7 +180,7 @@ fun ProfileScreenContent(
                     Spacer(modifier = Modifier.height(32.dp))
 
                     PhotoGallerySection(
-                        photos = profile.photos,
+                        photos = photos,
                         onAddPhotoClick = onAddPhotoClick,
                         onViewAllClick = onViewAllPhotosClick
                     )
@@ -382,7 +391,7 @@ fun StatItem(
 
 @Composable
 fun PhotoGallerySection(
-    photos: List<String>?,
+    photos: List<String>,
     onAddPhotoClick: () -> Unit,
     onViewAllClick: () -> Unit
 ) {
@@ -432,14 +441,13 @@ fun PhotoGallerySection(
                 AddPhotoCard(onClick = onAddPhotoClick)
             }
 
-            val photoList = photos ?: emptyList()
-            items(photoList.take(8)) { photo ->
+            items(photos.take(8)) { photo ->
                 PhotoCard(photoUrl = photo)
             }
 
-            if (photoList.size > 8) {
+            if (photos.size > 8) {
                 item {
-                    MorePhotosCard(count = photoList.size - 8)
+                    MorePhotosCard(count = photos.size - 8)
                 }
             }
         }
@@ -516,6 +524,12 @@ fun ProfileScreenPreview() {
                 userIdHash = 12345L,
                 photosCounter = 10
             ),
+            photos = listOf(
+                "https://picsum.photos/seed/photo1/300",
+                "https://picsum.photos/seed/photo2/300",
+                "https://picsum.photos/seed/photo3/300",
+                "https://picsum.photos/seed/photo4/300"
+            ),
             isLoading = false,
             error = null,
             onEditProfileClick = {},
@@ -533,6 +547,7 @@ fun ProfileScreenLoadingPreview() {
     AppTheme {
         ProfileScreenContent(
             profile = null,
+            photos = emptyList(),
             isLoading = true,
             error = null,
             onEditProfileClick = {},
@@ -550,6 +565,7 @@ fun ProfileScreenErrorPreview() {
     AppTheme {
         ProfileScreenContent(
             profile = null,
+            photos = emptyList(),
             isLoading = false,
             error = "Failed to load profile",
             onEditProfileClick = {},

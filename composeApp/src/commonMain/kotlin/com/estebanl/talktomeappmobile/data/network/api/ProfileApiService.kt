@@ -87,5 +87,15 @@ class ProfileApiService(private val client: HttpClient) {
             ))
         }.body()
     }
+
+    suspend fun getUserPhotos(
+        page: Int = 1,
+        pageSize: Int = 10
+    ): CustomResponse<UserPhotosListResponse> {
+        return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_PHOTO}") {
+            parameter("page", page)
+            parameter("pageSize", pageSize)
+        }.body()
+    }
 }
 

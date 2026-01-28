@@ -87,3 +87,12 @@ data class UserPhotoResponse(
     val creationDate: String // ISO 8601 format
 )
 
+@Serializable
+data class UserPhotosListResponse(
+    val photos: List<UserPhotoResponse>,
+    val totalCount: Int,
+    val page: Int,
+    val pageSize: Int,
+    val hasMorePages: Boolean
+)
+

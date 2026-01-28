@@ -23,8 +23,6 @@ fun OutlinedSecureTextField(
     placeholder: @Composable (() -> Unit)? = null,
     enabled: Boolean = true,
     singleLine: Boolean = true,
-    unfocusedBorderColor: Color = Color.LightGray,
-    focusedBorderColor: Color = MaterialTheme.colorScheme.primary
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
     OutlinedTextField(
@@ -47,9 +45,5 @@ fun OutlinedSecureTextField(
             }
         },
         shape = RoundedCornerShape(12.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = unfocusedBorderColor,
-            focusedBorderColor = focusedBorderColor
-        )
     )
 }

@@ -1,13 +1,13 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,37 +24,42 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.estebanl.talktomeappmobile.data.file.FileData
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
+import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.ProfileViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -63,36 +68,45 @@ import talktomeappmobile.composeapp.generated.resources.Res
 import talktomeappmobile.composeapp.generated.resources.add
 import talktomeappmobile.composeapp.generated.resources.add_new
 import talktomeappmobile.composeapp.generated.resources.back
+import talktomeappmobile.composeapp.generated.resources.delete
 import talktomeappmobile.composeapp.generated.resources.edit_profile
 import talktomeappmobile.composeapp.generated.resources.following
 import talktomeappmobile.composeapp.generated.resources.friends
 import talktomeappmobile.composeapp.generated.resources.gallery
+import talktomeappmobile.composeapp.generated.resources.logout
 import talktomeappmobile.composeapp.generated.resources.my_profile
 import talktomeappmobile.composeapp.generated.resources.photos
 import talktomeappmobile.composeapp.generated.resources.settings
 import talktomeappmobile.composeapp.generated.resources.view_all
-import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel = koinViewModel(),
-    onBackClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onAddPhotoClick: () -> Unit = {},
-    onViewAllPhotosClick: () -> Unit = {}
+    onViewAllPhotosClick: () -> Unit = {},
+    onImagePick: ((String?, (FileData) -> Unit) -> Unit)? = null
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val profileInfoState by viewModel.profileInfoState.collectAsState()
+    val uploadState by viewModel.uploadState.collectAsState()
+    val photoGalleryState by viewModel.photoGalleryState.collectAsState()
 
     ProfileScreenContent(
-        profile = uiState.profile,
-        isLoading = uiState.isLoading,
-        error = uiState.error,
-        onBackClick = onBackClick,
+        profile = profileInfoState.profile,
+        isLoading = profileInfoState.isLoading,
+        error = profileInfoState.error,
+        isUploading = uploadState.isUploading,
+        photosCount = photoGalleryState.totalCount,
         onEditProfileClick = onEditProfileClick,
         onSettingsClick = { viewModel.openBluetoothSettings() },
-        onAddPhotoClick = onAddPhotoClick,
+        onLogoutClick = { viewModel.logout() },
+        onAddPhotoClick = {
+            // Platform-specific wrappers handle the upload
+            onImagePick?.invoke(null) { }
+        },
         onViewAllPhotosClick = onViewAllPhotosClick,
-        onRetry = { viewModel.loadProfile() }
+        onRetry = { viewModel.loadProfile() },
+        viewModel = viewModel
     )
 }
 
@@ -101,21 +115,25 @@ fun ProfileScreenContent(
     profile: ProfileResponse?,
     isLoading: Boolean,
     error: String?,
-    onBackClick: () -> Unit,
+    isUploading: Boolean = false,
+    photosCount: Int = 0,
     onEditProfileClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onLogoutClick: () -> Unit,
     onAddPhotoClick: () -> Unit,
     onViewAllPhotosClick: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    viewModel: ProfileViewModel? = null
 ) {
-    Scaffold(
-        topBar = {
-            ProfileTopBar(
-                onBackClick = onBackClick,
-                onMoreClick = onSettingsClick
-            )
-        }
-    ) { paddingValues ->
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                ProfileTopBar(
+                    onSettingsClick = onSettingsClick,
+                    onLogoutClick = onLogoutClick
+                )
+            }
+        ) { paddingValues ->
         when {
             isLoading -> {
                 Box(
@@ -163,19 +181,42 @@ fun ProfileScreenContent(
                     ProfileStats(
                         friendsCount = "1.2k",
                         followingCount = "850",
-                        photosCount = profile.photosCounter.toString()
+                        photosCount = photosCount.toString()
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    PhotoGallerySection(
-                        photos = profile.photos,
-                        onAddPhotoClick = onAddPhotoClick,
-                        onViewAllClick = onViewAllPhotosClick
-                    )
+                    // Use stateless version for previews (when viewModel is null)
+                    if (viewModel != null) {
+                        PhotoGallerySection(
+                            viewModel = viewModel,
+                            fallbackPhotos = profile.photos,
+                            onAddPhotoClick = onAddPhotoClick,
+                            onViewAllClick = onViewAllPhotosClick
+                        )
+                    } else {
+                        PhotoGallerySectionContent(
+                            photos = profile.photos.map { PhotoItem(id = null, url = it) },
+                            onAddPhotoClick = onAddPhotoClick,
+                            onViewAllClick = onViewAllPhotosClick
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(24.dp))
                 }
+            }
+        }
+    }
+        
+        // Upload progress indicator overlay
+        if (isUploading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
             }
         }
     }
@@ -184,49 +225,58 @@ fun ProfileScreenContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileTopBar(
-    onBackClick: () -> Unit,
-    onMoreClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onSettingsClick: () -> Unit,
+    onLogoutClick: () -> Unit
 ) {
+    var showMenu by remember { mutableStateOf(false) }
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color.White)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = stringResource(Res.string.my_profile),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .size(32.dp)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape)
-                    .padding(6.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
+    CenterAlignedTopAppBar(
+        title = {
             Text(
                 text = stringResource(Res.string.my_profile),
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
             )
-        }
-        IconButton(
-            onClick = onMoreClick,
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape)
-        ) {
-            Icon(
-                imageVector = Icons.Default.MoreVert,
-                contentDescription = stringResource(Res.string.settings),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
-    }
+        },
+        navigationIcon = {
+            IconButton(onClick = {}) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = stringResource(Res.string.back)
+                )
+            }
+        },
+        actions = {
+            Box {
+                IconButton(onClick = { showMenu = true }) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(Res.string.settings)
+                    )
+                }
+                
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.settings)) },
+                        onClick = {
+                            showMenu = false
+                            onSettingsClick()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.logout)) },
+                        onClick = {
+                            showMenu = false
+                            onLogoutClick()
+                        }
+                    )
+                }
+            }
+        },
+        windowInsets = WindowInsets(0.dp)
+    )
 }
 
 @Composable
@@ -251,8 +301,7 @@ fun ProfileHeader(
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(CircleShape)
-                    .border(4.dp, Color.White, CircleShape),
+                    .clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
 
@@ -260,7 +309,6 @@ fun ProfileHeader(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
                     .align(Alignment.BottomEnd)
                     .offset(x = (-8).dp, y = (-8).dp)
             )
@@ -269,10 +317,9 @@ fun ProfileHeader(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "${profile.name}, 26",
-            fontSize = 32.sp,
+            text = "${profile.name}, ${profile.age}",
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = Color.Black
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -289,7 +336,6 @@ fun ProfileHeader(
             Text(
                 text = "2 miles away",
                 fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -299,7 +345,6 @@ fun ProfileHeader(
         Text(
             text = profile.about ?: "Exploring the city one cafe at a time.\nArchitect by day, photographer by night. ☕📷",
             fontSize = 14.sp,
-            color = Color.Gray,
             textAlign = TextAlign.Center,
             lineHeight = 20.sp
         )
@@ -312,35 +357,19 @@ fun ProfileHeader(
         ) {
             Button(
                 onClick = onEditProfileClick,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                ),
-                shape = RoundedCornerShape(16.dp)
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = stringResource(Res.string.edit_profile),
-                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
-
             Button(
                 onClick = onSettingsClick,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF5F5F5),
-                    contentColor = Color.Black
-                ),
-                shape = RoundedCornerShape(16.dp)
+                modifier = Modifier.weight(1f),
             ) {
                 Text(
                     text = stringResource(Res.string.settings),
-                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -358,9 +387,6 @@ fun ProfileStats(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         ),
@@ -378,7 +404,6 @@ fun ProfileStats(
             )
             VerticalDivider(
                 modifier = Modifier.height(60.dp),
-                color = Color(0xFFE0E0E0)
             )
             StatItem(
                 count = followingCount,
@@ -386,7 +411,6 @@ fun ProfileStats(
             )
             VerticalDivider(
                 modifier = Modifier.height(60.dp),
-                color = Color(0xFFE0E0E0)
             )
             StatItem(
                 count = photosCount,
@@ -409,13 +433,11 @@ fun StatItem(
             text = count,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = label,
             fontSize = 12.sp,
-            color = Color.Gray,
             fontWeight = FontWeight.Medium
         )
     }
@@ -423,9 +445,40 @@ fun StatItem(
 
 @Composable
 fun PhotoGallerySection(
-    photos: List<String>?,
+    viewModel: ProfileViewModel,
+    fallbackPhotos: List<String>,
     onAddPhotoClick: () -> Unit,
     onViewAllClick: () -> Unit
+) {
+    val photoGalleryState by viewModel.photoGalleryState.collectAsState()
+    
+    // Convert UserPhotoResponse to simple photo items with ID
+    val photoItems = if (photoGalleryState.photos.isNotEmpty()) {
+        photoGalleryState.photos.map { PhotoItem(id = it.id, url = it.photoUrl) }
+    } else {
+        fallbackPhotos.map { PhotoItem(id = null, url = it) }
+    }
+    
+    PhotoGallerySectionContent(
+        photos = photoItems,
+        onAddPhotoClick = onAddPhotoClick,
+        onViewAllClick = onViewAllClick,
+        onDeletePhoto = { photoId -> viewModel.deletePhoto(photoId) }
+    )
+}
+
+// Simple data class to hold photo info
+data class PhotoItem(
+    val id: String?,
+    val url: String
+)
+
+@Composable
+fun PhotoGallerySectionContent(
+    photos: List<PhotoItem>,
+    onAddPhotoClick: () -> Unit,
+    onViewAllClick: () -> Unit,
+    onDeletePhoto: ((String) -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -441,7 +494,6 @@ fun PhotoGallerySection(
                 text = stringResource(Res.string.gallery),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color.Black
             )
 
             Row(
@@ -451,14 +503,12 @@ fun PhotoGallerySection(
                     text = "+ ${stringResource(Res.string.add)}",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable { onAddPhotoClick() }
                 )
                 Text(
                     text = stringResource(Res.string.view_all),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.Gray,
                     modifier = Modifier.clickable { onViewAllClick() }
                 )
             }
@@ -476,14 +526,17 @@ fun PhotoGallerySection(
                 AddPhotoCard(onClick = onAddPhotoClick)
             }
 
-            val photoList = photos ?: emptyList()
-            items(photoList.take(8)) { photo ->
-                PhotoCard(photoUrl = photo)
+            items(photos.take(8)) { photo ->
+                PhotoCard(
+                    photoUrl = photo.url,
+                    photoId = photo.id,
+                    onDelete = onDeletePhoto
+                )
             }
 
-            if (photoList.size > 8) {
+            if (photos.size > 8) {
                 item {
-                    MorePhotosCard(count = photoList.size - 8)
+                    MorePhotosCard(count = photos.size - 8)
                 }
             }
         }
@@ -496,8 +549,6 @@ fun AddPhotoCard(onClick: () -> Unit) {
         modifier = Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
@@ -505,31 +556,61 @@ fun AddPhotoCard(onClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = "🖼️",
-                fontSize = 32.sp
-            )
+            IconButton(onClick = onClick){
+                Icon(imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(Res.string.settings),
+                    modifier = Modifier.fillMaxSize())
+            }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(Res.string.add_new),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary
             )
         }
     }
 }
 
 @Composable
-fun PhotoCard(photoUrl: String) {
-    AsyncImage(
-        model = photoUrl,
-        contentDescription = null,
+fun PhotoCard(
+    photoUrl: String,
+    photoId: String? = null,
+    onDelete: ((String) -> Unit)? = null
+) {
+    Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp)),
-        contentScale = ContentScale.Crop
-    )
+            .clip(RoundedCornerShape(12.dp))
+    ) {
+        AsyncImage(
+            model = photoUrl,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        
+        // Show delete button only if photoId and onDelete are provided
+        if (photoId != null && onDelete != null) {
+            IconButton(
+                onClick = { onDelete(photoId) },
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+                    .size(32.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+                        shape = CircleShape
+                    )
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(Res.string.delete),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -537,15 +618,13 @@ fun MorePhotosCard(count: Int) {
     Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color(0x80000000)),
+            .clip(RoundedCornerShape(12.dp)),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = "+$count",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
         )
     }
 }
@@ -567,9 +646,9 @@ fun ProfileScreenPreview() {
             ),
             isLoading = false,
             error = null,
-            onBackClick = {},
             onEditProfileClick = {},
             onSettingsClick = {},
+            onLogoutClick = {},
             onAddPhotoClick = {},
             onViewAllPhotosClick = {},
             onRetry = {}
@@ -585,9 +664,9 @@ fun ProfileScreenLoadingPreview() {
             profile = null,
             isLoading = true,
             error = null,
-            onBackClick = {},
             onEditProfileClick = {},
             onSettingsClick = {},
+            onLogoutClick = {},
             onAddPhotoClick = {},
             onViewAllPhotosClick = {},
             onRetry = {}
@@ -603,9 +682,9 @@ fun ProfileScreenErrorPreview() {
             profile = null,
             isLoading = false,
             error = "Failed to load profile",
-            onBackClick = {},
             onEditProfileClick = {},
             onSettingsClick = {},
+            onLogoutClick = {},
             onAddPhotoClick = {},
             onViewAllPhotosClick = {},
             onRetry = {}
@@ -618,8 +697,8 @@ fun ProfileScreenErrorPreview() {
 fun ProfileTopBarPreview() {
     AppTheme {
         ProfileTopBar(
-            onBackClick = {},
-            onMoreClick = {}
+            onSettingsClick = {},
+            onLogoutClick = {}
         )
     }
 }
@@ -672,21 +751,22 @@ fun StatItemPreview() {
 @Composable
 fun PhotoGallerySectionPreview() {
     AppTheme {
-        PhotoGallerySection(
+        PhotoGallerySectionContent(
             photos = listOf(
-                "https://picsum.photos/seed/photo1/300",
-                "https://picsum.photos/seed/photo2/300",
-                "https://picsum.photos/seed/photo3/300",
-                "https://picsum.photos/seed/photo4/300",
-                "https://picsum.photos/seed/photo5/300",
-                "https://picsum.photos/seed/photo6/300",
-                "https://picsum.photos/seed/photo7/300",
-                "https://picsum.photos/seed/photo8/300",
-                "https://picsum.photos/seed/photo9/300",
-                "https://picsum.photos/seed/photo10/300"
+                PhotoItem("1", "https://picsum.photos/seed/photo1/300"),
+                PhotoItem("2", "https://picsum.photos/seed/photo2/300"),
+                PhotoItem("3", "https://picsum.photos/seed/photo3/300"),
+                PhotoItem("4", "https://picsum.photos/seed/photo4/300"),
+                PhotoItem("5", "https://picsum.photos/seed/photo5/300"),
+                PhotoItem("6", "https://picsum.photos/seed/photo6/300"),
+                PhotoItem("7", "https://picsum.photos/seed/photo7/300"),
+                PhotoItem("8", "https://picsum.photos/seed/photo8/300"),
+                PhotoItem("9", "https://picsum.photos/seed/photo9/300"),
+                PhotoItem("10", "https://picsum.photos/seed/photo10/300")
             ),
             onAddPhotoClick = {},
-            onViewAllClick = {}
+            onViewAllClick = {},
+            onDeletePhoto = { }
         )
     }
 }

@@ -18,6 +18,7 @@ object ApiConstants {
         const val USER_FOUND_BLUETOOTH = "/api/user/getUsersFoundByBluetooth"
 
         const val USER_PROFILE_PHOTO = "/api/User/ProfilePhoto"
+        const val USER_PHOTO = "/api/UserPhoto"
         const val USER_FCM_TOKEN = "/api/User/FCMToken"
 
         const val PROFILE_GET_BY_USERNAME = "/api/profile/getProfileByUsername"

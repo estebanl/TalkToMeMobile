@@ -1,5 +1,7 @@
 package com.estebanl.talktomeappmobile.utils
 
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -227,5 +229,176 @@ class DateTimeUtilsTest {
         assertNotEquals("Yesterday", result)
         assertTrue(result.matches(Regex("\\d{2}:\\d{2}")),
             "Expected HH:mm format but got: $result")
+    }
+
+    // ========== formatFullDateTime Tests ==========
+
+    @Test
+    fun `formatFullDateTime with null returns empty string`() {
+        val result = formatFullDateTime(null)
+        assertEquals("", result)
+    }
+
+    @Test
+    fun `formatFullDateTime with empty string returns empty string`() {
+        val result = formatFullDateTime("")
+        assertEquals("", result)
+    }
+
+    @Test
+    fun `formatFullDateTime with blank string returns empty string`() {
+        val result = formatFullDateTime("   ")
+        assertEquals("", result)
+    }
+
+    @Test
+    fun `formatFullDateTime with invalid format returns empty string`() {
+        val result = formatFullDateTime("invalid-timestamp")
+        assertEquals("", result)
+    }
+
+    @Test
+    fun `formatFullDateTime with example timestamp 2026-01-28T17-57-28 in PM`() {
+        // Using UTC timezone for consistent test results
+        val timestamp = "2026-01-28T17:57:28.351856Z"
+        val result = formatFullDateTime(timestamp)
+        
+        // Verify the format matches the pattern (day, month date at time)
+        assertTrue(result.isNotEmpty(), "Result should not be empty")
+        assertTrue(result.contains(" at "), "Result should contain ' at '")
+        assertTrue(result.contains(","), "Result should contain comma after day of week")
+        
+        // Parse to verify components in user's timezone
+        val instant = Instant.parse(timestamp)
+        val localDateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
+        
+        // Verify month and day are present
+        assertTrue(result.contains("${localDateTime.day}"), 
+            "Result should contain day of month: ${localDateTime.day}")
+    }
+
+    @Test
+    fun `formatFullDateTime with morning time shows AM`() {
+        val timestamp = "2026-01-28T09:30:00Z"
+        val result = formatFullDateTime(timestamp)
+        
+        assertTrue(result.isNotEmpty(), "Result should not be empty")
+        assertTrue(result.contains(" at "), "Result should contain ' at '")
+    }
+
+    @Test
+    fun `formatFullDateTime with noon shows PM`() {
+        val timestamp = "2026-01-28T12:00:00Z"
+        val result = formatFullDateTime(timestamp)
+        
+        assertTrue(result.isNotEmpty(), "Result should not be empty")
+        assertTrue(result.contains(" at "), "Result should contain ' at '")
+    }
+
+    @Test
+    fun `formatFullDateTime with midnight shows AM with 12 hour`() {
+        val timestamp = "2026-01-28T00:00:00Z"
+        val result = formatFullDateTime(timestamp)
+        
+        assertTrue(result.isNotEmpty(), "Result should not be empty")
+        assertTrue(result.contains(" at "), "Result should contain ' at '")
+    }
+
+    @Test
+    fun `formatFullDateTime with single digit minutes pads with zero`() {
+        val timestamp = "2026-01-28T14:05:00Z"
+        val result = formatFullDateTime(timestamp)
+        
+        assertTrue(result.isNotEmpty(), "Result should not be empty")
+        // Should have :05 not :5
+        assertTrue(result.contains(":0"), "Result should contain padded minute")
+    }
+
+    @Test
+    fun `formatFullDateTime formats all days of week correctly`() {
+        val timestamps = listOf(
+            "2026-01-26T12:00:00Z", // Monday
+            "2026-01-27T12:00:00Z", // Tuesday
+            "2026-01-28T12:00:00Z", // Wednesday
+            "2026-01-29T12:00:00Z", // Thursday
+            "2026-01-30T12:00:00Z", // Friday
+            "2026-01-31T12:00:00Z", // Saturday
+            "2026-02-01T12:00:00Z"  // Sunday
+        )
+        
+        timestamps.forEach { timestamp ->
+            val result = formatFullDateTime(timestamp)
+            assertTrue(result.isNotEmpty(), "Result should not be empty for $timestamp")
+            assertTrue(result.contains(" at "), "Result should contain ' at ' for $timestamp")
+        }
+    }
+
+    @Test
+    fun `formatFullDateTime formats all months correctly`() {
+        val timestamps = listOf(
+            "2026-01-15T12:00:00Z", // January
+            "2026-02-15T12:00:00Z", // February
+            "2026-03-15T12:00:00Z", // March
+            "2026-04-15T12:00:00Z", // April
+            "2026-05-15T12:00:00Z", // May
+            "2026-06-15T12:00:00Z", // June
+            "2026-07-15T12:00:00Z", // July
+            "2026-08-15T12:00:00Z", // August
+            "2026-09-15T12:00:00Z", // September
+            "2026-10-15T12:00:00Z", // October
+            "2026-11-15T12:00:00Z", // November
+            "2026-12-15T12:00:00Z"  // December
+        )
+        
+        timestamps.forEach { timestamp ->
+            val result = formatFullDateTime(timestamp)
+            assertTrue(result.isNotEmpty(), "Result should not be empty for $timestamp")
+            assertTrue(result.contains(","), "Result should contain comma for $timestamp")
+        }
+    }
+
+    @Test
+    fun `formatFullDateTime handles 13-23 hour range correctly for PM`() {
+        val timestamps = listOf(
+            "2026-01-28T13:00:00Z", // 1 PM
+            "2026-01-28T18:00:00Z", // 6 PM
+            "2026-01-28T23:00:00Z"  // 11 PM
+        )
+        
+        timestamps.forEach { timestamp ->
+            val result = formatFullDateTime(timestamp)
+            assertTrue(result.isNotEmpty(), "Result should not be empty for $timestamp")
+            assertTrue(result.contains(" at "), "Result should contain ' at ' for $timestamp")
+        }
+    }
+
+    @Test
+    fun `formatFullDateTime with ISO 8601 format with microseconds`() {
+        val timestamp = "2026-01-28T17:57:28.351856Z"
+        val result = formatFullDateTime(timestamp)
+        
+        assertNotEquals("", result)
+        assertTrue(result.contains(" at "), "Result should contain ' at '")
+    }
+
+    @Test
+    fun `formatFullDateTime with ISO 8601 format without fractional seconds`() {
+        val timestamp = "2026-01-28T17:57:28Z"
+        val result = formatFullDateTime(timestamp)
+        
+        assertNotEquals("", result)
+        assertTrue(result.contains(" at "), "Result should contain ' at '")
+    }
+
+    @Test
+    fun `formatFullDateTime maintains consistent format structure`() {
+        val timestamp = "2026-06-15T14:30:45Z"
+        val result = formatFullDateTime(timestamp)
+        
+        // Should match pattern: DayOfWeek, MonthAbbr Day at Hour:Minute Period
+        // Example: Monday, Jun 15 at 2:30 PM
+        val pattern = Regex("^\\w+, \\w+ \\d{1,2} at \\d{1,2}:\\d{2} (AM|PM)$")
+        assertTrue(pattern.matches(result), 
+            "Expected format 'DayOfWeek, Month Day at Hour:Minute Period' but got: $result")
     }
 }

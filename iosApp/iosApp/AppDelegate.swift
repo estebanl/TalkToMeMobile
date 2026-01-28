@@ -62,8 +62,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
         // Send token to your backend server if needed
         if let token = fcmToken {
-            // TODO: Send FCM token to your backend
-            // userRepository.updateFcmToken(userName: userName, token: token)
+            print("FCM Token: \(token)")
         }
     }
     

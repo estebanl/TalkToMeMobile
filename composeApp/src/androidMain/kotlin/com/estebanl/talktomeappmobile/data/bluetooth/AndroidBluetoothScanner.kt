@@ -53,7 +53,7 @@ class AndroidBluetoothScanner(private val context: Context) : IBluetoothScanner,
         _discoveredDevicesFlow.value = emptyList()
 
         Log.d(TAG, "Starting iBeacon scan - Bluetooth: ON, Location: ON, Permissions: OK")
-        Log.d(TAG, "Looking for beacons with UUID: ${BluetoothManager.IBEACON_UUID}")
+        Log.d(TAG, "Looking for beacons with UUID: ${IBluetoothManager.IBEACON_UUID}")
 
         beaconManager.startRangingBeacons(activeRegion)
         Log.d(TAG, "Beacon ranging started for region: ${activeRegion.uniqueId}")

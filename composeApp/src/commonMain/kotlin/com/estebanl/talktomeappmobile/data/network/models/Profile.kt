@@ -1,6 +1,8 @@
 package com.estebanl.talktomeappmobile.data.network.models
 
 import kotlinx.serialization.Serializable
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Serializable
 data class Photo(
@@ -31,6 +33,13 @@ data class ProfileResponse(
 ) {
     val fullName: String get() = "$name $surname"
     val photos: List<String> = listOf("https://picsum.photos/seed/picsum/200/300","https://picsum.photos/seed/picsum/200/300","https://picsum.photos/seed/picsum/200/300","https://picsum.photos/seed/picsum/200/300")
+    val age = birthday?.let {
+        try {
+            (Clock.System.now() - Instant.parse(it)).inWholeDays / 365
+        } catch (_: Exception) {
+            null
+        }
+    }?.coerceAtLeast(18) ?: 18
 }
 
 @Serializable
@@ -67,5 +76,23 @@ data class UpdateWhoCanTalkProfileModel(
 data class ProfilePhotoResponse(
     val photoUrl: String = "",
     val userId: String? = null
+)
+
+@Serializable
+data class UserPhotoResponse(
+    val id: String,
+    val photoUrl: String,
+    val userId: String,
+    val description: String? = null,
+    val creationDate: String // ISO 8601 format
+)
+
+@Serializable
+data class UserPhotosListResponse(
+    val photos: List<UserPhotoResponse>,
+    val totalCount: Int,
+    val page: Int,
+    val pageSize: Int,
+    val hasMorePages: Boolean
 )
 

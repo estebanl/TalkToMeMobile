@@ -3,7 +3,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.bluetooth.BeaconDataEncoder
-import com.estebanl.talktomeappmobile.data.bluetooth.BluetoothManager
+import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothManager
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothAdvertiser
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothScanner
@@ -103,7 +103,7 @@ class UsersAroundViewModel(
                 if (isReady){
                     logger.d("UsersAroundViewModel", "isReady: $isReady")
                     delay(1000)
-                    startAdvertising()
+                    //startAdvertising()
                 }
             }
         }
@@ -165,7 +165,7 @@ class UsersAroundViewModel(
             _uiState.value = _uiState.value.copy(isEnrichingData = true)
 
             devices.forEach { device ->
-                if (BluetoothManager.isTalkToMeBeacon(device.proximityUUID) && !device.isEnriched) {
+                if (IBluetoothManager.isTalkToMeBeacon(device.proximityUUID) && !device.isEnriched) {
 
                     val result = profileRepository.getProfilesByHashIds(listOf(device.userHashId), _uiState.value.userGenderId)
 

@@ -66,5 +66,40 @@ class ProfileApiService(private val client: HttpClient) {
             ))
         }.body()
     }
+
+    suspend fun uploadUserPhoto(
+        photoData: ByteArray,
+        photoFileName: String,
+        photoMimeType: String,
+        description: String? = null
+    ): CustomResponse<UserPhotoResponse> {
+        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_PHOTO}") {
+            setBody(MultiPartFormDataContent(
+                formData {
+                    append("photo", photoData, Headers.build {
+                        append(HttpHeaders.ContentType, photoMimeType)
+                        append(HttpHeaders.ContentDisposition, "filename=\"${photoFileName}\"")
+                    })
+                    description?.let {
+                        append("description", it)
+                    }
+                }
+            ))
+        }.body()
+    }
+
+    suspend fun getUserPhotos(
+        page: Int = 1,
+        pageSize: Int = 10
+    ): CustomResponse<UserPhotosListResponse> {
+        return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_PHOTO}") {
+            parameter("page", page)
+            parameter("pageSize", pageSize)
+        }.body()
+    }
+
+    suspend fun deleteUserPhoto(photoId: String): CustomResponse<Unit> {
+        return client.delete("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_PHOTO}/$photoId").body()
+    }
 }
 

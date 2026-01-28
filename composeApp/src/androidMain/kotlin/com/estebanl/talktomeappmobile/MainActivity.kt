@@ -1,6 +1,7 @@
 package com.estebanl.talktomeappmobile
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -11,9 +12,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.core.content.ContextCompat
+import com.estebanl.talktomeappmobile.data.bluetooth.BeaconAdvertiserService
+import com.estebanl.talktomeappmobile.data.bluetooth.BleAdvertiserService
+import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.di.androidModule
 import com.estebanl.talktomeappmobile.di.appModule
 import com.estebanl.talktomeappmobile.firebase.FirebaseInitializer
+import kotlinx.coroutines.flow.first
 import org.koin.compose.KoinApplication
 import org.koin.compose.koinInject
 
@@ -52,12 +57,48 @@ class MainActivity : ComponentActivity() {
             }) {
                 // Initialize Firebase
                 val firebaseInitializer = koinInject<FirebaseInitializer>()
+                val userPreferencesManager = koinInject<UserPreferencesManager>()
+                
                 LaunchedEffect(Unit) {
                     firebaseInitializer.initialize()
+                    
+                    // Start BLE advertising service if user is logged in
+                    val isLoggedIn = userPreferencesManager.isLoggedIn.first()
+                    if (isLoggedIn) {
+                        startBleAdvertiserService()
+                    }
                 }
                 
                 App(onRequestBluetoothPermissions = { requestBluetoothPermissions() }, onRequestNotificationPermissions = { requestNotificationPermission() })
             }
+        }
+    }
+
+    private fun startBleAdvertiserService() {
+        Log.d(TAG, "Attempting to start BLE advertiser service")
+        
+        // Check if BLUETOOTH_ADVERTISE permission is granted
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADVERTISE) != PackageManager.PERMISSION_GRANTED) {
+                Log.e(TAG, "BLUETOOTH_ADVERTISE permission not granted, cannot start service")
+                return
+            }
+        }
+        
+        try {
+            val intent = Intent(this, BleAdvertiserService::class.java)
+            ContextCompat.startForegroundService(this, intent)
+            Log.d(TAG, "BLE advertiser service started successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to start BLE advertiser service", e)
+        }
+
+        try {
+            val intent = Intent(this, BeaconAdvertiserService::class.java)
+            ContextCompat.startForegroundService(this, intent)
+            Log.d(TAG, "iBeacon advertiser service started successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to start iBeacon advertiser service", e)
         }
     }
 

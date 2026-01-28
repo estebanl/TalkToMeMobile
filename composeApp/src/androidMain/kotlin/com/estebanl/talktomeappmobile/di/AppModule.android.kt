@@ -3,9 +3,11 @@ package com.estebanl.talktomeappmobile.di
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.estebanl.talktomeappmobile.data.bluetooth.AndroidBasicAdvertiser
 import com.estebanl.talktomeappmobile.data.bluetooth.AndroidBluetoothAdvertiser
 import com.estebanl.talktomeappmobile.data.bluetooth.AndroidBluetoothPermissions
 import com.estebanl.talktomeappmobile.data.bluetooth.AndroidBluetoothScanner
+import com.estebanl.talktomeappmobile.data.bluetooth.BasicAdvertiser
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothAdvertiser
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothScanner
@@ -19,4 +21,5 @@ fun androidModule(context: Context) = module {
     single<IBluetoothScanner> { AndroidBluetoothScanner(context) }
     single<DataStore<Preferences>> { createDataStore(context) }
     single { FirebaseInitializer(context) }
+    single<BasicAdvertiser>{AndroidBasicAdvertiser(context = context, logger = get())}
 }

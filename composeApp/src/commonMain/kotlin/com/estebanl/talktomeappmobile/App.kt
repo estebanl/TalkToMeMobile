@@ -1,20 +1,29 @@
 package com.estebanl.talktomeappmobile
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextOverflow
-import coil3.compose.AsyncImage
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.layout.size
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -25,25 +34,29 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import coil3.compose.AsyncImage
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.notifications.FcmManager
 import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.ui.components.LoadingScreen
-import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ChatMessageScreen
+import com.estebanl.talktomeappmobile.ui.screens.ChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.ConfirmAccountScreen
+import com.estebanl.talktomeappmobile.ui.screens.DemoScreen
+import com.estebanl.talktomeappmobile.ui.screens.FindUsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.LoginScreen
+import com.estebanl.talktomeappmobile.ui.screens.PlatformProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.PlatformUpdateProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.RankingScreen
 import com.estebanl.talktomeappmobile.ui.screens.RegisterScreen
 import com.estebanl.talktomeappmobile.ui.screens.ResetPasswordScreen
-import com.estebanl.talktomeappmobile.ui.screens.FindUsersScreen
-import com.estebanl.talktomeappmobile.ui.screens.ProfileScreen
 import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.UsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
 import com.estebanl.talktomeappmobile.ui.theme.AppTheme
+import com.estebanl.talktomeappmobile.ui.viewmodel.AppViewModel
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import kotlin.reflect.KClass
 
 
@@ -90,7 +103,8 @@ object NavItems {
 }
 
 @Composable
-fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationPermissions: (() -> Unit) = {}) {
+fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationPermissions: (() -> Unit) = {},
+        appViewModel: AppViewModel = koinViewModel()) {
     AppTheme {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
@@ -171,6 +185,10 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                 startDestination = startDestination,
                 modifier = Modifier.padding(innerPadding)
             ) {
+                composable<DemoRoute> {
+                    DemoScreen()
+                }
+
                 composable<LoginRoute> {
                     LoginScreen(
                         onLoginSuccess = {
@@ -265,12 +283,9 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                     )
                 }
                 composable<ProfileRoute> {
-                    ProfileScreen(
-                        onBackClick = { navController.popBackStack() },
+                    PlatformProfileScreen(
                         onEditProfileClick = {
                             navController.navigate(UpdateProfileRoute())
-                        },
-                        onAddPhotoClick = {
                         },
                         onViewAllPhotosClick = {
                         }
@@ -280,6 +295,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                     PlatformUpdateProfileScreen(
                         onBackClick = { navController.popBackStack() },
                         onLogout = {
+                            appViewModel.logout()
                             navController.navigate(LoginRoute()) {
                                 popUpTo(0) { inclusive = true }
                             }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
@@ -37,7 +39,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,7 +74,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
-import talktomeappmobile.composeapp.generated.resources.active
 import talktomeappmobile.composeapp.generated.resources.away
 import talktomeappmobile.composeapp.generated.resources.bluetooth_disabled
 import talktomeappmobile.composeapp.generated.resources.bluetooth_disabled_message
@@ -80,7 +83,6 @@ import talktomeappmobile.composeapp.generated.resources.content_desc_profile_pho
 import talktomeappmobile.composeapp.generated.resources.dismiss
 import talktomeappmobile.composeapp.generated.resources.found
 import talktomeappmobile.composeapp.generated.resources.grant_permissions
-import talktomeappmobile.composeapp.generated.resources.inactive
 import talktomeappmobile.composeapp.generated.resources.nearby_people
 import talktomeappmobile.composeapp.generated.resources.open_settings
 import talktomeappmobile.composeapp.generated.resources.permissions_required
@@ -147,7 +149,6 @@ fun UsersAroundContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -210,96 +211,40 @@ fun UsersAroundContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HeaderSection(
     isBluetoothEnabled: Boolean,
     onRequestPermissions: () -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.weight(1f)
-            ) {
+    CenterAlignedTopAppBar(
+        title = {
+            Text(
+                text = stringResource(Res.string.bluetooth_discovery),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                overflow = TextOverflow.MiddleEllipsis
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = {}) {
                 Icon(
                     imageVector = Icons.Default.Bluetooth,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    contentDescription = stringResource(Res.string.bluetooth_discovery),
+                    tint = if (isBluetoothEnabled)  MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                 )
-
-                Column {
-                    Text(
-                        text = stringResource(Res.string.bluetooth_discovery),
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Surface(
-                        shape = RoundedCornerShape(4.dp),
-                        color = if (isBluetoothEnabled)
-                            MaterialTheme.colorScheme.primaryContainer
-                        else
-                            MaterialTheme.colorScheme.surfaceVariant
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (isBluetoothEnabled)
-                                            MaterialTheme.colorScheme.primary
-                                        else
-                                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                    )
-                            )
-                            Text(
-                                text = if (isBluetoothEnabled)
-                                    stringResource(Res.string.active)
-                                else
-                                    stringResource(Res.string.inactive),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp
-                                ),
-                                color = if (isBluetoothEnabled)
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
             }
-
+        },
+        actions = {
             IconButton(onClick = onRequestPermissions) {
                 Icon(
                     imageVector = Icons.Default.Settings,
-                    contentDescription = stringResource(Res.string.settings),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    contentDescription = stringResource(Res.string.settings)
                 )
             }
-        }
-    }
+        },
+        windowInsets = WindowInsets(0.dp)
+    )
 }
 
 @Composable
@@ -345,7 +290,6 @@ fun BluetoothDisabledState(
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontWeight = FontWeight.Bold
             ),
-            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
 
@@ -368,9 +312,6 @@ fun BluetoothDisabledState(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
-            ),
             shape = RoundedCornerShape(28.dp)
         ) {
             Icon(
@@ -399,7 +340,7 @@ fun IdleState(
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceEvenly
     ) {
@@ -408,11 +349,9 @@ fun IdleState(
 
         Text(
             text = stringResource(Res.string.ready_to_discover),
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontWeight = FontWeight.Bold
-            ),
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            autoSize = TextAutoSize.StepBased(MaterialTheme.typography.titleSmall.fontSize, MaterialTheme.typography.titleLarge.fontSize)
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -420,7 +359,6 @@ fun IdleState(
         Text(
             text = stringResource(Res.string.tap_button_to_start),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
@@ -596,9 +534,6 @@ fun ScanningState(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
-            ),
             shape = RoundedCornerShape(28.dp)
         ) {
             Icon(
@@ -635,19 +570,16 @@ fun ScanningState(
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontWeight = FontWeight.Bold
                 ),
-                color = MaterialTheme.colorScheme.onBackground
             )
 
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(
                     text = "${devices.size} ${stringResource(Res.string.found)}",
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold
                     ),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
@@ -752,9 +684,6 @@ fun UserCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
     ) {
         Row(
             modifier = Modifier
@@ -778,13 +707,11 @@ fun UserCard(
                 Box(
                     modifier = Modifier
                         .size(60.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = initials,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold
                         )
@@ -801,7 +728,6 @@ fun UserCard(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -814,7 +740,6 @@ fun UserCard(
                         imageVector = Icons.Default.LocationOn,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.primary
                     )
 
                     val distance = device.rssi?.let { rssi ->
@@ -829,16 +754,12 @@ fun UserCard(
                     Text(
                         text = "$distance ${stringResource(Res.string.away)}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
             Button(
                 onClick = onChatClick,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary
-                ),
                 shape = RoundedCornerShape(20.dp),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
             ) {

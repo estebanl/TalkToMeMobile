@@ -2,15 +2,44 @@ package com.estebanl.talktomeappmobile.ui.screens
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,17 +48,36 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.stringResource
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.ui.components.OutlinedSecureTextField
 import com.estebanl.talktomeappmobile.ui.components.RoundedSnackbarHost
 import com.estebanl.talktomeappmobile.ui.theme.AppTheme
 import com.estebanl.talktomeappmobile.ui.viewmodel.RegisterViewModel
 import com.estebanl.talktomeappmobile.utils.formatDateForDisplay
-import talktomeappmobile.composeapp.generated.resources.Res
-import org.koin.compose.viewmodel.koinViewModel
-import talktomeappmobile.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.viewmodel.koinViewModel
+import talktomeappmobile.composeapp.generated.resources.Res
+import talktomeappmobile.composeapp.generated.resources.birthday
+import talktomeappmobile.composeapp.generated.resources.both
+import talktomeappmobile.composeapp.generated.resources.cancel
+import talktomeappmobile.composeapp.generated.resources.connect_with_people_near_you
+import talktomeappmobile.composeapp.generated.resources.email
+import talktomeappmobile.composeapp.generated.resources.email_placeholder
+import talktomeappmobile.composeapp.generated.resources.female
+import talktomeappmobile.composeapp.generated.resources.gender_other
+import talktomeappmobile.composeapp.generated.resources.i_am_interested_in
+import talktomeappmobile.composeapp.generated.resources.join_now
+import talktomeappmobile.composeapp.generated.resources.join_the_community
+import talktomeappmobile.composeapp.generated.resources.male
+import talktomeappmobile.composeapp.generated.resources.my_gender
+import talktomeappmobile.composeapp.generated.resources.name
+import talktomeappmobile.composeapp.generated.resources.ok
+import talktomeappmobile.composeapp.generated.resources.password
+import talktomeappmobile.composeapp.generated.resources.password_placeholder
+import talktomeappmobile.composeapp.generated.resources.select_your_birthday
+import talktomeappmobile.composeapp.generated.resources.surname
+import talktomeappmobile.composeapp.generated.resources.terms_agreement
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -172,19 +220,18 @@ private fun RegisterHeader(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
-                tint = Color.Black
             )
         }
         Column(modifier = Modifier.padding(start = 8.dp, top = 8.dp)) {
             Text(
                 text = stringResource(Res.string.join_the_community),
-                fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge,
+                autoSize = TextAutoSize.StepBased(MaterialTheme.typography.titleSmall.fontSize,MaterialTheme.typography.titleLarge.fontSize),
             )
             Text(
                 text = stringResource(Res.string.connect_with_people_near_you),
-                fontSize = 16.sp,
-                color = Color.Gray,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
     }
@@ -222,10 +269,6 @@ private fun RegisterFormFields(
             singleLine = true,
             enabled = !isLoading,
             shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = Color.LightGray,
-                focusedBorderColor = MaterialTheme.colorScheme.primary
-            )
         )
 
         OutlinedTextField(
@@ -237,10 +280,6 @@ private fun RegisterFormFields(
             singleLine = true,
             enabled = !isLoading,
             shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = Color.LightGray,
-                focusedBorderColor = MaterialTheme.colorScheme.primary
-            )
         )
     }
 
@@ -255,11 +294,7 @@ private fun RegisterFormFields(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
         singleLine = true,
         enabled = !isLoading,
-        shape = RoundedCornerShape(12.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = Color.LightGray,
-            focusedBorderColor = MaterialTheme.colorScheme.primary
-        )
+        shape = RoundedCornerShape(12.dp)
     )
 
     OutlinedSecureTextField(
@@ -270,9 +305,7 @@ private fun RegisterFormFields(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
-        enabled = !isLoading,
-        unfocusedBorderColor = Color.LightGray,
-        focusedBorderColor = MaterialTheme.colorScheme.primary
+        enabled = !isLoading
     )
 
     val datePickerState = rememberDatePickerState(
@@ -291,12 +324,6 @@ private fun RegisterFormFields(
         enabled = !isLoading,
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = Color.LightGray,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            disabledBorderColor = Color.LightGray,
-            disabledTextColor = MaterialTheme.colorScheme.onSurface
-        ),
         interactionSource = remember { MutableInteractionSource() }
             .also { interactionSource ->
                 LaunchedEffect(interactionSource) {
@@ -349,7 +376,6 @@ private fun GenderSelectionSection(
         text = stringResource(Res.string.my_gender),
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        color = Color.Gray,
         modifier = Modifier.padding(horizontal = 24.dp)
     )
 
@@ -367,7 +393,6 @@ private fun GenderSelectionSection(
                     ?.let { onGenderSelected(it) }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
 
@@ -379,7 +404,6 @@ private fun GenderSelectionSection(
                     ?.let { onGenderSelected(it) }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
 
@@ -391,7 +415,6 @@ private fun GenderSelectionSection(
                     ?.let { onGenderSelected(it) }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
     }
@@ -408,7 +431,6 @@ private fun InterestedInSection(
         text = stringResource(Res.string.i_am_interested_in),
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        color = Color.Gray,
         modifier = Modifier.padding(horizontal = 24.dp)
     )
 
@@ -438,7 +460,6 @@ private fun InterestedInSection(
                 }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
 
@@ -456,7 +477,6 @@ private fun InterestedInSection(
                 }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
 
@@ -482,7 +502,6 @@ private fun InterestedInSection(
                 }
             },
             modifier = Modifier.weight(1f),
-            selectedColor = MaterialTheme.colorScheme.primary,
             enabled = !isLoading
         )
     }
@@ -496,7 +515,6 @@ private fun RegisterFooter(
     Text(
         text = stringResource(Res.string.terms_agreement),
         fontSize = 12.sp,
-        color = Color.Gray,
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
@@ -512,15 +530,10 @@ private fun RegisterFooter(
             .height(56.dp),
         enabled = !isLoading,
         shape = RoundedCornerShape(28.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-        )
     ) {
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
-                color = Color.White
             )
         } else {
             Text(
@@ -539,7 +552,6 @@ private fun GenderButton(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    selectedColor: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true
 ) {
     OutlinedButton(
@@ -548,10 +560,10 @@ private fun GenderButton(
         enabled = enabled,
         shape = RoundedCornerShape(24.dp),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (isSelected) selectedColor else Color.Transparent,
-            contentColor = if (isSelected) Color.White else Color.Gray,
-            disabledContainerColor = if (isSelected) selectedColor.copy(alpha = 0.6f) else Color.Transparent,
-            disabledContentColor = if (isSelected) Color.White.copy(alpha = 0.6f) else Color.Gray.copy(alpha = 0.6f)
+            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+            contentColor = if (isSelected) Color.White else Color.Unspecified,
+            disabledContainerColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else Color.Transparent,
+            disabledContentColor = if (isSelected) Color.White.copy(alpha = 0.6f) else Color.Unspecified
         ),
     ) {
         Text(

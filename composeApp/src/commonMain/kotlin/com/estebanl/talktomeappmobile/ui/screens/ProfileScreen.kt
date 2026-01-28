@@ -83,20 +83,12 @@ fun ProfileScreen(
     onViewAllPhotosClick: () -> Unit = {},
     onImagePick: ((String?, (FileData) -> Unit) -> Unit)? = null
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-
-    // Use paginated photos if available, otherwise fallback to profile photos
-    val photos = if (uiState.userPhotos.isNotEmpty()) {
-        uiState.userPhotos.map { it.photoUrl }
-    } else {
-        uiState.profile?.photos ?: emptyList()
-    }
+    val profileInfoState by viewModel.profileInfoState.collectAsState()
 
     ProfileScreenContent(
-        profile = uiState.profile,
-        photos = photos,
-        isLoading = uiState.isLoading,
-        error = uiState.error,
+        profile = profileInfoState.profile,
+        isLoading = profileInfoState.isLoading,
+        error = profileInfoState.error,
         onEditProfileClick = onEditProfileClick,
         onSettingsClick = { viewModel.openBluetoothSettings() },
         onLogoutClick = { viewModel.logout() },
@@ -105,14 +97,14 @@ fun ProfileScreen(
             onImagePick?.invoke(null) { }
         },
         onViewAllPhotosClick = onViewAllPhotosClick,
-        onRetry = { viewModel.loadProfile() }
+        onRetry = { viewModel.loadProfile() },
+        viewModel = viewModel
     )
 }
 
 @Composable
 fun ProfileScreenContent(
     profile: ProfileResponse?,
-    photos: List<String>,
     isLoading: Boolean,
     error: String?,
     onEditProfileClick: () -> Unit,
@@ -120,7 +112,8 @@ fun ProfileScreenContent(
     onLogoutClick: () -> Unit,
     onAddPhotoClick: () -> Unit,
     onViewAllPhotosClick: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    viewModel: ProfileViewModel? = null
 ) {
     Scaffold(
         topBar = {
@@ -182,11 +175,21 @@ fun ProfileScreenContent(
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    PhotoGallerySection(
-                        photos = photos,
-                        onAddPhotoClick = onAddPhotoClick,
-                        onViewAllClick = onViewAllPhotosClick
-                    )
+                    // Use stateless version for previews (when viewModel is null)
+                    if (viewModel != null) {
+                        PhotoGallerySection(
+                            viewModel = viewModel,
+                            fallbackPhotos = profile.photos,
+                            onAddPhotoClick = onAddPhotoClick,
+                            onViewAllClick = onViewAllPhotosClick
+                        )
+                    } else {
+                        PhotoGallerySectionContent(
+                            photos = profile.photos,
+                            onAddPhotoClick = onAddPhotoClick,
+                            onViewAllClick = onViewAllPhotosClick
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(24.dp))
                 }
@@ -418,6 +421,26 @@ fun StatItem(
 
 @Composable
 fun PhotoGallerySection(
+    viewModel: ProfileViewModel,
+    fallbackPhotos: List<String>,
+    onAddPhotoClick: () -> Unit,
+    onViewAllClick: () -> Unit
+) {
+    val photoGalleryState by viewModel.photoGalleryState.collectAsState()
+    
+    PhotoGallerySectionContent(
+        photos = if (photoGalleryState.photos.isNotEmpty()) {
+            photoGalleryState.photos.map { it.photoUrl }
+        } else {
+            fallbackPhotos
+        },
+        onAddPhotoClick = onAddPhotoClick,
+        onViewAllClick = onViewAllClick
+    )
+}
+
+@Composable
+fun PhotoGallerySectionContent(
     photos: List<String>,
     onAddPhotoClick: () -> Unit,
     onViewAllClick: () -> Unit
@@ -551,12 +574,6 @@ fun ProfileScreenPreview() {
                 userIdHash = 12345L,
                 photosCounter = 10
             ),
-            photos = listOf(
-                "https://picsum.photos/seed/photo1/300",
-                "https://picsum.photos/seed/photo2/300",
-                "https://picsum.photos/seed/photo3/300",
-                "https://picsum.photos/seed/photo4/300"
-            ),
             isLoading = false,
             error = null,
             onEditProfileClick = {},
@@ -575,7 +592,6 @@ fun ProfileScreenLoadingPreview() {
     AppTheme {
         ProfileScreenContent(
             profile = null,
-            photos = emptyList(),
             isLoading = true,
             error = null,
             onEditProfileClick = {},
@@ -594,7 +610,6 @@ fun ProfileScreenErrorPreview() {
     AppTheme {
         ProfileScreenContent(
             profile = null,
-            photos = emptyList(),
             isLoading = false,
             error = "Failed to load profile",
             onEditProfileClick = {},
@@ -666,7 +681,7 @@ fun StatItemPreview() {
 @Composable
 fun PhotoGallerySectionPreview() {
     AppTheme {
-        PhotoGallerySection(
+        PhotoGallerySectionContent(
             photos = listOf(
                 "https://picsum.photos/seed/photo1/300",
                 "https://picsum.photos/seed/photo2/300",

@@ -14,18 +14,24 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-data class ProfileUiState(
+data class ProfileInfoState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val profile: ProfileResponse? = null,
-    val isUploading: Boolean = false,
-    val uploadSuccess: Boolean = false,
-    val uploadError: String? = null,
-    val userPhotos: List<UserPhotoResponse> = emptyList(),
+    val profile: ProfileResponse? = null
+)
+
+data class PhotoGalleryState(
+    val photos: List<UserPhotoResponse> = emptyList(),
     val isLoadingPhotos: Boolean = false,
     val photosError: String? = null,
     val currentPage: Int = 1,
     val hasMorePhotos: Boolean = false
+)
+
+data class UploadState(
+    val isUploading: Boolean = false,
+    val uploadSuccess: Boolean = false,
+    val uploadError: String? = null
 )
 
 class ProfileViewModel(
@@ -34,8 +40,14 @@ class ProfileViewModel(
     private val bluetoothPermissions: IBluetoothPermissions,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ProfileUiState())
-    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+    private val _profileInfoState = MutableStateFlow(ProfileInfoState())
+    val profileInfoState: StateFlow<ProfileInfoState> = _profileInfoState.asStateFlow()
+
+    private val _photoGalleryState = MutableStateFlow(PhotoGalleryState())
+    val photoGalleryState: StateFlow<PhotoGalleryState> = _photoGalleryState.asStateFlow()
+
+    private val _uploadState = MutableStateFlow(UploadState())
+    val uploadState: StateFlow<UploadState> = _uploadState.asStateFlow()
 
     init {
         loadProfile()
@@ -44,19 +56,19 @@ class ProfileViewModel(
 
     fun loadProfile() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            _profileInfoState.value = _profileInfoState.value.copy(isLoading = true, error = null)
 
             val result = profileRepository.getUser()
 
             result.fold(
                 onSuccess = { profile ->
-                    _uiState.value = _uiState.value.copy(
+                    _profileInfoState.value = _profileInfoState.value.copy(
                         isLoading = false,
                         profile = profile
                     )
                 },
                 onFailure = { exception ->
-                    _uiState.value = _uiState.value.copy(
+                    _profileInfoState.value = _profileInfoState.value.copy(
                         isLoading = false,
                         error = exception.message ?: "Failed to load profile"
                     )
@@ -67,7 +79,7 @@ class ProfileViewModel(
 
     fun uploadPhoto(photoData: ByteArray, fileName: String, mimeType: String, description: String? = null) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
+            _uploadState.value = _uploadState.value.copy(
                 isUploading = true,
                 uploadError = null,
                 uploadSuccess = false
@@ -77,14 +89,14 @@ class ProfileViewModel(
 
             result.fold(
                 onSuccess = { photoResponse ->
-                    _uiState.value = _uiState.value.copy(
+                    _uploadState.value = _uploadState.value.copy(
                         isUploading = false,
                         uploadSuccess = true
                     )
                     loadProfile()
                 },
                 onFailure = { exception ->
-                    _uiState.value = _uiState.value.copy(
+                    _uploadState.value = _uploadState.value.copy(
                         isUploading = false,
                         uploadError = exception.message ?: "Failed to upload photo"
                     )
@@ -95,7 +107,7 @@ class ProfileViewModel(
 
     fun uploadUserPhoto(photoData: ByteArray, fileName: String, mimeType: String, description: String? = null) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
+            _uploadState.value = _uploadState.value.copy(
                 isUploading = true,
                 uploadError = null,
                 uploadSuccess = false
@@ -105,16 +117,15 @@ class ProfileViewModel(
 
             result.fold(
                 onSuccess = { userPhotoResponse ->
-                    _uiState.value = _uiState.value.copy(
+                    _uploadState.value = _uploadState.value.copy(
                         isUploading = false,
                         uploadSuccess = true
                     )
-                    loadProfile()
-                    // Reload photos after successful upload
+                    // Only reload photos, not the entire profile
                     loadUserPhotos(page = 1, reset = true)
                 },
                 onFailure = { exception ->
-                    _uiState.value = _uiState.value.copy(
+                    _uploadState.value = _uploadState.value.copy(
                         isUploading = false,
                         uploadError = exception.message ?: "Failed to upload user photo"
                     )
@@ -125,7 +136,7 @@ class ProfileViewModel(
 
     fun loadUserPhotos(page: Int = 1, pageSize: Int = 10, reset: Boolean = false) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
+            _photoGalleryState.value = _photoGalleryState.value.copy(
                 isLoadingPhotos = true,
                 photosError = null
             )
@@ -137,18 +148,18 @@ class ProfileViewModel(
                     val photos = if (reset) {
                         response.photos
                     } else {
-                        _uiState.value.userPhotos + response.photos
+                        _photoGalleryState.value.photos + response.photos
                     }
 
-                    _uiState.value = _uiState.value.copy(
+                    _photoGalleryState.value = _photoGalleryState.value.copy(
                         isLoadingPhotos = false,
-                        userPhotos = photos,
+                        photos = photos,
                         currentPage = response.page,
                         hasMorePhotos = response.hasMorePages
                     )
                 },
                 onFailure = { exception ->
-                    _uiState.value = _uiState.value.copy(
+                    _photoGalleryState.value = _photoGalleryState.value.copy(
                         isLoadingPhotos = false,
                         photosError = exception.message ?: "Failed to load user photos"
                     )
@@ -158,13 +169,13 @@ class ProfileViewModel(
     }
 
     fun loadMorePhotos() {
-        if (!_uiState.value.isLoadingPhotos && _uiState.value.hasMorePhotos) {
-            loadUserPhotos(page = _uiState.value.currentPage + 1, reset = false)
+        if (!_photoGalleryState.value.isLoadingPhotos && _photoGalleryState.value.hasMorePhotos) {
+            loadUserPhotos(page = _photoGalleryState.value.currentPage + 1, reset = false)
         }
     }
 
     fun clearUploadStatus() {
-        _uiState.value = _uiState.value.copy(
+        _uploadState.value = _uploadState.value.copy(
             uploadSuccess = false,
             uploadError = null
         )
@@ -175,7 +186,7 @@ class ProfileViewModel(
     }
 
     fun clearError() {
-        _uiState.value = _uiState.value.copy(error = null)
+        _profileInfoState.value = _profileInfoState.value.copy(error = null)
     }
 
     fun logout() {

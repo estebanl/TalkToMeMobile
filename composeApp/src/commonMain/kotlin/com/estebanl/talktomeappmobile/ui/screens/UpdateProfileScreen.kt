@@ -83,7 +83,8 @@ fun UpdateProfileScreen(
     onLogout: () -> Unit = {},
     onImagePick: ((String?, (FileData) -> Unit) -> Unit)? = null
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val profileInfoState by viewModel.profileInfoState.collectAsState()
+    val uploadState by viewModel.uploadState.collectAsState()
 
     var name by remember { mutableStateOf("") }
     var surname by remember { mutableStateOf("") }
@@ -92,8 +93,8 @@ fun UpdateProfileScreen(
     var selectedInterest by remember { mutableStateOf<String?>(null) }
     var selectedPhotoData by remember { mutableStateOf<FileData?>(null) }
 
-    LaunchedEffect(uiState.profile) {
-        uiState.profile?.let { profile ->
+    LaunchedEffect(profileInfoState.profile) {
+        profileInfoState.profile?.let { profile ->
             name = profile.name
             surname = profile.surname
             bio = profile.about ?: ""
@@ -102,8 +103,8 @@ fun UpdateProfileScreen(
         }
     }
 
-    LaunchedEffect(uiState.uploadSuccess) {
-        if (uiState.uploadSuccess) {
+    LaunchedEffect(uploadState.uploadSuccess) {
+        if (uploadState.uploadSuccess) {
             selectedPhotoData = null
             viewModel.clearUploadStatus()
             viewModel.loadProfile()
@@ -111,17 +112,17 @@ fun UpdateProfileScreen(
     }
 
     UpdateProfileContent(
-        isLoading = uiState.isLoading,
-        error = uiState.error,
-        profile = uiState.profile,
+        isLoading = profileInfoState.isLoading,
+        error = profileInfoState.error,
+        profile = profileInfoState.profile,
         name = name,
         surname = surname,
         bio = bio,
         selectedGender = selectedGender,
         selectedInterest = selectedInterest,
         selectedPhotoData = selectedPhotoData,
-        isUploading = uiState.isUploading,
-        uploadError = uiState.uploadError,
+        isUploading = uploadState.isUploading,
+        uploadError = uploadState.uploadError,
         onBack = onBack,
         onLogout = onLogout,
         onNameChange = { name = it },

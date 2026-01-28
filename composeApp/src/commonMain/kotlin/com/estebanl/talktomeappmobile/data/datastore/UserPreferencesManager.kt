@@ -178,6 +178,10 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
         }
     }
 
+    suspend fun logout() {
+        clearUserSession()
+    }
+
     suspend fun clearUserSession() {
         dataStore.edit { preferences ->
             preferences.remove(AUTH_TOKEN)

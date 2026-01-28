@@ -54,7 +54,9 @@ import com.estebanl.talktomeappmobile.ui.screens.StartChatScreen
 import com.estebanl.talktomeappmobile.ui.screens.UsersScreen
 import com.estebanl.talktomeappmobile.ui.screens.WalkingScreen
 import com.estebanl.talktomeappmobile.ui.theme.AppTheme
+import com.estebanl.talktomeappmobile.ui.viewmodel.AppViewModel
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import kotlin.reflect.KClass
 
 
@@ -101,7 +103,8 @@ object NavItems {
 }
 
 @Composable
-fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationPermissions: (() -> Unit) = {}) {
+fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationPermissions: (() -> Unit) = {},
+        appViewModel: AppViewModel = koinViewModel()) {
     AppTheme {
         val navController = rememberNavController()
         val preferencesManager: UserPreferencesManager = koinInject()
@@ -292,6 +295,7 @@ fun App(onRequestBluetoothPermissions: (() -> Unit) = {}, onRequestNotificationP
                     PlatformUpdateProfileScreen(
                         onBackClick = { navController.popBackStack() },
                         onLogout = {
+                            appViewModel.logout()
                             navController.navigate(LoginRoute()) {
                                 popUpTo(0) { inclusive = true }
                             }

@@ -18,6 +18,7 @@ import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
 import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.ui.screens.DemoViewModel
+import com.estebanl.talktomeappmobile.ui.viewmodel.AppViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatMessageViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ChatViewModel
 import com.estebanl.talktomeappmobile.ui.viewmodel.ConfirmAccountViewModel
@@ -72,4 +73,5 @@ fun appModule() = module {
     viewModelOf(::ChatMessageViewModel)
     viewModelOf(::StartChatViewModel)
     viewModelOf(::DemoViewModel)
+    viewModelOf(::AppViewModel)
 }

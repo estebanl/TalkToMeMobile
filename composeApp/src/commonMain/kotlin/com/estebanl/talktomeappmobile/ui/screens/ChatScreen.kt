@@ -22,6 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -458,12 +460,6 @@ fun ChatItemInfo(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false)
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "• ${(100..5000).random()}m away",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium
-            )
         }
 
         Spacer(modifier = Modifier.height(4.dp))
@@ -485,7 +481,8 @@ fun ChatItemMetadata(
 ) {
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.End
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = formatTimestamp(timestamp),
@@ -493,16 +490,17 @@ fun ChatItemMetadata(
         )
 
         if (showUnreadBadge) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Box(
-                modifier = Modifier
-                    .size(20.dp),
-                contentAlignment = Alignment.Center
+
+            BadgedBox(
+                badge = {
+                    Badge {
+                        Text(text = "1")
+                    }
+                }
             ) {
-                Text(
-                    text = "1",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Message,
+                    contentDescription = "Email"
                 )
             }
         }

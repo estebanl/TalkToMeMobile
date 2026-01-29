@@ -41,6 +41,42 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:974843699848:android:b3007f57e9dbc4e586753d",
+        "android_client_info": {
+          "package_name": "com.estebanl.talktome"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "974843699848-s5ian2i7b5kbd89tav3ogfm1uajti22e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPwCVqmLKmab_2auZLYpRujnyvVwfAs8k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "974843699848-cp7fau03q1lpgadiaohi8jis1up6iugt.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "974843699848-6g3la60aci53iqonvod68ie5bo9h72ug.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.estebanl.notifications"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

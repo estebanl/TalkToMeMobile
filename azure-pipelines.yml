@@ -13,7 +13,6 @@ pool:
 stages:
   - stage: Build
     displayName: 'Build'
-    condition: eq(variables['Build.SourceBranchName'], 'azure-pipelines')
     jobs:
       - job: BuildAndRelease
         displayName: 'Build and release'
@@ -29,7 +28,7 @@ stages:
               applicationVersion=$(date +%s) 
               echo "applicationVersion=$applicationVersion"
               ./gradlew :composeApp:bundleRelease -PreleaseVersionCode=$applicationVersion -PreleaseApplicationId=com.estebanl.talktome -PstoreFilePath=$(keystoreFile.secureFilePath) -PstorePassword=$(AndroidSigningStorePass) -PkeyAlias=$(AndroidSigningKeyAlias) -PkeyPassword=$(AndroidSigningKeyPass)
-            displayName: "Build Phrasal"
+            displayName: "Build"
 
           - task: GooglePlayRelease@4
             inputs:

@@ -5,15 +5,38 @@
 
 trigger:
 - main
+- azure-pipelines
 
 pool:
-  vmImage: ubuntu-latest
+  vmImage: macos-latest
 
-steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
+stages:
+  - stage: Build
+    displayName: 'Build'
+    condition: eq(variables['Build.SourceBranchName'], 'azure-pipelines')
+    jobs:
+      - job: BuildAndRelease
+        displayName: 'Build and release'
+        pool:
+          vmImage: 'macos-latest'
+        steps:
+          - task: DownloadSecureFile@1
+            name: keystoreFile
+            inputs:
+              secureFile: 'talktome.jks'
 
-- script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
+          - script: |
+              applicationVersion=$(date +%s) 
+              echo "applicationVersion=$applicationVersion"
+              ./gradlew :composeApp:bundleRelease -PreleaseVersionCode=$applicationVersion -PreleaseApplicationId=com.estebanl.talktome -PstoreFilePath=$(keystoreFile.secureFilePath) -PstorePassword=$(AndroidSigningStorePass) -PkeyAlias=$(AndroidSigningKeyAlias) -PkeyPassword=$(AndroidSigningKeyPass)
+            displayName: "Build Phrasal"
+
+          - task: GooglePlayRelease@4
+            inputs:
+              serviceConnection: 'AndroidPlayStore'
+              applicationId: 'com.estebanl.talktome'
+              action: 'SingleBundle'
+              bundleFile: 'composeApp/build/outputs/bundle/release/composeApp-release.aab'
+              track: 'internal'
+              releaseName: '$(Build.BuildNumber)'
+

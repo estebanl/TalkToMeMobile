@@ -62,8 +62,8 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) {
                     firebaseInitializer.initialize()
                     
-                    // Start BLE advertising service if user is logged in
-                    val isLoggedIn = userPreferencesManager.isLoggedIn.first()
+                    // Start BLE advertising service if user is admin test, this feature is only a research feature
+                    val isLoggedIn = userPreferencesManager.isAdminTester.first()
                     if (isLoggedIn) {
                         startBleAdvertiserService()
                     }

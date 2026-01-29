@@ -55,6 +55,10 @@ open class UserPreferencesManager(private val dataStore: DataStore<Preferences>)
         preferences[IS_LOGGED_IN] ?: false
     }
 
+    val isAdminTester: Flow<Boolean> = dataStore.data.map { preferences ->
+       preferences[IS_LOGGED_IN] ?: false && preferences[USER_ID] == "admin"
+    }
+
     open val fcmToken: Flow<String?> = dataStore.data.map { preferences ->
         preferences[FCM_TOKEN]
     }

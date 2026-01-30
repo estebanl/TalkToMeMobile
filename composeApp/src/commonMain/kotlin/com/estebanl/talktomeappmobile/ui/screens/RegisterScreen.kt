@@ -389,7 +389,6 @@ private fun GenderSelectionSection(
                 genders.find { it.description.lowercase() == "male" }
                     ?.let { onGenderSelected(it) }
             },
-            modifier = Modifier.weight(1f),
             enabled = !isLoading
         )
 
@@ -400,7 +399,6 @@ private fun GenderSelectionSection(
                 genders.find { it.description.lowercase() == "female" }
                     ?.let { onGenderSelected(it) }
             },
-            modifier = Modifier.weight(1f),
             enabled = !isLoading
         )
 
@@ -411,7 +409,6 @@ private fun GenderSelectionSection(
                 genders.find { it.description.lowercase() == "other" }
                     ?.let { onGenderSelected(it) }
             },
-            modifier = Modifier.weight(1f),
             enabled = !isLoading
         )
     }
@@ -456,7 +453,6 @@ private fun InterestedInSection(
                     onWhoCanTalkSelected(male)
                 }
             },
-            modifier = Modifier.weight(1f),
             enabled = !isLoading
         )
 
@@ -473,7 +469,6 @@ private fun InterestedInSection(
                     onWhoCanTalkSelected(female)
                 }
             },
-            modifier = Modifier.weight(1f),
             enabled = !isLoading
         )
 
@@ -498,7 +493,6 @@ private fun InterestedInSection(
                     }
                 }
             },
-            modifier = Modifier.weight(1f),
             enabled = !isLoading
         )
     }

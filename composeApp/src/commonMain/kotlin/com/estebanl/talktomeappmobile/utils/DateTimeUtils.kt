@@ -45,13 +45,14 @@ fun formatTimestamp(timestamp: String?): String {
 
 /**
  * Formats a date in milliseconds to a user-friendly display format (MM/dd/yyyy).
+ * Uses UTC timezone to ensure consistent date representation regardless of user's timezone.
  *
  * @param millis Timestamp in milliseconds since epoch
  * @return Formatted date string like "01/22/2000"
  */
 fun formatDateForDisplay(millis: Long): String {
     val instant = Instant.fromEpochMilliseconds(millis)
-    val localDate = instant.toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val localDate = instant.toLocalDateTime(TimeZone.UTC).date
     val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
     return "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
 }

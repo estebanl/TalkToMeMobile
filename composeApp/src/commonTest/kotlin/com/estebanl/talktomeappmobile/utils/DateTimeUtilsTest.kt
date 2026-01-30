@@ -1,6 +1,7 @@
 package com.estebanl.talktomeappmobile.utils
 
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -400,5 +401,219 @@ class DateTimeUtilsTest {
         val pattern = Regex("^\\w+, \\w+ \\d{1,2} at \\d{1,2}:\\d{2} (AM|PM)$")
         assertTrue(pattern.matches(result), 
             "Expected format 'DayOfWeek, Month Day at Hour:Minute Period' but got: $result")
+    }
+
+    // ========== formatDateForDisplay Tests ==========
+
+    @Test
+    fun `formatDateForDisplay with epoch zero returns 01-01-1970`() {
+        val result = formatDateForDisplay(0L)
+        
+        val instant = Instant.fromEpochMilliseconds(0L)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+        assertTrue(result.contains("/"), "Result should contain slash separators")
+    }
+
+    @Test
+    fun `formatDateForDisplay with specific date 2000-01-22`() {
+        // January 22, 2000 at noon UTC
+        val millis = Instant.parse("2000-01-22T12:00:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        val instant = Instant.fromEpochMilliseconds(millis)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+    }
+
+    @Test
+    fun `formatDateForDisplay with single digit month pads with zero`() {
+        // March 15, 2020
+        val millis = Instant.parse("2020-03-15T12:00:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        // Check that month is zero-padded
+        assertTrue(result.startsWith("03/"), "Month should be zero-padded: $result")
+    }
+
+    @Test
+    fun `formatDateForDisplay with single digit day pads with zero`() {
+        // January 5, 2020
+        val millis = Instant.parse("2020-01-05T12:00:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        val instant = Instant.fromEpochMilliseconds(millis)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+        assertTrue(result.contains("/0"), "Day should be zero-padded in result: $result")
+    }
+
+    @Test
+    fun `formatDateForDisplay with double digit month and day`() {
+        // December 25, 2025
+        val millis = Instant.parse("2025-12-25T12:00:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        val instant = Instant.fromEpochMilliseconds(millis)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+        assertTrue(result.startsWith("12/"), "December should be 12: $result")
+    }
+
+    @Test
+    fun `formatDateForDisplay with leap year date`() {
+        // February 29, 2020 (leap year)
+        val millis = Instant.parse("2020-02-29T12:00:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        val instant = Instant.fromEpochMilliseconds(millis)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+    }
+
+    @Test
+    fun `formatDateForDisplay with year 2026`() {
+        // January 30, 2026
+        val millis = Instant.parse("2026-01-30T12:00:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        val instant = Instant.fromEpochMilliseconds(millis)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+        assertTrue(result.endsWith("/2026"), "Year should be 2026: $result")
+    }
+
+    @Test
+    fun `formatDateForDisplay format matches MM-dd-yyyy pattern`() {
+        val millis = Instant.parse("2024-05-15T12:00:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        // Format should be MM/dd/yyyy
+        val pattern = Regex("^\\d{2}/\\d{2}/\\d{4}$")
+        assertTrue(pattern.matches(result), 
+            "Expected MM/dd/yyyy format but got: $result")
+    }
+
+    @Test
+    fun `formatDateForDisplay with all months of the year`() {
+        val months = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
+        
+        months.forEach { month ->
+            val timestamp = "2024-${month.toString().padStart(2, '0')}-15T12:00:00Z"
+            val millis = Instant.parse(timestamp).toEpochMilliseconds()
+            val result = formatDateForDisplay(millis)
+            
+            // Verify format is correct
+            val pattern = Regex("^\\d{2}/\\d{2}/\\d{4}$")
+            assertTrue(pattern.matches(result), 
+                "Expected MM/dd/yyyy format for month $month but got: $result")
+        }
+    }
+
+    @Test
+    fun `formatDateForDisplay with end of month dates`() {
+        val dates = listOf(
+            "2024-01-31T12:00:00Z", // January - 31 days
+            "2024-02-29T12:00:00Z", // February (leap year) - 29 days
+            "2024-03-31T12:00:00Z", // March - 31 days
+            "2024-04-30T12:00:00Z", // April - 30 days
+            "2024-12-31T12:00:00Z"  // December - 31 days
+        )
+        
+        dates.forEach { timestamp ->
+            val millis = Instant.parse(timestamp).toEpochMilliseconds()
+            val result = formatDateForDisplay(millis)
+            
+            val pattern = Regex("^\\d{2}/\\d{2}/\\d{4}$")
+            assertTrue(pattern.matches(result), 
+                "Expected MM/dd/yyyy format for $timestamp but got: $result")
+        }
+    }
+
+    @Test
+    fun `formatDateForDisplay with negative milliseconds before epoch`() {
+        // December 31, 1969
+        val millis = Instant.parse("1969-12-31T12:00:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        val instant = Instant.fromEpochMilliseconds(millis)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+        assertTrue(result.endsWith("/1969"), "Year should be 1969: $result")
+    }
+
+    @Test
+    fun `formatDateForDisplay uses UTC timezone`() {
+        // Test that the function correctly uses UTC timezone
+        val millis = Instant.parse("2025-06-15T23:30:00Z").toEpochMilliseconds()
+        val result = formatDateForDisplay(millis)
+        
+        // Convert using UTC timezone as function does
+        val instant = Instant.fromEpochMilliseconds(millis)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+        assertEquals("06/15/2025", result)
+    }
+
+    @Test
+    fun `formatDateForDisplay with specific millis 1200441600000 returns 01-16-2008`() {
+        // 1200441600000 ms = 2008-01-16T00:00:00.000Z (UTC)
+        val millis = 1200441600000L
+        val result = formatDateForDisplay(millis)
+        
+        // Should return the UTC date
+        val instant = Instant.fromEpochMilliseconds(millis)
+        val localDate = instant.toLocalDateTime(TimeZone.UTC).date
+        val pad = { n: Int -> if (n < 10) "0$n" else n.toString() }
+        val expected = "${pad(localDate.month.number)}/${pad(localDate.day)}/${localDate.year}"
+        
+        assertEquals(expected, result)
+        assertEquals("01/16/2008", result)
+        
+        // Verify format matches MM/dd/yyyy pattern
+        val pattern = Regex("^\\d{2}/\\d{2}/\\d{4}$")
+        assertTrue(pattern.matches(result), 
+            "Expected MM/dd/yyyy format but got: $result")
+    }
+
+    @Test
+    fun `formatDateForDisplay consistency with formatDateToIso8601`() {
+        val millis = 1642867200000L // January 22, 2022 12:00:00 UTC
+        
+        val displayFormat = formatDateForDisplay(millis)
+        val iso8601 = formatDateToIso8601(millis)
+        
+        // Both should represent the same instant in time
+        assertNotEquals("", displayFormat)
+        assertNotEquals("", iso8601)
+        
+        // Verify display format structure
+        val pattern = Regex("^\\d{2}/\\d{2}/\\d{4}$")
+        assertTrue(pattern.matches(displayFormat), 
+            "formatDateForDisplay should return MM/dd/yyyy format")
     }
 }

@@ -1,7 +1,5 @@
 package com.estebanl.talktomeappmobile.ui.screens
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +17,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -324,16 +323,14 @@ private fun RegisterFormFields(
         enabled = !isLoading,
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
-        interactionSource = remember { MutableInteractionSource() }
-            .also { interactionSource ->
-                LaunchedEffect(interactionSource) {
-                    interactionSource.interactions.collect { interaction ->
-                        if (interaction is PressInteraction.Release) {
-                            onDatePickerExpandedChanged(true)
-                        }
-                    }
-                }
+        trailingIcon = {
+            IconButton(onClick = { onDatePickerExpandedChanged(true) }) {
+                Icon(
+                    imageVector = Icons.Default.DateRange,
+                    contentDescription = null
+                )
             }
+        },
     )
 
     if (isDatePickerExpanded) {

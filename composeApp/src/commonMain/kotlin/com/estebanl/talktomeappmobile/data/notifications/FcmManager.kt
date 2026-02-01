@@ -1,7 +1,7 @@
 package com.estebanl.talktomeappmobile.data.notifications
 
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
-import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
+import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.logging.Logger
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.messaging.messaging
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  * - On stop(): cancels observation
  */
 class FcmManager(
-    private val profileRepository: ProfileRepository,
+    private val userRepository: UserRepository,
     private val preferencesManager: UserPreferencesManager,
     private val logger: Logger,
     scope: CoroutineScope? = null
@@ -75,7 +75,7 @@ class FcmManager(
             // If user is logged in, register token with backend
             val loggedIn = preferencesManager.isLoggedIn.firstOrNull() ?: false
             if (loggedIn) {
-                val result = profileRepository.updateFcmToken(token)
+                val result = userRepository.updateFcmToken(token)
                 if (result.isFailure) {
                     logger.e("FcmManager", "Failed to update token on backend: ${result.exceptionOrNull()?.message}")
                 }

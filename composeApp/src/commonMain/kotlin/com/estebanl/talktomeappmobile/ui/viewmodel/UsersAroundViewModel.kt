@@ -9,7 +9,7 @@ import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
 import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothScanner
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.model.BluetoothDevice
-import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
+import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +39,7 @@ class UsersAroundViewModel(
     private val bluetoothScanner: IBluetoothScanner,
     private val bluetoothAdvertiser: IBluetoothAdvertiser,
     private val userPreferencesManager: UserPreferencesManager,
-    private val profileRepository: ProfileRepository,
+    private val userRepository: UserRepository,
     private val logger: Logger,
 ) : ViewModel() {
 
@@ -167,7 +167,7 @@ class UsersAroundViewModel(
             devices.forEach { device ->
                 if (IBluetoothManager.isTalkToMeBeacon(device.proximityUUID) && !device.isEnriched) {
 
-                    val result = profileRepository.getProfilesByHashIds(listOf(device.userHashId), _uiState.value.userGenderId)
+                    val result = userRepository.getProfilesByHashIds(listOf(device.userHashId), _uiState.value.userGenderId)
 
                     result.onSuccess { profiles ->
                         val profileResponse = profiles.firstOrNull()

@@ -8,7 +8,7 @@ import io.ktor.client.request.*
 import io.ktor.client.request.forms.*
 import io.ktor.http.*
 
-class ProfileApiService(private val client: HttpClient) {
+class UserApiService(private val client: HttpClient) {
 
     suspend fun getUser(): CustomResponse<ProfileResponse> {
         return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER}").body()

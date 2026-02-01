@@ -1,7 +1,7 @@
 package com.estebanl.talktomeappmobile.data.repository
 
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
-import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
+import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.models.GetProfilesByHashIdsModel
 import com.estebanl.talktomeappmobile.data.network.models.ProfilePhotoResponse
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
@@ -11,13 +11,13 @@ import com.estebanl.talktomeappmobile.data.network.models.UserPhotosListResponse
 import com.estebanl.talktomeappmobile.logging.Logger
 import kotlinx.coroutines.flow.firstOrNull
 
-class ProfileRepository(
-    private val profileApiService: ProfileApiService,
+class UserRepository(
+    private val userApiService: UserApiService,
     private val preferencesManager: UserPreferencesManager,
     private val logger: Logger,
 ) {
-    companion object {
-        private const val TAG = "ProfileRepository"
+    companion object Companion {
+        private const val TAG = "UserRepository"
     }
 
     suspend fun getProfilesByHashIds(
@@ -29,7 +29,7 @@ class ProfileRepository(
                 hashes = hashIds,
                 userGenderId = userGenderId
             )
-            val response = profileApiService.getProfilesByHashIds(model)
+            val response = userApiService.getProfilesByHashIds(model)
 
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
@@ -45,7 +45,7 @@ class ProfileRepository(
 
     suspend fun getUser(): Result<ProfileResponse> {
         return try {
-            val response = profileApiService.getUser()
+            val response = userApiService.getUser()
             if (response.isSuccess && response.data != null) {
                 if (!response.data.profilePhotoUrl.isNullOrEmpty()){
                     preferencesManager.saveProfilePhotoUrl(response.data.profilePhotoUrl)
@@ -77,7 +77,7 @@ class ProfileRepository(
                 return Result.failure(Exception("User credentials not found"))
             }
 
-            val response = profileApiService.addPhotoToProfile(
+            val response = userApiService.addPhotoToProfile(
                 userName = username,
                 userEmail = userEmail,
                 photoData = photoData,
@@ -113,7 +113,7 @@ class ProfileRepository(
         return try {
             logger.d(TAG, "Uploading user photo... $photoMimeType")
 
-            val response = profileApiService.uploadUserPhoto(
+            val response = userApiService.uploadUserPhoto(
                 photoData = photoData,
                 photoFileName = photoFileName,
                 photoMimeType = photoMimeType,
@@ -140,7 +140,7 @@ class ProfileRepository(
         return try {
             logger.d(TAG, "Fetching user photos (page=$page, pageSize=$pageSize)")
 
-            val response = profileApiService.getUserPhotos(page, pageSize)
+            val response = userApiService.getUserPhotos(page, pageSize)
 
             if (response.isSuccess && response.data != null) {
                 logger.d(TAG, "User photos fetched successfully: ${response.data.photos.size} photos")
@@ -159,7 +159,7 @@ class ProfileRepository(
         return try {
             logger.d(TAG, "Deleting user photo: $photoId")
 
-            val response = profileApiService.deleteUserPhoto(photoId)
+            val response = userApiService.deleteUserPhoto(photoId)
 
             if (response.isSuccess) {
                 logger.d(TAG, "User photo deleted successfully")
@@ -177,7 +177,7 @@ class ProfileRepository(
     suspend fun updateFcmToken(fcmToken: String): Result<Unit> {
         return try {
             val model = UpdateFcmTokenRequestModel(fcmToken = fcmToken)
-            val response = profileApiService.updateFcmToken(model)
+            val response = userApiService.updateFcmToken(model)
 
             if (response.isSuccess) {
                 logger.d(TAG, "FCM token updated successfully: $response")

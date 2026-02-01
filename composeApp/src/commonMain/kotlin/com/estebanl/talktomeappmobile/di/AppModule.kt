@@ -5,13 +5,13 @@ import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.HttpClientFactory
 import com.estebanl.talktomeappmobile.data.network.TokenManager
 import com.estebanl.talktomeappmobile.data.network.api.LookupApiService
-import com.estebanl.talktomeappmobile.data.network.api.ProfileApiService
+import com.estebanl.talktomeappmobile.data.network.api.UserApiService
 import com.estebanl.talktomeappmobile.data.network.api.AuthApiService
 import com.estebanl.talktomeappmobile.data.network.api.ChatApiService
 import com.estebanl.talktomeappmobile.data.notifications.FcmManager
 import com.estebanl.talktomeappmobile.data.repository.ChatRepository
 import com.estebanl.talktomeappmobile.data.repository.LookupRepository
-import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
+import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import com.estebanl.talktomeappmobile.data.repository.AuthRepository
 import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.ui.screens.DemoViewModel
@@ -41,7 +41,7 @@ fun appModule() = module {
     }
 
     single { AuthApiService(get(qualifier = org.koin.core.qualifier.named("authClient"))) }
-    single { ProfileApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
+    single { UserApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
     single { LookupApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
     single { ChatApiService(get(qualifier = org.koin.core.qualifier.named("apiClient"))) }
 
@@ -52,7 +52,7 @@ fun appModule() = module {
     single { AuthRepository(get(), get(), get()) }
     single { LookupRepository(get(), get()) }
     single { GenderCacheService(get(), get()) }
-    single { ProfileRepository(get(), get(),get()) }
+    single { UserRepository(get(), get(),get()) }
     // FCM manager: observes token and registers it for authenticated users
     single { FcmManager(get(), get(), get()) }
 

@@ -6,7 +6,7 @@ import com.estebanl.talktomeappmobile.data.bluetooth.IBluetoothPermissions
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
 import com.estebanl.talktomeappmobile.data.network.models.ProfileResponse
 import com.estebanl.talktomeappmobile.data.network.models.UserPhotoResponse
-import com.estebanl.talktomeappmobile.data.repository.ProfileRepository
+import com.estebanl.talktomeappmobile.data.repository.UserRepository
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.messaging.messaging
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,7 +36,7 @@ data class UploadState(
 )
 
 class ProfileViewModel(
-    private val profileRepository: ProfileRepository,
+    private val userRepository: UserRepository,
     private val preferencesManager: UserPreferencesManager,
     private val bluetoothPermissions: IBluetoothPermissions,
 ) : ViewModel() {
@@ -59,7 +59,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             _profileInfoState.value = _profileInfoState.value.copy(isLoading = true, error = null)
 
-            val result = profileRepository.getUser()
+            val result = userRepository.getUser()
 
             result.fold(
                 onSuccess = { profile ->
@@ -86,7 +86,7 @@ class ProfileViewModel(
                 uploadSuccess = false
             )
 
-            val result = profileRepository.uploadPhoto(photoData, fileName, mimeType, description)
+            val result = userRepository.uploadPhoto(photoData, fileName, mimeType, description)
 
             result.fold(
                 onSuccess = { photoResponse ->
@@ -114,7 +114,7 @@ class ProfileViewModel(
                 uploadSuccess = false
             )
 
-            val result = profileRepository.uploadUserPhoto(photoData, fileName, mimeType, description)
+            val result = userRepository.uploadUserPhoto(photoData, fileName, mimeType, description)
 
             result.fold(
                 onSuccess = { userPhotoResponse ->
@@ -142,7 +142,7 @@ class ProfileViewModel(
                 photosError = null
             )
 
-            val result = profileRepository.getUserPhotos(page, pageSize)
+            val result = userRepository.getUserPhotos(page, pageSize)
 
             result.fold(
                 onSuccess = { response ->
@@ -183,7 +183,7 @@ class ProfileViewModel(
                 photosError = null
             )
 
-            val result = profileRepository.deleteUserPhoto(photoId)
+            val result = userRepository.deleteUserPhoto(photoId)
 
             result.fold(
                 onSuccess = {
@@ -235,7 +235,7 @@ class ProfileViewModel(
     fun updateFcmToken() {
         viewModelScope.launch {
             val token = Firebase.messaging.getToken()
-            profileRepository.updateFcmToken(token)
+            userRepository.updateFcmToken(token)
         }
     }
 }

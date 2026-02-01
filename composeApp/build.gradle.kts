@@ -122,6 +122,14 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        create("release"){
+            storeFile = keystoreFile
+            storePassword = (project.findProperty("storePassword") as String?) ?: System.getenv("STORE_PASSWORD")
+            keyAlias    = (project.findProperty("keyAlias") as String?) ?: System.getenv("KEY_ALIAS")
+            keyPassword = (project.findProperty("keyPassword") as String?) ?: System.getenv("KEY_PASSWORD")
+        }
+    }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
@@ -132,14 +140,6 @@ android {
             ndk {
                 debugSymbolLevel = "SYMBOL_TABLE"
             }
-        }
-    }
-    signingConfigs {
-        create("release"){
-            storeFile = keystoreFile
-            storePassword = (project.findProperty("storePassword") as String?) ?: System.getenv("STORE_PASSWORD")
-            keyAlias    = (project.findProperty("keyAlias") as String?) ?: System.getenv("KEY_ALIAS")
-            keyPassword = (project.findProperty("keyPassword") as String?) ?: System.getenv("KEY_PASSWORD")
         }
     }
     compileOptions {

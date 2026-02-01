@@ -1,7 +1,15 @@
 package com.estebanl.talktomeappmobile
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.reflect.KClass
 
 @Serializable
 @SerialName("RegisterRoute")
@@ -71,4 +79,46 @@ data class UsersRoute(val title: String = "Users")
 @Serializable
 @SerialName("DemoRoute")
 data class DemoRoute(val title: String = "Demo")
+
+data class BottomNavItem<T : Any>(
+    val route: T,
+    val label: String,
+    val icon: ImageVector,
+    val routeClass: KClass<T>
+)
+
+object NavItems {
+    val bottomNavItems = listOf(
+        BottomNavItem(
+            route = FindUsersRoute(),
+            label = "Search",
+            icon = Icons.Default.Search,
+            routeClass = FindUsersRoute::class
+        ),
+        BottomNavItem(
+            route = ChatRoute(),
+            label = "Chat",
+            icon = Icons.AutoMirrored.Filled.Chat,
+            routeClass = ChatRoute::class
+        ),
+        BottomNavItem(
+            route = ProfileRoute(),
+            label = "Profile",
+            icon = Icons.Default.Person,
+            routeClass = ProfileRoute::class
+        ),
+        BottomNavItem(
+            route = RankingRoute(),
+            label = "Ranking",
+            icon = Icons.Default.Star,
+            routeClass = RankingRoute::class
+        ),
+        BottomNavItem(
+            route = WalkingRoute(),
+            label = "Walking",
+            icon = Icons.AutoMirrored.Filled.DirectionsWalk,
+            routeClass = WalkingRoute::class
+        )
+    )
+}
 

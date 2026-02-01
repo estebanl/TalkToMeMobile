@@ -4,8 +4,8 @@
 # https://aka.ms/yaml
 
 trigger:
-- main
-- azure-pipelines
+  - main
+  - azure-pipelines
 
 pool:
   vmImage: macos-latest
@@ -29,6 +29,12 @@ stages:
               echo "applicationVersion=$applicationVersion"
               ./gradlew :composeApp:bundleRelease -PreleaseVersionCode=$applicationVersion -PreleaseApplicationId=com.estebanl.talktome -PkeystoreFilePath=$(keystoreFile.secureFilePath) -PstorePassword=$(AndroidSigningStorePass) -PkeyAlias=$(AndroidSigningKeyAlias) -PkeyPassword=$(AndroidSigningKeyPass)
             displayName: "Build"
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: 'composeApp/build/outputs'
+              ArtifactName: 'drop'
+              publishLocation: 'Container'
 
           - task: GooglePlayRelease@4
             inputs:

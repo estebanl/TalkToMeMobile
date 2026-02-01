@@ -14,17 +14,6 @@ class UserApiService(private val client: HttpClient) {
         return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER}").body()
     }
 
-    suspend fun getProfileByUsername(username: String): CustomResponse<ProfileResponse> {
-        return client.get("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.PROFILE_GET_BY_USERNAME}/$username").body()
-    }
-
-    suspend fun getProfilesByUserNames(model: GetProfilesByUserNamesModel): CustomResponse<List<ProfileResponse>> {
-        return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.PROFILE_GET_BY_USERNAMES}") {
-            contentType(ContentType.Application.Json)
-            setBody(model)
-        }.body()
-    }
-
     suspend fun getProfilesByHashIds(model: GetProfilesByHashIdsModel): CustomResponse<List<ProfileResponse>> {
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_BY_HASH_IDS}") {
             contentType(ContentType.Application.Json)
@@ -47,12 +36,9 @@ class UserApiService(private val client: HttpClient) {
     }
 
     suspend fun addPhotoToProfile(
-        userName: String,
-        userEmail: String,
         photoData: ByteArray,
         photoFileName: String,
         photoMimeType: String,
-        description: String? = null
     ): CustomResponse<ProfilePhotoResponse> {
 
         return client.post("${ApiConstants.BASE_URL}${ApiConstants.Endpoints.USER_PROFILE_PHOTO}") {

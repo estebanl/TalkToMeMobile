@@ -78,12 +78,9 @@ class UserRepository(
             }
 
             val response = userApiService.addPhotoToProfile(
-                userName = username,
-                userEmail = userEmail,
                 photoData = photoData,
                 photoFileName = photoFileName,
                 photoMimeType = photoMimeType,
-                description = description
             )
 
             if (response.isSuccess && response.data != null) {

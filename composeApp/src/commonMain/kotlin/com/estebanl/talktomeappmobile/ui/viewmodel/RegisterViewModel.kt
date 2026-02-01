@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.network.models.GenderModel
 import com.estebanl.talktomeappmobile.data.network.models.RegisterUserRequest.Companion.generateRandomFcmToken
-import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.data.repository.AuthRepository
 import com.estebanl.talktomeappmobile.data.service.GenderCacheService
 import com.estebanl.talktomeappmobile.testingData
 import com.estebanl.talktomeappmobile.utils.formatDateToIso8601
@@ -37,7 +37,7 @@ data class RegisterUiState(
 )
 
 class RegisterViewModel(
-    private val userRepository: UserRepository,
+    private val authRepository: AuthRepository,
     private val genderCacheService: GenderCacheService
 ) : ViewModel() {
 
@@ -151,7 +151,7 @@ class RegisterViewModel(
                 )
             }
 
-            val result = userRepository.registerAndLogin(
+            val result = authRepository.registerAndLogin(
                 email = state.email,
                 password = state.password,
                 name = state.name,

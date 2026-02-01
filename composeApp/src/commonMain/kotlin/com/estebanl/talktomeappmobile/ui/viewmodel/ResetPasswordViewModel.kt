@@ -2,7 +2,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +16,7 @@ data class ResetPasswordUiState(
 )
 
 class ResetPasswordViewModel(
-    private val userRepository: UserRepository
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ResetPasswordUiState())
@@ -26,7 +26,7 @@ class ResetPasswordViewModel(
         viewModelScope.launch {
             _uiState.value = ResetPasswordUiState(isLoading = true)
 
-            val result = userRepository.forgotPassword(email)
+            val result = authRepository.forgotPassword(email)
 
             result.fold(
                 onSuccess = { message ->

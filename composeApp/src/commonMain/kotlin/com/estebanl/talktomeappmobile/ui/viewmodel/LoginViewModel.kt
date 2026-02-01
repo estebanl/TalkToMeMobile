@@ -3,7 +3,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
-import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +17,7 @@ data class LoginUiState(
 )
 
 class LoginViewModel(
-    private val userRepository: UserRepository
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -27,7 +27,7 @@ class LoginViewModel(
         viewModelScope.launch {
             _uiState.value = LoginUiState(isLoading = true)
 
-            val result = userRepository.login(email, password)
+            val result = authRepository.login(email, password)
 
             result.fold(
                 onSuccess = { authResponse ->

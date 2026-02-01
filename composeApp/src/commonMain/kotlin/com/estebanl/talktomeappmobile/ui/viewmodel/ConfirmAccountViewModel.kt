@@ -2,7 +2,7 @@ package com.estebanl.talktomeappmobile.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.estebanl.talktomeappmobile.data.repository.UserRepository
+import com.estebanl.talktomeappmobile.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +18,7 @@ data class ConfirmAccountUiState(
 )
 
 class ConfirmAccountViewModel(
-    private val userRepository: UserRepository
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ConfirmAccountUiState())
@@ -46,7 +46,7 @@ class ConfirmAccountViewModel(
         _uiState.value = state.copy(isLoading = true, errorMessage = null)
 
         viewModelScope.launch {
-            val result = userRepository.verifyEmail(state.email, state.code)
+            val result = authRepository.verifyEmail(state.email, state.code)
             result.fold(
                 onSuccess = { message ->
                     _uiState.value = _uiState.value.copy(

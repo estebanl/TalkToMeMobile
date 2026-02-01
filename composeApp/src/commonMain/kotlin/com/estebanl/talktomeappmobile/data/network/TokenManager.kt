@@ -1,7 +1,7 @@
 package com.estebanl.talktomeappmobile.data.network
 
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
-import com.estebanl.talktomeappmobile.data.network.api.UserApiService
+import com.estebanl.talktomeappmobile.data.network.api.AuthApiService
 import com.estebanl.talktomeappmobile.data.network.models.RefreshTokenRequest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.sync.Mutex
@@ -12,7 +12,7 @@ import com.estebanl.talktomeappmobile.logging.Logger
 
 class TokenManager(
     private val preferencesManager: UserPreferencesManager,
-    private val userApiService: UserApiService,
+    private val authApiService: AuthApiService,
     private val logger: Logger
 ) {
     private val refreshMutex = Mutex()
@@ -68,7 +68,7 @@ class TokenManager(
 
         return try {
             val request = RefreshTokenRequest(refreshToken = refreshToken)
-            val response = userApiService.refreshToken(request)
+            val response = authApiService.refreshToken(request)
 
             if (response.isSuccess && response.data != null) {
                 val authData = response.data

@@ -1,19 +1,19 @@
 package com.estebanl.talktomeappmobile.data.repository
 
 import com.estebanl.talktomeappmobile.data.datastore.UserPreferencesManager
-import com.estebanl.talktomeappmobile.data.network.api.UserApiService
+import com.estebanl.talktomeappmobile.data.network.api.AuthApiService
 import com.estebanl.talktomeappmobile.data.network.models.AuthenticationResponseModel
 import com.estebanl.talktomeappmobile.data.network.models.LoginRequest
 import com.estebanl.talktomeappmobile.data.network.models.RegisterUserRequest
 import com.estebanl.talktomeappmobile.data.network.models.UserResponse
 import com.estebanl.talktomeappmobile.logging.Logger
 
-class UserRepository(
-    private val userApiService: UserApiService,
+class AuthRepository(
+    private val authApiService: AuthApiService,
     private val preferencesManager: UserPreferencesManager,
     private val logger: Logger,
 ) {
-    companion object {
+    companion object Companion {
         private const val TAG = "UserRepository"
     }
 
@@ -81,7 +81,7 @@ class UserRepository(
                 profileDescription = profileDescription,
                 whoCanTalk = whoCanTalkList
             )
-            val response = userApiService.register(request)
+            val response = authApiService.register(request)
 
             if (response.isSuccess && response.data != null) {
                 preferencesManager.saveFcmToken(fcmToken)
@@ -103,7 +103,7 @@ class UserRepository(
                 password = password,
                 username = email
             )
-            val response = userApiService.login(loginRequest)
+            val response = authApiService.login(loginRequest)
 
             if (response.isSuccess && response.data != null && response.data.token != null) {
                 val authData = response.data
@@ -134,7 +134,7 @@ class UserRepository(
 
     suspend fun verifyEmail(email: String, code: String): Result<String> {
         return try {
-            val response = userApiService.verifyEmail(email, code)
+            val response = authApiService.verifyEmail(email, code)
 
             if (response.isSuccess && response.data != null) {
                 Result.success(response.data)
@@ -163,7 +163,7 @@ class UserRepository(
     suspend fun forgotPassword(email: String): Result<String> {
         return try {
             val request = com.estebanl.talktomeappmobile.data.network.models.ForgotPasswordRequest(email = email)
-            val response = userApiService.forgotPassword(request)
+            val response = authApiService.forgotPassword(request)
 
             if (response.isSuccess) {
                 Result.success(response.message ?: "Password reset email sent successfully")

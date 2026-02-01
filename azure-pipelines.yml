@@ -27,7 +27,7 @@ stages:
           - script: |
               applicationVersion=$(date +%s) 
               echo "applicationVersion=$applicationVersion"
-              ./gradlew :composeApp:bundleRelease -PreleaseVersionCode=$applicationVersion -PreleaseApplicationId=com.estebanl.talktome -PstoreFilePath=$(keystoreFile.secureFilePath) -PstorePassword=$(AndroidSigningStorePass) -PkeyAlias=$(AndroidSigningKeyAlias) -PkeyPassword=$(AndroidSigningKeyPass)
+              ./gradlew :composeApp:bundleRelease -PreleaseVersionCode=$applicationVersion -PreleaseApplicationId=com.estebanl.talktome -PkeystoreFilePath=$(keystoreFile.secureFilePath) -PstorePassword=$(AndroidSigningStorePass) -PkeyAlias=$(AndroidSigningKeyAlias) -PkeyPassword=$(AndroidSigningKeyPass)
             displayName: "Build"
 
           - task: GooglePlayRelease@4

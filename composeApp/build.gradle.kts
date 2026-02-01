@@ -100,15 +100,20 @@ kotlin {
     }
 }
 
+val keystoreFilePath: String? by project
+val keystoreFile = keystoreFilePath?.let(::file) ?: file("keystore.jks")
+val releaseApplicationId: String? by project
+val releaseVersionCode: String? by project
+
 android {
     namespace = "com.estebanl.talktomeappmobile"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.estebanl.notifications"
+        applicationId = releaseApplicationId ?: "com.estebanl.notifications"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
+        versionCode = releaseVersionCode?.toIntOrNull() ?: 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -120,6 +125,14 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+        }
+    }
+    signingConfigs {
+        create("release"){
+            storeFile = keystoreFile
+            storePassword = (project.findProperty("storePassword") as String?) ?: System.getenv("STORE_PASSWORD")
+            keyAlias    = (project.findProperty("keyAlias") as String?) ?: System.getenv("KEY_ALIAS")
+            keyPassword = (project.findProperty("keyPassword") as String?) ?: System.getenv("KEY_PASSWORD")
         }
     }
     compileOptions {

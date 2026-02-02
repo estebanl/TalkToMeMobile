@@ -36,9 +36,15 @@ stages:
               ArtifactName: 'drop'
               publishLocation: 'Container'
 
+          - task: DownloadSecureFile@1
+            name: playJSONkey 
+            inputs:
+              secureFile: 'api-7466927920378134951-202586-047a4c45f4e5.json'
+
           - task: GooglePlayRelease@4
             inputs:
-              serviceConnection: 'AndroidPlayStore'
+              authType: 'JsonFile'
+              serviceAccountKey: '$(playJSONkey.secureFilePath)'
               applicationId: 'com.estebanl.talktome'
               action: 'SingleBundle'
               bundleFile: 'composeApp/build/outputs/bundle/release/composeApp-release.aab'

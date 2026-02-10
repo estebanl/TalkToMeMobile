@@ -50,4 +50,5 @@ stages:
               bundleFile: 'composeApp/build/outputs/bundle/release/composeApp-release.aab'
               track: 'internal'
               releaseName: '$(Build.BuildNumber)'
+              isDraftRelease: true
 

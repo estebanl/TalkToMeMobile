@@ -21,6 +21,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SnackbarHostState
@@ -30,7 +31,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -51,12 +55,17 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
 import talktomeappmobile.composeapp.generated.resources.active_now
+import talktomeappmobile.composeapp.generated.resources.content_desc_close
 import talktomeappmobile.composeapp.generated.resources.message_location_hint
 import talktomeappmobile.composeapp.generated.resources.meters_away
 import talktomeappmobile.composeapp.generated.resources.say_something_nice
 import talktomeappmobile.composeapp.generated.resources.send_message
 import talktomeappmobile.composeapp.generated.resources.start_chat_with
 
+/**
+ * Stateful container for the Start Chat screen.
+ * Manages ViewModel integration and side effects.
+ */
 @Composable
 fun StartChatScreen(
     userId: String,
@@ -81,16 +90,46 @@ fun StartChatScreen(
         }
     }
 
+    StartChatDialog(
+        fullName = fullName,
+        profilePhotoUrl = profilePhotoUrl,
+        distance = distance,
+        message = uiState.message,
+        isSending = uiState.isSending,
+        onDismiss = onDismiss,
+        onMessageChange = viewModel::onMessageChanged,
+        onSendMessage = { viewModel.sendMessage(userId) },
+        snackbarHostState = snackbarHostState
+    )
+}
+
+/**
+ * Stateless dialog component for starting a chat.
+ * Pure presentation with no internal state.
+ */
+@Composable
+fun StartChatDialog(
+    fullName: String,
+    profilePhotoUrl: String?,
+    distance: String?,
+    message: String,
+    isSending: Boolean,
+    onDismiss: () -> Unit,
+    onMessageChange: (String) -> Unit,
+    onSendMessage: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier
+) {
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth(0.9f)
                 .padding(vertical = 48.dp),
             shape = RoundedCornerShape(24.dp),
-            color = Color.White
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier
@@ -98,6 +137,7 @@ fun StartChatScreen(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // Header with drag handle and close button
                 Box(
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -107,7 +147,7 @@ fun StartChatScreen(
                             .width(40.dp)
                             .height(4.dp)
                             .clip(RoundedCornerShape(2.dp))
-                            .background(Color(0xFFE0E0E0))
+                            .background(MaterialTheme.colorScheme.outlineVariant)
                     )
                     IconButton(
                         onClick = onDismiss,
@@ -115,168 +155,42 @@ fun StartChatScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
-                            tint = Color(0xFF70D9D3)
+                            contentDescription = stringResource(Res.string.content_desc_close),
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Box {
-                    if (profilePhotoUrl != null) {
-                        AsyncImage(
-                            model = profilePhotoUrl,
-                            contentDescription = "Profile Photo",
-                            modifier = Modifier
-                                .size(100.dp)
-                                .clip(CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .size(100.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF70D9D3)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            val initials = fullName.trim().split(" ")
-                                .take(2)
-                                .mapNotNull { it.firstOrNull()?.uppercase() }
-                                .joinToString("")
-                                .ifEmpty { "?" }
-                            Text(
-                                text = initials,
-                                color = Color.White,
-                                fontSize = 32.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF4CAF50))
-                            .align(Alignment.BottomEnd)
-                    )
-                }
+                UserProfileHeader(
+                    fullName = fullName,
+                    profilePhotoUrl = profilePhotoUrl
+                )
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Text(
-                    text = stringResource(Res.string.start_chat_with, fullName),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1E1E1E),
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (distance != null) {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = null,
-                            tint = Color(0xFF70D9D3),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(Res.string.meters_away, distance),
-                            fontSize = 14.sp,
-                            color = Color(0xFF70D9D3),
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            text = " • ",
-                            fontSize = 14.sp,
-                            color = Color(0xFF70D9D3)
-                        )
-                    }
-                    Text(
-                        text = stringResource(Res.string.active_now),
-                        fontSize = 14.sp,
-                        color = Color(0xFF70D9D3),
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                OutlinedTextField(
-                    value = uiState.message,
-                    onValueChange = viewModel::onMessageChanged,
-                    placeholder = {
-                        Text(
-                            text = stringResource(Res.string.say_something_nice),
-                            color = Color(0xFFBDBDBD)
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp),
-                    enabled = !uiState.isSending,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFFE0E0E0),
-                        unfocusedBorderColor = Color(0xFFE0E0E0),
-                        disabledBorderColor = Color(0xFFE0E0E0),
-                        focusedContainerColor = Color(0xFFF5F5F5),
-                        unfocusedContainerColor = Color(0xFFF5F5F5),
-                        disabledContainerColor = Color(0xFFF5F5F5)
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(
-                    text = stringResource(Res.string.message_location_hint),
-                    fontSize = 12.sp,
-                    color = Color(0xFF70D9D3),
-                    textAlign = TextAlign.Center
+                UserInfoSection(
+                    fullName = fullName,
+                    distance = distance
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Button(
-                    onClick = { viewModel.sendMessage(userId) },
-                    enabled = uiState.message.isNotBlank() && !uiState.isSending,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF70D9D3),
-                        disabledContainerColor = Color(0xFF70D9D3).copy(alpha = 0.5f)
-                    )
-                ) {
-                    if (uiState.isSending) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            color = Color.White
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(Res.string.send_message),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
+                MessageInputSection(
+                    message = message,
+                    onMessageChange = onMessageChange,
+                    enabled = !isSending
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                SendMessageButton(
+                    onClick = onSendMessage,
+                    enabled = message.isNotBlank() && !isSending,
+                    isLoading = isSending,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 RoundedSnackbarHost(snackbarHostState)
             }
@@ -284,16 +198,399 @@ fun StartChatScreen(
     }
 }
 
+/**
+ * Stateless component displaying user profile avatar with online indicator.
+ */
+@Composable
+fun UserProfileHeader(
+    fullName: String,
+    profilePhotoUrl: String?,
+    modifier: Modifier = Modifier,
+    size: Dp = 100.dp
+) {
+    Box(modifier = modifier) {
+        if (profilePhotoUrl != null) {
+            AsyncImage(
+                model = profilePhotoUrl,
+                contentDescription = fullName,
+                modifier = Modifier
+                    .size(size)
+                    .clip(CircleShape),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(size)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                val initials = fullName.trim().split(" ")
+                    .take(2)
+                    .mapNotNull { it.firstOrNull()?.uppercase() }
+                    .joinToString("")
+                    .ifEmpty { "?" }
+                Text(
+                    text = initials,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        // Online indicator badge
+        Box(
+            modifier = Modifier
+                .size(size * 0.2f)
+                .clip(CircleShape)
+                .background(Color(0xFF4CAF50))
+                .align(Alignment.BottomEnd)
+        )
+    }
+}
+
+/**
+ * Stateless component displaying user information (name, distance, status).
+ */
+@Composable
+fun UserInfoSection(
+    fullName: String,
+    distance: String?,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = stringResource(Res.string.start_chat_with, fullName),
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (distance != null) {
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = stringResource(Res.string.meters_away, distance),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = " • ",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Text(
+                text = stringResource(Res.string.active_now),
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+/**
+ * Stateless component for message input with location hint.
+ */
+@Composable
+fun MessageInputSection(
+    message: String,
+    onMessageChange: (String) -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        OutlinedTextField(
+            value = message,
+            onValueChange = onMessageChange,
+            placeholder = {
+                Text(
+                    text = stringResource(Res.string.say_something_nice),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(120.dp),
+            enabled = enabled,
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                disabledBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = stringResource(Res.string.message_location_hint),
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/**
+ * Stateless component for send message button with loading state.
+ */
+@Composable
+fun SendMessageButton(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.height(56.dp),
+        shape = RoundedCornerShape(28.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+        )
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(24.dp),
+                color = MaterialTheme.colorScheme.onPrimary
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Default.LocationOn,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(Res.string.send_message),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
+        }
+    }
+}
+
+// ============================================================
+// PREVIEW FUNCTIONS
+// ============================================================
+
 @Preview
 @Composable
-fun PreviewStartChatScreen() {
+fun PreviewStartChatDialog() {
     AppTheme {
-        StartChatScreen(
-            userId = "123",
-            fullName = "Sarah",
+        StartChatDialog(
+            fullName = "Sarah Johnson",
             profilePhotoUrl = null,
-            distance = "200",
-            onDismiss = {}
+            distance = "150",
+            message = "",
+            isSending = false,
+            onDismiss = {},
+            onMessageChange = {},
+            onSendMessage = {},
+            snackbarHostState = remember { SnackbarHostState() }
         )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewStartChatDialogWithMessage() {
+    AppTheme {
+        StartChatDialog(
+            fullName = "Marcus Chen",
+            profilePhotoUrl = null,
+            distance = "75",
+            message = "Hey! Are you at the coffee shop?",
+            isSending = false,
+            onDismiss = {},
+            onMessageChange = {},
+            onSendMessage = {},
+            snackbarHostState = remember { SnackbarHostState() }
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewStartChatDialogSending() {
+    AppTheme {
+        StartChatDialog(
+            fullName = "Emma Rodriguez",
+            profilePhotoUrl = null,
+            distance = null,
+            message = "Nice to meet you!",
+            isSending = true,
+            onDismiss = {},
+            onMessageChange = {},
+            onSendMessage = {},
+            snackbarHostState = remember { SnackbarHostState() }
+        )
+    }
+}
+
+@Preview
+@Composable
+fun PreviewUserProfileHeaderWithPhoto() {
+    AppTheme {
+        Surface {
+            UserProfileHeader(
+                fullName = "Alex Turner",
+                profilePhotoUrl = "https://picsum.photos/200",
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewUserProfileHeaderWithInitials() {
+    AppTheme {
+        Surface {
+            UserProfileHeader(
+                fullName = "Sarah Johnson",
+                profilePhotoUrl = null,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewUserInfoSection() {
+    AppTheme {
+        Surface {
+            UserInfoSection(
+                fullName = "Michael Anderson",
+                distance = "200",
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewUserInfoSectionNoDistance() {
+    AppTheme {
+        Surface {
+            UserInfoSection(
+                fullName = "Jessica Lee",
+                distance = null,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewMessageInputSection() {
+    AppTheme {
+        Surface {
+            var message by remember { mutableStateOf("Hello there! Looking forward to meeting you.") }
+            MessageInputSection(
+                message = message,
+                onMessageChange = { message = it },
+                enabled = true,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewMessageInputSectionDisabled() {
+    AppTheme {
+        Surface {
+            MessageInputSection(
+                message = "Sending...",
+                onMessageChange = {},
+                enabled = false,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewSendMessageButton() {
+    AppTheme {
+        Surface {
+            SendMessageButton(
+                onClick = {},
+                enabled = true,
+                isLoading = false,
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewSendMessageButtonDisabled() {
+    AppTheme {
+        Surface {
+            SendMessageButton(
+                onClick = {},
+                enabled = false,
+                isLoading = false,
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewSendMessageButtonLoading() {
+    AppTheme {
+        Surface {
+            SendMessageButton(
+                onClick = {},
+                enabled = false,
+                isLoading = true,
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth()
+            )
+        }
     }
 }

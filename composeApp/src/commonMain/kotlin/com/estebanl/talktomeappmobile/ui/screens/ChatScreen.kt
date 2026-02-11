@@ -37,6 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -106,6 +107,8 @@ fun ChatScreen(
     ChatScreenContent(
         chats = chatsState.chats,
         isLoading = chatsState.isLoading,
+        isRefreshing = chatsState.isRefreshing,
+        onRefresh = { viewModel.refreshChats() },
         selectedTabIndex = selectedTabIndex,
         onTabSelected = { selectedTabIndex = it },
         onChatClick = onChatClick,
@@ -119,6 +122,8 @@ fun ChatScreen(
 fun ChatScreenContent(
     chats: List<ChatItemDto>,
     isLoading: Boolean,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
     selectedTabIndex: Int,
     onTabSelected: (Int) -> Unit,
     onChatClick: (String) -> Unit,
@@ -129,49 +134,54 @@ fun ChatScreenContent(
 ) {
     val tabs = listOf("All Chats", "Nearby (2km)", "Events")
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier.fillMaxSize()
     ) {
-        Column(
+        Box(
             modifier = Modifier.fillMaxSize()
         ) {
-            ChatHeader(
-                onNewChatClick = onNewChatClick
-            )
+            Column(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                ChatHeader(
+                    onNewChatClick = onNewChatClick
+                )
 
-            ChatTabRow(
-                tabs = tabs,
-                selectedTabIndex = selectedTabIndex,
-                onTabSelected = onTabSelected,
-            )
+                ChatTabRow(
+                    tabs = tabs,
+                    selectedTabIndex = selectedTabIndex,
+                    onTabSelected = onTabSelected,
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            if (isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
+                if (isLoading) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                } else if (chats.isEmpty()) {
+                    EmptyChatState(
+                        onFindPeopleClick = onFindPeopleClick
+                    )
+                } else {
+                    ChatList(
+                        chats = chats,
+                        onChatClick = onChatClick,
+                        onFindPeopleClick = onFindPeopleClick
+                    )
                 }
-            } else if (chats.isEmpty()) {
-                EmptyChatState(
-                    onFindPeopleClick = onFindPeopleClick
-                )
-            } else {
-                ChatList(
-                    chats = chats,
-                    onChatClick = onChatClick,
-                    onFindPeopleClick = onFindPeopleClick
-                )
             }
-        }
 
-        RoundedSnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
+            RoundedSnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
     }
 }
 
@@ -833,6 +843,8 @@ private fun ChatScreenContentPreview() {
         ChatScreenContent(
             chats = sampleChats,
             isLoading = false,
+            isRefreshing = false,
+            onRefresh = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},
@@ -850,6 +862,8 @@ private fun ChatScreenContentEmptyPreview() {
         ChatScreenContent(
             chats = emptyList(),
             isLoading = false,
+            isRefreshing = false,
+            onRefresh = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},
@@ -867,6 +881,8 @@ private fun ChatScreenContentLoadingPreview() {
         ChatScreenContent(
             chats = emptyList(),
             isLoading = true,
+            isRefreshing = false,
+            onRefresh = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},
@@ -952,6 +968,8 @@ private fun ChatScreenContentLongMessagesPreview() {
         ChatScreenContent(
             chats = sampleChats,
             isLoading = false,
+            isRefreshing = false,
+            onRefresh = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},
@@ -1011,6 +1029,8 @@ private fun ChatScreenContentWorstCasePreview() {
         ChatScreenContent(
             chats = sampleChats,
             isLoading = false,
+            isRefreshing = false,
+            onRefresh = {},
             selectedTabIndex = 0,
             onTabSelected = {},
             onChatClick = {},

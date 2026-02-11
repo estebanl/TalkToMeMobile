@@ -19,6 +19,7 @@ data class ChatUiState(
 data class ChatsUiState(
     val chats: List<ChatItemDto> = emptyList(),
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val errorMessage: String? = null
 )
 
@@ -59,6 +60,23 @@ class ChatViewModel(
                 val err = result.exceptionOrNull()?.message ?: "Failed to load chats"
                 _chatsState.value = _chatsState.value.copy(isLoading = false, errorMessage = err)
                 logger.e("ChatViewModel", "Failed to load chats: $err")
+            }
+        }
+    }
+
+    fun refreshChats() {
+        viewModelScope.launch {
+            _chatsState.value = _chatsState.value.copy(isRefreshing = true, errorMessage = null)
+            val result = chatRepository.getChats(page = 1, limit = 20)
+            result.onSuccess { data ->
+                data.chats.forEach { chat ->
+                 //   chat.chatWith = chat.participantIds.firstOrNull { it != _loggedInUserId.value }
+                }
+                _chatsState.value = _chatsState.value.copy(chats = data.chats, isRefreshing = false)
+            }.onFailure {
+                val err = result.exceptionOrNull()?.message ?: "Failed to refresh chats"
+                _chatsState.value = _chatsState.value.copy(isRefreshing = false, errorMessage = err)
+                logger.e("ChatViewModel", "Failed to refresh chats: $err")
             }
         }
     }

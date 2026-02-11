@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -28,10 +27,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MultiChoiceSegmentedButtonRow
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,7 +43,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -378,41 +376,47 @@ private fun GenderSelectionSection(
         modifier = Modifier.padding(horizontal = 24.dp)
     )
 
-    Row(
+    val maleGender = genders.find { it.description.lowercase() == "male" }
+    val femaleGender = genders.find { it.description.lowercase() == "female" }
+    val otherGender = genders.find { it.description.lowercase() == "other" }
+
+    SingleChoiceSegmentedButtonRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 24.dp)
     ) {
-        GenderButton(
-            text = stringResource(Res.string.male),
-            isSelected = selectedGender?.description?.lowercase() == "male",
-            onClick = {
-                genders.find { it.description.lowercase() == "male" }
-                    ?.let { onGenderSelected(it) }
-            },
-            enabled = !isLoading
-        )
+        maleGender?.let { male ->
+            SegmentedButton(
+                selected = selectedGender?.id == male.id,
+                onClick = { onGenderSelected(male) },
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
+                enabled = !isLoading
+            ) {
+                Text(stringResource(Res.string.male))
+            }
+        }
 
-        GenderButton(
-            text = stringResource(Res.string.female),
-            isSelected = selectedGender?.description?.lowercase() == "female",
-            onClick = {
-                genders.find { it.description.lowercase() == "female" }
-                    ?.let { onGenderSelected(it) }
-            },
-            enabled = !isLoading
-        )
+        femaleGender?.let { female ->
+            SegmentedButton(
+                selected = selectedGender?.id == female.id,
+                onClick = { onGenderSelected(female) },
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
+                enabled = !isLoading
+            ) {
+                Text(stringResource(Res.string.female))
+            }
+        }
 
-        GenderButton(
-            text = stringResource(Res.string.gender_other),
-            isSelected = selectedGender?.description?.lowercase() == "other",
-            onClick = {
-                genders.find { it.description.lowercase() == "other" }
-                    ?.let { onGenderSelected(it) }
-            },
-            enabled = !isLoading
-        )
+        otherGender?.let { other ->
+            SegmentedButton(
+                selected = selectedGender?.id == other.id,
+                onClick = { onGenderSelected(other) },
+                shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
+                enabled = !isLoading
+            ) {
+                Text(stringResource(Res.string.gender_other))
+            }
+        }
     }
 }
 
@@ -496,61 +500,6 @@ private fun RegisterFooter(
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
-        }
-    }
-}
-
-
-@Composable
-private fun GenderButton(
-    text: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true
-) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier.height(48.dp),
-        enabled = enabled,
-        shape = RoundedCornerShape(24.dp),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-            contentColor = if (isSelected) Color.White else Color.Unspecified,
-            disabledContainerColor = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else Color.Transparent,
-            disabledContentColor = if (isSelected) Color.White.copy(alpha = 0.6f) else Color.Unspecified
-        ),
-    ) {
-        Text(
-            text = text,
-            fontSize = 14.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PreviewGenderButton() {
-    AppTheme {
-        Surface {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                GenderButton(
-                    text = "Male",
-                    isSelected = true,
-                    onClick = {},
-                    modifier = Modifier.weight(1f)
-                )
-                GenderButton(
-                    text = "Female",
-                    isSelected = false,
-                    onClick = {},
-                    modifier = Modifier.weight(1f)
-                )
-            }
         }
     }
 }

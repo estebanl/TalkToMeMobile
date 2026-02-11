@@ -77,8 +77,8 @@
     <string name="non_binary">Non-binary</string>
 
     <!-- Start Chat Dialog -->
-    <string name="start_chat_with">Start a chat with %s</string>
-    <string name="meters_away">%sm away</string>
+    <string name="start_chat_with">Start a chat with %1$s</string>
+    <string name="meters_away">%1$sm away</string>
     <string name="active_now">Active now</string>
     <string name="say_something_nice">Say something nice…</string>
     <string name="message_location_hint">Message will be sent with your current location</string>

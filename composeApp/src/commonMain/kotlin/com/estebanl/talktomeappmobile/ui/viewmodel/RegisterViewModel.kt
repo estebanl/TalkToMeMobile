@@ -34,13 +34,7 @@ data class RegisterUiState(
     val selectedWhoCanTalk: List<GenderModel> = emptyList(),
     val isWhoCanTalkDropdownExpanded: Boolean = false,
     val isDatePickerExpanded: Boolean = false
-) {
-    companion object {
-        fun getDefaultBirthdayMillis(): Long {
-            return Clock.System.now().toEpochMilliseconds() - (365.25 * 18).days.inWholeMilliseconds
-        }
-    }
-}
+)
 
 class RegisterViewModel(
     private val authRepository: AuthRepository,
@@ -139,20 +133,20 @@ class RegisterViewModel(
         _uiState.value = _uiState.value.copy(errorMessage = null, successMessage = null)
     }
 
-    fun register() {
+    fun setError(message: String) {
+        _uiState.value = _uiState.value.copy(errorMessage = message)
+    }
+
+    fun register(successMessage: String, failureMessage: String) {
         val state = _uiState.value
-
-        if (!validateForm(state)) {
-            return
-        }
-
+        
+        // Validation now happens in the UI layer (RegisterScreen)
         _uiState.value = state.copy(isLoading = true, errorMessage = null, successMessage = null)
 
         viewModelScope.launch {
             val whoCanTalkIds = state.selectedWhoCanTalk.map { it.id }.takeIf { it.isNotEmpty() }
-            val birthdayToUse = state.birthday.ifBlank {
-                formatDateToIso8601(RegisterUiState.getDefaultBirthdayMillis())
-            }
+            // Birthday is guaranteed to be set due to validation
+            val birthdayToUse = state.birthday
 
             val result = authRepository.registerAndLogin(
                 email = state.email,
@@ -171,66 +165,20 @@ class RegisterViewModel(
                 onSuccess = { _ ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        successMessage = "Registration and login successful"
+                        successMessage = successMessage
                     )
                 },
                 onFailure = { error ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        errorMessage = error.message ?: "Registration failed"
+                        errorMessage = error.message ?: failureMessage
                     )
                 }
             )
         }
     }
 
-    private fun validateForm(state: RegisterUiState): Boolean {
-        when {
-            state.email.isBlank() -> {
-                _uiState.value = state.copy(errorMessage = "Email is required")
-                return false
-            }
-            !isValidEmail(state.email) -> {
-                _uiState.value = state.copy(errorMessage = "Invalid email format")
-                return false
-            }
-            state.password.isBlank() -> {
-                _uiState.value = state.copy(errorMessage = "Password is required")
-                return false
-            }
-            state.password.length < 6 -> {
-                _uiState.value = state.copy(errorMessage = "Password must be at least 6 characters")
-                return false
-            }
-            state.name.isBlank() -> {
-                _uiState.value = state.copy(errorMessage = "Name is required")
-                return false
-            }
-            state.surName.isBlank() -> {
-                _uiState.value = state.copy(errorMessage = "Surname is required")
-                return false
-            }
-            state.genderId.isBlank() -> {
-                _uiState.value = state.copy(errorMessage = "Gender is required")
-                return false
-            }
-            state.selectedWhoCanTalk.isEmpty() -> {
-                _uiState.value = state.copy(errorMessage = "Interest in is required")
-                return false
-            }
-            state.birthdayMillis != null && !isAtLeast18YearsOld(state.birthdayMillis) -> {
-                _uiState.value = state.copy(errorMessage = "You must be at least 18 years old")
-                return false
-            }
-        }
-        return true
-    }
-
-    private fun isValidEmail(email: String): Boolean {
-        return email.contains("@") && email.contains(".")
-    }
-
-    private fun isAtLeast18YearsOld(birthdayMillis: Long): Boolean {
+    internal fun isAtLeast18YearsOld(birthdayMillis: Long): Boolean {
         val now = Clock.System.now().toEpochMilliseconds()
         val eighteenYearsInMillis = (365.25 * 18).days.inWholeMilliseconds
         return (now - birthdayMillis) >= eighteenYearsInMillis

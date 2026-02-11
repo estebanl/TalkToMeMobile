@@ -77,6 +77,18 @@ import talktomeappmobile.composeapp.generated.resources.password_placeholder
 import talktomeappmobile.composeapp.generated.resources.select_your_birthday
 import talktomeappmobile.composeapp.generated.resources.surname
 import talktomeappmobile.composeapp.generated.resources.terms_agreement
+import talktomeappmobile.composeapp.generated.resources.name_required
+import talktomeappmobile.composeapp.generated.resources.surname_required
+import talktomeappmobile.composeapp.generated.resources.email_required_register
+import talktomeappmobile.composeapp.generated.resources.invalid_email_format_register
+import talktomeappmobile.composeapp.generated.resources.password_required_register
+import talktomeappmobile.composeapp.generated.resources.password_min_length
+import talktomeappmobile.composeapp.generated.resources.birthday_required
+import talktomeappmobile.composeapp.generated.resources.must_be_18_years_old
+import talktomeappmobile.composeapp.generated.resources.gender_required
+import talktomeappmobile.composeapp.generated.resources.interest_required
+import talktomeappmobile.composeapp.generated.resources.registration_success
+import talktomeappmobile.composeapp.generated.resources.registration_failed
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,6 +100,78 @@ fun RegisterScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Load validation error strings
+    val nameRequired = stringResource(Res.string.name_required)
+    val surnameRequired = stringResource(Res.string.surname_required)
+    val emailRequired = stringResource(Res.string.email_required_register)
+    val invalidEmailFormat = stringResource(Res.string.invalid_email_format_register)
+    val passwordRequired = stringResource(Res.string.password_required_register)
+    val passwordMinLength = stringResource(Res.string.password_min_length)
+    val birthdayRequired = stringResource(Res.string.birthday_required)
+    val mustBe18YearsOld = stringResource(Res.string.must_be_18_years_old)
+    val genderRequired = stringResource(Res.string.gender_required)
+    val interestRequired = stringResource(Res.string.interest_required)
+    val registrationSuccess = stringResource(Res.string.registration_success)
+    val registrationFailed = stringResource(Res.string.registration_failed)
+
+    // Email validation regex (same as LoginScreen)
+    val emailRegex = remember { Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$") }
+
+    // Create validation handler
+    val handleRegister: () -> Unit = {
+        val state = uiState
+        var errorMessage: String? = null
+        
+        // Validate in form field order
+        when {
+            // 1. Name validation (first field in form)
+            state.name.isBlank() -> {
+                errorMessage = nameRequired
+            }
+            // 2. Surname validation (first field in form, alongside name)
+            state.surName.isBlank() -> {
+                errorMessage = surnameRequired
+            }
+            // 3. Email validations (second row in form)
+            state.email.isBlank() -> {
+                errorMessage = emailRequired
+            }
+            !state.email.matches(emailRegex) -> {
+                errorMessage = invalidEmailFormat
+            }
+            // 4. Password validations (third row in form)
+            state.password.isBlank() -> {
+                errorMessage = passwordRequired
+            }
+            state.password.length < 6 -> {
+                errorMessage = passwordMinLength
+            }
+            // 5. Birthday validations (fourth row in form)
+            state.birthdayMillis == null -> {
+                errorMessage = birthdayRequired
+            }
+            !viewModel.isAtLeast18YearsOld(state.birthdayMillis) -> {
+                errorMessage = mustBe18YearsOld
+            }
+            // 6. Gender validation (fifth section in form)
+            state.genderId.isBlank() -> {
+                errorMessage = genderRequired
+            }
+            // 7. Interest In validation (sixth section in form)
+            state.selectedWhoCanTalk.isEmpty() -> {
+                errorMessage = interestRequired
+            }
+        }
+        
+        if (errorMessage != null) {
+            // Show error via snackbar
+            viewModel.setError(errorMessage)
+        } else {
+            // All validation passed, proceed with registration
+            viewModel.register(registrationSuccess, registrationFailed)
+        }
+    }
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
@@ -123,7 +207,7 @@ fun RegisterScreen(
         onDateSelected = viewModel::onDateSelected,
         onGenderSelected = viewModel::onGenderSelected,
         onWhoCanTalkSelected = viewModel::onWhoCanTalkSelected,
-        onRegisterClick = viewModel::register,
+        onRegisterClick = handleRegister,
         onNavigateBack = onNavigateBack,
         snackbarHostState = snackbarHostState
     )

@@ -125,6 +125,20 @@
     <string name="email_placeholder">tu@email.com</string>
     <string name="password_placeholder">Crear una contraseña</string>
 
+    <!-- Register screen validation errors (Spanish) -->
+    <string name="name_required">El nombre es obligatorio</string>
+    <string name="surname_required">El apellido es obligatorio</string>
+    <string name="email_required_register">El correo electrónico es obligatorio</string>
+    <string name="invalid_email_format_register">Formato de correo electrónico inválido</string>
+    <string name="password_required_register">La contraseña es obligatoria</string>
+    <string name="password_min_length">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="birthday_required">La fecha de nacimiento es obligatoria</string>
+    <string name="must_be_18_years_old">Debes tener al menos 18 años</string>
+    <string name="gender_required">El género es obligatorio</string>
+    <string name="interest_required">Los intereses son obligatorios</string>
+    <string name="registration_success">Registro e inicio de sesión exitosos</string>
+    <string name="registration_failed">Registro fallido</string>
+
     <!-- Update Profile screen (Spanish) -->
     <string name="retry">Reintentar</string>
     <string name="error">Error</string>

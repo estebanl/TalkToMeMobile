@@ -22,7 +22,7 @@ data class RegisterUiState(
     val name: String = testingData().name,
     val surName: String = "",
     val birthday: String = "",
-    val birthdayMillis: Long? = Clock.System.now().toEpochMilliseconds() - (365.25 * 18).days.inWholeMilliseconds,
+    val birthdayMillis: Long? = null,
     val genderId: String = "",
     val profileDescription: String = "",
     val isLoading: Boolean = false,
@@ -34,7 +34,13 @@ data class RegisterUiState(
     val selectedWhoCanTalk: List<GenderModel> = emptyList(),
     val isWhoCanTalkDropdownExpanded: Boolean = false,
     val isDatePickerExpanded: Boolean = false
-)
+) {
+    companion object {
+        fun getDefaultBirthdayMillis(): Long {
+            return Clock.System.now().toEpochMilliseconds() - (365.25 * 18).days.inWholeMilliseconds
+        }
+    }
+}
 
 class RegisterViewModel(
     private val authRepository: AuthRepository,
@@ -145,10 +151,7 @@ class RegisterViewModel(
         viewModelScope.launch {
             val whoCanTalkIds = state.selectedWhoCanTalk.map { it.id }.takeIf { it.isNotEmpty() }
             val birthdayToUse = state.birthday.ifBlank {
-                formatDateToIso8601(
-                    Clock.System.now()
-                        .toEpochMilliseconds() - (365.25 * 18).days.inWholeMilliseconds
-                )
+                formatDateToIso8601(RegisterUiState.getDefaultBirthdayMillis())
             }
 
             val result = authRepository.registerAndLogin(
@@ -212,7 +215,7 @@ class RegisterViewModel(
                 return false
             }
             state.selectedWhoCanTalk.isEmpty() -> {
-                _uiState.value = state.copy(errorMessage = "Who Can Talk is required")
+                _uiState.value = state.copy(errorMessage = "Interest in is required")
                 return false
             }
             state.birthdayMillis != null && !isAtLeast18YearsOld(state.birthdayMillis) -> {
@@ -233,3 +236,4 @@ class RegisterViewModel(
         return (now - birthdayMillis) >= eighteenYearsInMillis
     }
 }
+

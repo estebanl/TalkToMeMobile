@@ -307,8 +307,13 @@ private fun RegisterFormFields(
         enabled = !isLoading
     )
 
+    // Use birthdayMillis if set, otherwise start at 18 years ago for convenience
+    val defaultBirthdayMillis = remember {
+        Clock.System.now().toEpochMilliseconds() - (365.25 * 18 * 24 * 3600 * 1000).toLong()
+    }
+    
     val datePickerState = rememberDatePickerState(
-        initialSelectedDateMillis = birthdayMillis
+        initialSelectedDateMillis = birthdayMillis ?: defaultBirthdayMillis
     )
 
     OutlinedTextField(

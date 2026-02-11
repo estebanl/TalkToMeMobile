@@ -27,8 +27,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MultiChoiceSegmentedButtonRow
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -428,73 +431,35 @@ private fun InterestedInSection(
         modifier = Modifier.padding(horizontal = 24.dp)
     )
 
-    Row(
+    val maleGender = genders.find { it.description.lowercase() == "male" }
+    val femaleGender = genders.find { it.description.lowercase() == "female" }
+
+    MultiChoiceSegmentedButtonRow(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 24.dp)
     ) {
-        val maleGender = genders.find { it.description.lowercase() == "male" }
-        val femaleGender = genders.find { it.description.lowercase() == "female" }
-        val hasBothSelected = maleGender != null && femaleGender != null &&
-                selectedWhoCanTalk.any { it.id == maleGender.id } &&
-                selectedWhoCanTalk.any { it.id == femaleGender.id }
+        maleGender?.let { male ->
+            SegmentedButton(
+                checked = selectedWhoCanTalk.any { it.id == male.id },
+                onCheckedChange = { onWhoCanTalkSelected(male) },
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                enabled = !isLoading
+            ) {
+                Text(stringResource(Res.string.male))
+            }
+        }
 
-        GenderButton(
-            text = stringResource(Res.string.male),
-            isSelected = !hasBothSelected && selectedWhoCanTalk.any { it.description.lowercase() == "male" },
-            onClick = {
-                maleGender?.let { male ->
-                    femaleGender?.let { female ->
-                        if (selectedWhoCanTalk.any { it.id == female.id }) {
-                            onWhoCanTalkSelected(female)
-                        }
-                    }
-                    onWhoCanTalkSelected(male)
-                }
-            },
-            enabled = !isLoading
-        )
-
-        GenderButton(
-            text = stringResource(Res.string.female),
-            isSelected = !hasBothSelected && selectedWhoCanTalk.any { it.description.lowercase() == "female" },
-            onClick = {
-                femaleGender?.let { female ->
-                    maleGender?.let { male ->
-                        if (selectedWhoCanTalk.any { it.id == male.id }) {
-                            onWhoCanTalkSelected(male)
-                        }
-                    }
-                    onWhoCanTalkSelected(female)
-                }
-            },
-            enabled = !isLoading
-        )
-
-        GenderButton(
-            text = stringResource(Res.string.both),
-            isSelected = hasBothSelected,
-            onClick = {
-                maleGender?.let { male ->
-                    femaleGender?.let { female ->
-                        val hasEither = selectedWhoCanTalk.any { it.id == male.id || it.id == female.id }
-                        if (!hasEither) {
-                            onWhoCanTalkSelected(male)
-                            onWhoCanTalkSelected(female)
-                        } else {
-                            if (!selectedWhoCanTalk.any { it.id == male.id }) {
-                                onWhoCanTalkSelected(male)
-                            }
-                            if (!selectedWhoCanTalk.any { it.id == female.id }) {
-                                onWhoCanTalkSelected(female)
-                            }
-                        }
-                    }
-                }
-            },
-            enabled = !isLoading
-        )
+        femaleGender?.let { female ->
+            SegmentedButton(
+                checked = selectedWhoCanTalk.any { it.id == female.id },
+                onCheckedChange = { onWhoCanTalkSelected(female) },
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                enabled = !isLoading
+            ) {
+                Text(stringResource(Res.string.female))
+            }
+        }
     }
 }
 
@@ -664,7 +629,7 @@ private fun PreviewInterestedInSection() {
         Surface {
             Column {
                 InterestedInSection(
-                    selectedWhoCanTalk = listOf(sampleGenders[0], sampleGenders[1]),
+                    selectedWhoCanTalk = listOf(sampleGenders[1]),
                     genders = sampleGenders,
                     isLoading = false,
                     onWhoCanTalkSelected = {},

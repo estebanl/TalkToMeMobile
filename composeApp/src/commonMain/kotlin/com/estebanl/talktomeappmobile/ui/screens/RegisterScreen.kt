@@ -61,7 +61,6 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import talktomeappmobile.composeapp.generated.resources.Res
 import talktomeappmobile.composeapp.generated.resources.birthday
-import talktomeappmobile.composeapp.generated.resources.both
 import talktomeappmobile.composeapp.generated.resources.cancel
 import talktomeappmobile.composeapp.generated.resources.connect_with_people_near_you
 import talktomeappmobile.composeapp.generated.resources.email
